@@ -1312,6 +1312,82 @@ body.ep-open #btnSend{display:none!important}
 .rpd-empty{padding:26px 0;color:#77777A;font-size:.82rem;text-align:center}
 .rpd-refund{display:block;margin:26px auto 0;font-size:.8rem;color:#8C8C8E;text-decoration:underline;text-underline-offset:3px;padding:8px 14px}
 
+/* ---- 转账 / 发红包 全屏页（微信风：填写页 → 确认付款 → 选择付款方式） ---- */
+#payPage{--pp-bg:#EDEDED;--pp-card:#FFFFFF;--pp-ink:#191919;--pp-sub:#8A8A8A;--pp-line:rgba(0,0,0,.055);--pp-key:#FFFFFF;--pp-keyact:rgba(0,0,0,.07);--pp-green:#07C160;--pp-red:#E14032;--pp-sel:rgba(199,161,64,.12);--pp-hi:#576B95;--pp-dot:rgba(0,0,0,.1);position:absolute;inset:0;z-index:24;display:none;flex-direction:column;background:var(--pp-bg);color:var(--pp-ink);overflow:hidden}
+[data-theme="dark"] #payPage{--pp-bg:#111111;--pp-card:#1C1C1E;--pp-ink:#D8D8D8;--pp-sub:#757575;--pp-line:rgba(255,255,255,.075);--pp-key:#1C1C1E;--pp-keyact:rgba(255,255,255,.07);--pp-sel:#2C2E22;--pp-hi:#7E93B8;--pp-dot:rgba(255,255,255,.16)}
+#payPage.open{display:flex}
+.pp-hd{flex:none;display:flex;align-items:center;height:calc(44px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);padding-left:6px}
+.pp-back{width:42px;height:42px;border:0;background:transparent;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.pp-back svg{width:22px;height:22px;fill:none;stroke:var(--pp-ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pp-payee{flex:none;display:flex;align-items:flex-start;gap:12px;padding:10px 18px 20px}
+.pp-payee .t1{font-size:1.02rem;font-weight:600;line-height:1.45}
+.pp-payee .t2{font-size:.78rem;color:var(--pp-sub);margin-top:7px}
+.pp-av{width:44px;height:44px;border-radius:6px;overflow:hidden;flex:none;margin-left:auto;background:var(--pp-card);display:grid;place-items:center}
+.pp-av .avatar{width:100%;height:100%;border-radius:0;border:0}
+.pp-card{flex:none;margin:0 16px;border-radius:10px;background:var(--pp-card);padding:18px 16px 14px}
+.pp-lab{font-size:.86rem;color:var(--pp-ink)}
+.pp-amt{display:flex;align-items:baseline;gap:6px;margin:12px 0 8px;min-height:50px}
+.pp-amt .c{font-size:1.7rem;font-weight:600;line-height:1}
+.pp-amt .v{font-size:2.4rem;font-weight:600;letter-spacing:-.01em;line-height:1;white-space:nowrap}
+.pp-amt .v.empty{color:var(--pp-sub)}
+.pp-hr{height:1px;background:var(--pp-line);margin:6px 0 12px}
+.pp-note{width:100%;border:0;background:transparent;font-size:.88rem;color:var(--pp-ink);padding:3px 0;outline:none;-webkit-appearance:none}
+.pp-note::placeholder{color:var(--pp-sub)}
+.pp-kb{margin-top:auto;flex:none;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,56px);gap:1px;background:var(--pp-line);padding-bottom:env(safe-area-inset-bottom)}
+.pp-key{border:0;background:var(--pp-key);color:var(--pp-ink);font-size:1.42rem;font-weight:500;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.pp-key:active{background:var(--pp-keyact)}
+.pp-key.del{grid-column:4;grid-row:1/4;background:var(--pp-key);border:0}
+.pp-key.del svg{width:24px;height:24px;fill:none;stroke:var(--pp-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pp-go{border:0;background:var(--pp-green);color:#fff;font-size:1rem;font-weight:600;grid-column:3/5;grid-row:4;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.pp-go:active{opacity:.86}
+.pp-go.red{background:var(--pp-red)}
+/* 确认付款 */
+.pp-cf{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;background:var(--pp-bg);color:var(--pp-ink)}
+.pp-cf.open{display:flex}
+.pp-cf-top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 14px 0}
+.pp-x{width:38px;height:38px;border:0;background:transparent;display:grid;place-items:center}
+.pp-x svg{width:20px;height:20px;fill:none;stroke:var(--pp-ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pp-face{border:0;background:transparent;font-size:.92rem;color:var(--pp-hi);padding:8px 6px}
+.pp-cf-mid{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 20px;min-height:0}
+.pp-cf-t{font-size:1rem;margin-top:20px}
+.pp-cf-amt{font-size:2.4rem;font-weight:600;margin-top:14px}
+.pp-cf-bottom{flex:1;display:flex;flex-direction:column;padding:0 20px calc(18px + env(safe-area-inset-bottom))}
+.pp-cf-hd{display:flex;align-items:center;justify-content:space-between;font-size:.84rem;color:var(--pp-sub);padding:10px 2px}
+.pp-cf-chg{border:0;background:transparent;color:var(--pp-sub);font-size:.82rem;display:flex;align-items:center;gap:2px;padding:4px}
+.pp-cf-chg svg{width:14px;height:14px;fill:none;stroke:var(--pp-sub);stroke-width:2}
+.pp-sel{display:flex;align-items:center;gap:10px;background:var(--pp-sel);border-radius:8px;padding:14px 14px}
+.pp-sel .ic{width:22px;height:22px;border-radius:50%;background:#F5C518;display:grid;place-items:center;color:#7A5200;font-size:.8rem;font-weight:700}
+.pp-sel .nm{font-size:.94rem;color:var(--pp-ink)}
+.pp-sel .ppck{margin-left:auto;width:22px;height:22px;display:grid;place-items:center;color:var(--pp-green);font-size:1.15rem;font-weight:600;line-height:1}
+
+.pp-cf-dots{display:flex;justify-content:center;gap:16px;margin:auto 0 8px}
+.pp-cf-dots i{width:14px;height:14px;border-radius:50%;background:var(--pp-dot);border:1px solid var(--pp-line)}
+--
+.pp-cf-dots i.on{background:var(--pp-ink);border-color:var(--pp-ink)}
+.pp-cf-go{margin:22px auto 0;width:100%;height:48px;border:0;border-radius:8px;background:var(--pp-green);color:#fff;font-size:1.02rem;font-weight:600}
+.pp-cf-go.red{background:var(--pp-red)}
+/* 选择付款方式 */
+.pp-pick{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--pp-bg);border-radius:14px 14px 0 0;padding:0 0 calc(10px + env(safe-area-inset-bottom));transform:translateY(112%);transition:transform .26s cubic-bezier(.32,.72,0,1);max-height:86%;overflow-y:auto;box-shadow:0 -1px 0 var(--pp-line)}
+.pp-pick.open{transform:translateY(0)}
+.pp-pk-top{display:flex;align-items:center;padding:14px 12px 8px}
+.pp-pk-cl{width:36px;height:36px;border:0;background:transparent;display:grid;place-items:center}
+.pp-pk-cl svg{width:18px;height:18px;fill:none;stroke:var(--pp-ink);stroke-width:1.9}
+.pp-pk-t{flex:1;text-align:center;font-size:.96rem;font-weight:600}
+.pp-pk-right{min-width:36px;text-align:right;font-size:.82rem;color:#5B5B5E;padding-right:4px}
+.pp-row{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--pp-line);-webkit-tap-highlight-color:transparent}
+.pp-row:last-child{border-bottom:0}
+.pp-row.on{padding-bottom:16px}
+.pp-row .ric{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center}
+.pp-row .ric.cash{background:#F5C518;color:#7A5200;font-weight:700;font-size:.86rem}
+.pp-row .ric.card{background:#E9B84A;color:#fff}
+.pp-row .ric.lqt{background:#E4C273}
+.pp-row .ric.card svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:1.8}
+.pp-row .rnm{font-size:.94rem;color:var(--pp-ink)}
+.pp-row .ck{margin-left:auto;width:19px;height:19px;flex:none;display:grid;place-items:center;color:var(--pp-green);font-size:1rem}
+.pp-sec{padding:16px 18px 6px;font-size:.8rem;color:var(--pp-sub)}
+.pp-sub2{font-size:.74rem;color:var(--pp-sub);margin-top:5px;line-height:1.5}
+.pp-foot{text-align:center;font-size:.72rem;color:#6B6B6E;padding:16px 18px calc(10px + env(safe-area-inset-bottom))}
+
 /* ---- 微信风转账详情页（待收款 / 已收款） ---- */
 #trPage{--trp-bg:#FFFFFF;--trp-ink:#191919;--trp-sub:#8A8A8A;--trp-lab:#7A7A7A;--trp-card:#F7F7F7;--trp-line:#EDEDED;--trp-opt:#191919;--trp-tagbg:#FBEFD9;--trp-tagtx:#B07A2E;--trp-bill:#3A6EA5;position:absolute;inset:0;z-index:23;display:none;flex-direction:column;background:var(--trp-bg);color:var(--trp-ink);overflow-y:auto;-webkit-overflow-scrolling:touch}
 [data-theme="dark"] #trPage{--trp-bg:#111111;--trp-ink:#D8D8D8;--trp-sub:#757575;--trp-lab:#757575;--trp-card:#1C1C1E;--trp-line:rgba(255,255,255,.09);--trp-opt:#D8D8D8;--trp-tagbg:rgba(199,145,64,.18);--trp-tagtx:#D3A164;--trp-bill:#6E8BB0}
@@ -3561,6 +3637,34 @@ html.cv-doc body{background:transparent}
   <section id="trPage">
     <button class="trp-back" id="trpBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="trp-wrap" id="trpWrap"></div>
+  </section>
+
+  <section id="payPage">
+    <div class="pp-hd"><button class="pp-back" data-pp="back" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button></div>
+    <div id="ppMain"></div>
+    <div class="pp-kb" id="ppKb">
+      <button class="pp-key" data-pp="k:1">1</button><button class="pp-key" data-pp="k:2">2</button><button class="pp-key" data-pp="k:3">3</button>
+      <button class="pp-key del" data-pp="del" aria-label="删除"><svg viewBox="0 0 24 24"><rect x="7.5" y="5" width="13" height="14" rx="3"/><path d="M11 9.5l3 5M14 9.5l-3 5"/><path d="M7.5 12l-4.5 -2.6M7.5 12l-4.5 2.6"/></svg></button>
+      <button class="pp-key" data-pp="k:4">4</button><button class="pp-key" data-pp="k:5">5</button><button class="pp-key" data-pp="k:6">6</button>
+      <button class="pp-key" data-pp="k:7">7</button><button class="pp-key" data-pp="k:8">8</button><button class="pp-key" data-pp="k:9">9</button>
+      <button class="pp-key" data-pp="k:0">0</button><button class="pp-key" data-pp="dot">.</button>
+      <button class="pp-go" data-pp="go" id="ppGo">转账</button>
+    </div>
+    <div class="pp-cf" id="ppCf">
+      <div class="pp-cf-top"><button class="pp-x" data-pp="x" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="pp-face" data-pp="face">使用面容</button></div>
+      <div class="pp-cf-mid"><div class="pp-cf-t" id="ppCfT">向对方转账</div><div class="pp-cf-amt" id="ppCfAmt">¥0.00</div></div>
+      <div class="pp-cf-bottom">
+        <div class="pp-cf-hd"><span>付款方式</span><button class="pp-cf-chg" data-pp="change">更改 <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></div>
+        <div class="pp-sel"><span class="ic" id="ppSelIc">¥</span><span class="nm" id="ppSelNm">零钱</span><span class="ppck">✓</span></div>
+        <div class="pp-cf-dots" id="ppDots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <button class="pp-cf-go" data-pp="confirm" id="ppCfGo">转账</button>
+      </div>
+    </div>
+    <div class="pp-pick" id="ppPick">
+      <div class="pp-pk-top"><button class="pp-pk-cl" data-pp="pick-close" aria-label="收起"><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg></button><div class="pp-pk-t">选择付款方式</div><div class="pp-pk-right" data-pp="combine">组合支付</div></div>
+      <div id="ppPickList"></div>
+      <div class="pp-foot">本服务由深圳市腾讯计算机系统有限公司提供</div>
+    </div>
   </section>
 
   <section id="wallet">
@@ -5976,8 +6080,8 @@ function openPlusSheet() {
     else if (act === 'choice') { closeSheet(); setTimeout(openChoiceComposer, 120); }
     else if (act === 'tarot') { closeSheet(); setTimeout(openTarot, 120); }
     else if (act === 'compose') { closeSheet(); setTimeout(() => { const pool = activeCards().slice(0, 60); openCardPicker(pool, 3, txt => { if (lockActive && lockActive()) { toast('屏幕锁着，先在锁屏里解释'); return; } inputEl.value = (inputEl.value ? inputEl.value + '，' : '') + txt; sendOwn(); }); }, 140); }
-    else if (act === 'redpacket') { openPayDialog('redpacket'); }
-    else if (act === 'transfer') { openPayDialog('transfer'); }
+    else if (act === 'redpacket') { openPayPage('redpacket'); }
+    else if (act === 'transfer') { openPayPage('transfer'); }
     else if (act === 'gift') { closeSheet(); setTimeout(() => openGiftSheet(), 120); }
     else if (act === 'fav') { openFavs(); }
     else if (act === 'remark') { openRemarkSheet(); }
@@ -6081,10 +6185,18 @@ function checkPayExpire() {
 }
 function openPayDialog(kind) {
   const rp = kind === 'redpacket';
+  const c = cardsState();
+  const cin = c.in.filter(x => (Number(x.monthly || 0) - Number(x.used || 0)) > 0)[0] || null;
+  const peerNm = state.settings.peer.name || '他';
+  let paySrc = 'cash';
   openSheet(`<div class="sh-h">${rp ? '发红包' : '转账'}</div>
     <div class="card" style="margin-bottom:12px">
       <div class="row"><span class="lb">金额（元）</span><input class="inp" style="width:170px;flex:none" id="payAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="${rp ? '最多 200' : '不限额度'}"></div>
       <div class="row"><span class="lb">${rp ? '红包祝福语' : '转账备注'}</span><input class="inp" style="width:170px;flex:none" id="payNote" value="${rp ? '恭喜发财，大吉大利' : ''}" placeholder="说一句这钱是干嘛的" maxlength="30"></div>
+      ${(!rp && cin) ? `<div class="row"><span class="lb">付款方式</span><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+        <button class="st-chip on" data-paysrc="cash">零钱</button>
+        <button class="st-chip" data-paysrc="card">${esc(peerNm)}的亲属卡 ¥${Math.max(0, Number(cin.monthly || 0) - Number(cin.used || 0)).toFixed(2)}</button>
+      </div></div>` : ''}
     </div>
     <div class="sh-h" style="font-size:.78rem;color:var(--ink3);margin:0 4px 12px;font-weight:400">${rp ? '单个红包最大 200 元 · 对方 24 小时不领会自动退回' : '转账没有额度上限 · 对方可当场退还'}</div>
     <button class="btn solid wide" data-shact="go">${rp ? '塞钱进红包' : '转账'}</button>
@@ -6094,20 +6206,141 @@ function openPayDialog(kind) {
     const amt = parseFloat((amtEl && amtEl.value) || '');
     if (!(amt > 0)) { toast('请输入金额'); return; }
     if (rp && amt > 200) { toast('红包最大限额 200 元'); return; }
+    if (paySrc === 'card') {
+      const k = cardsState().in.filter(x => (Number(x.monthly || 0) - Number(x.used || 0)) > 0)[0];
+      const rest = k ? Number(k.monthly || 0) - Number(k.used || 0) : 0;
+      if (!k || Math.round(amt * 100) / 100 > rest + 0.0001) { toast('亲属卡里只剩 ¥' + rest.toFixed(2) + '，换零钱转吧'); return; }
+    }
     const note = ((noteEl && noteEl.value) || '').trim() || (rp ? '恭喜发财，大吉大利' : '');
     closeSheet();
-    sendPay('me', kind, Math.round(amt * 100) / 100, note);
+    sendPay('me', kind, Math.round(amt * 100) / 100, note, paySrc);
   });
+  if (!rp && cin) {
+    const sb = $('#sheet');
+    sb.querySelectorAll('[data-paysrc]').forEach(b => b.addEventListener('click', () => {
+      paySrc = b.dataset.paysrc;
+      sb.querySelectorAll('[data-paysrc]').forEach(x => x.classList.toggle('on', x === b));
+    }));
+  }
 }
+/* ---------------- 转账 / 发红包 全屏页 ---------------- */
+var ppSt = { kind: 'transfer', amt: '', src: 'cash', stage: 'edit' };
+function ppPeerName() { return state.settings.me.peerRemark || state.settings.peer.name || '对方'; }
+function ppRemain(sr) {
+  var c = cardsState();
+  if (sr === 'lqt') return Number(state.settings.me.lqt || 0);
+  if (sr === 'card') { var k = c.in.filter(function (x) { return (Number(x.monthly || 0) - Number(x.used || 0)) > 0; })[0]; return k ? Math.max(0, Number(k.monthly || 0) - Number(k.used || 0)) : 0; }
+  return Number(state.settings.me.wallet || 0);
+}
+function ppHasCard() { return cardsState().in.filter(function (x) { return (Number(x.monthly || 0) - Number(x.used || 0)) > 0; }).length > 0; }
+function ppSrcName(sr) { if (sr === 'card') return ppPeerName() + '的亲属卡'; if (sr === 'lqt') return '零钱通'; return '零钱'; }
+function openPayPage(kind) {
+  ppSt = { kind: kind || 'transfer', amt: '', src: 'cash', stage: 'edit' };
+  var rp = ppSt.kind === 'redpacket';
+  var pv = state.settings.peer || {};
+  var nm = ppPeerName();
+  $('#ppMain').innerHTML = '<div class="pp-payee"><div><div class="t1">' + (rp ? '发红包给 ' : '转账给 ') + esc(nm) + '</div><div class="t2">微信号：' + esc(pv.wxid || 'wxid') + '</div></div><div class="pp-av">' + avatarHTML({ name: pv.name || nm, avatar: pv.avatar }, 'md') + '</div></div>'
+    + '<div class="pp-card"><div class="pp-lab">' + (rp ? '红包金额' : '转账金额') + '</div>'
+    + '<div class="pp-amt"><span class="c">¥</span><span class="v empty" id="ppAmtV">0.00</span></div>'
+    + '<div class="pp-hr"></div>'
+    + '<input class="pp-note" id="ppNote" maxlength="30" placeholder="' + (rp ? '恭喜发财，大吉大利' : '添加转账说明') + '" autocomplete="off"></div>';
+  var go = $('#ppGo'); if (go) { go.textContent = rp ? '塞钱进红包' : '转账'; go.classList.toggle('red', rp); }
+  var cfo = $('#ppCfGo'); if (cfo) { cfo.textContent = rp ? '塞钱进红包' : '转账'; cfo.classList.toggle('red', rp); }
+  ppSt.amt = ''; ppPaintAmt(); ppPaintSel();
+  $('#ppCf').classList.remove('open'); $('#ppPick').classList.remove('open');
+  $('#payPage').classList.add('open');
+}
+function closePayPage() { $('#payPage').classList.remove('open'); }
+function ppPaintAmt() {
+  var v = $('#ppAmtV'); if (!v) return;
+  var a = ppSt.amt || '';
+  v.textContent = a || '0.00';
+  v.classList.toggle('empty', !(Number(a) > 0));
+}
+function ppPaintSel() {
+  var sr = ppSt.src;
+  var ic = $('#ppSelIc'), nm = $('#ppSelNm');
+  if (ic) { ic.textContent = sr === 'card' ? '♥' : '¥'; ic.style.background = sr === 'card' ? '#E9B84A' : '#F5C518'; ic.style.color = sr === 'card' ? '#fff' : '#7A5200'; }
+  if (nm) nm.textContent = ppSrcName(sr);
+  var l = $('#ppPickList');
+  if (l) {
+    var CK = '<span style="color:#07C160;font-size:1.1rem;font-weight:600;margin-left:auto">✓</span>';
+    function row(sr, nm, ico) {
+      var rest = ppRemain(sr);
+      var sub = sr === 'lqt' ? '<div class="pp-sub2">' + (rest > 0 ? '可随用随取' : '零钱通余额不足，剩余 ' + rest.toFixed(2) + ' 元') + '</div>' : '';
+      return '<div class="pp-row" data-pp="src:' + sr + '">' + ico
+        + '<div style="flex:1;min-width:0"><div class="rnm">' + nm + '（剩余 ¥' + rest.toFixed(2) + '）</div>' + sub + '</div>'
+        + (ppSt.src === sr ? CK : '') + '</div>';
+    }
+    var html = row('cash', '零钱', '<span class="ric cash">¥</span>');
+    if (ppHasCard()) html += row('card', '亲属卡', '<span class="ric card"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg></span>');
+    html += '<div class="pp-sec">理财</div>';
+    html += row('lqt', '零钱通', '<span class="ric lqt"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#7A5200" stroke-width="1.8"><path d="M6 8h12l4 8H2l4-8zM8 16l4 5 4-5"/></svg></span>');
+    l.innerHTML = html;
+    var foot = $('#ppPick .pp-foot'); if (foot) { }
+  }
+}
+function ppKey(k) {
+  var a = ppSt.amt;
+  if (k === 'del') { ppSt.amt = a.slice(0, -1); ppPaintAmt(); return; }
+  if (k === 'dot') { if (a.indexOf('.') >= 0) return; ppSt.amt = (a || '0') + '.'; ppPaintAmt(); return; }
+  if (a.indexOf('.') >= 0 && a.split('.')[1].length >= 2) return;
+  if (a.replace('.', '').length >= 7) return;
+  if (a === '0') a = '';
+  ppSt.amt = a + k; ppPaintAmt();
+}
+function ppGo() {
+  var amt = parseFloat(ppSt.amt);
+  if (!(amt > 0)) { toast('请输入金额'); return; }
+  if (ppSt.kind === 'redpacket' && amt > 200) { toast('红包最大限额 200 元'); return; }
+  ppSt.amount = Math.round(amt * 100) / 100;
+  $('#ppCfT').textContent = '向' + ppPeerName() + (ppSt.kind === 'redpacket' ? '发红包' : '转账');
+  $('#ppCfAmt').textContent = '¥' + ppSt.amount.toFixed(2);
+  ppPaintSel();
+  $('#ppCf').classList.add('open');
+}
+function ppConfirm() {
+  var amt = ppSt.amount || 0;
+  if (ppSt.src === 'card' || ppSt.src === 'lqt') {
+    var rest = ppRemain(ppSt.src);
+    if (amt > rest + 0.0001) { toast((ppSt.src === 'card' ? '亲属卡' : '零钱通') + '里只剩 ¥' + rest.toFixed(2) + '，换零钱吧'); return; }
+  }
+  var dots = $('#ppDots').querySelectorAll('i');
+  var i = 0, iv = setInterval(function () { if (i < dots.length) dots[i++].classList.add('on'); else { clearInterval(iv); ppFinish(); } }, 60);
+}
+function ppFinish() {
+  var noteEl = $('#ppNote');
+  var note = ((noteEl && noteEl.value) || '').trim();
+  if (!note && ppSt.kind === 'redpacket') note = '恭喜发财，大吉大利';
+  var kind = ppSt.kind, amt = ppSt.amount, src = ppSt.src;
+  closePayPage();
+  sendPay('me', kind, amt, note, src);
+}
+$('#payPage').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-pp]'); if (!b) return;
+  var a = b.dataset.pp;
+  if (a === 'back' || a === 'x') { if (a === 'x') { $('#ppCf').classList.remove('open'); $('#ppPick').classList.remove('open'); return; } closePayPage(); return; }
+  if (a === 'face') { toast('这里不用面容，点下面按钮就好'); return; }
+  if (a === 'k:' || a.indexOf('k:') === 0) { ppKey(a.slice(2)); return; }
+  if (a === 'dot') { ppKey('dot'); return; }
+  if (a === 'del') { ppKey('del'); return; }
+  if (a === 'go') { ppGo(); return; }
+  if (a === 'change') { $('#ppPick').classList.add('open'); return; }
+  if (a === 'pick-close') { $('#ppPick').classList.remove('open'); return; }
+  if (a === 'combine') { toast('这里不支持组合支付'); return; }
+  if (a.indexOf('src:') === 0) { ppSt.src = a.slice(4); ppPaintSel(); $('#ppPick').classList.remove('open'); return; }
+  if (a === 'confirm') { ppConfirm(); return; }
+});
+
 function setPayStatus(m, st) { m.status = st; m.claimed = st === 'claimed'; if (st === 'claimed') m.claimedT = Date.now(); if (st === 'refunded') m.refundT = Date.now(); save(); renderChat(); }
-function sendPay(from, kind, amount, note) {
+function sendPay(from, kind, amount, note, src) {
   const s = state.settings;
-  const m = { id: uid(), from, mid: null, text: '', kind, amount, note: note || '', t: Date.now(), read: from === 'me' ? false : true, quote: null, status: 'pending', claimed: false };
+  const m = { id: uid(), from, mid: null, text: '', kind, amount, note: note || '', t: Date.now(), read: from === 'me' ? false : true, quote: null, status: 'pending', claimed: false, viaCard: src === 'card' };
   state.messages.push(m);
   sfxPlay(); save(); renderChat(true);
   if (from === 'me') {
     if (rejectIfBlocked(m)) return;
-    if (kind === 'transfer') { try { spendOutCard(amount); } catch (e) {} }
+    if (kind === 'transfer') { try { if (src === 'card') spendInCard(amount); else spendOutCard(amount); } catch (e) {} }
     toast(kind === 'redpacket' ? '红包已发出' : '转账已发出');
     const takeProb = kind === 'redpacket' ? 0.68 : 0.72;
     const willTake = Math.random() < takeProb;
@@ -12534,6 +12767,13 @@ function editSentCard(idx) {
     closeSheet(); k.monthly = Math.round(n * 100) / 100; save(); renderRelCards(); toast('额度已改为 ¥' + k.monthly.toFixed(2));
   });
 }
+function spendInCard(amt) {
+  const c = cardsState();
+  const k = c.in.filter(x => (Number(x.monthly || 0) - Number(x.used || 0)) > 0)[0];
+  if (!k) return;
+  k.used = Math.min(Number(k.monthly || 0), Math.round((Number(k.used || 0) + Number(amt || 0)) * 100) / 100);
+  save(); try { renderRelCards(); } catch (e) {}
+}
 function spendOutCard(amt) {
   const c = cardsState();
   const list = c.out.filter(x => (Number(x.monthly || 0) - Number(x.used || 0)) > 0);
@@ -16016,7 +16256,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k320';
+window.__BUILD = '20261227k322';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
