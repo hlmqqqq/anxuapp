@@ -12174,6 +12174,7 @@ function syncWall() {
   const de = document.documentElement;
   if (on) { de.style.setProperty('--wallUrl', 'url("' + s.wall + '")'); de.classList.add('wall-doc'); }
   else { de.classList.remove('wall-doc'); de.style.removeProperty('--wallUrl'); }
+  try { window.__sampleWallTone(s.wall); shellTone(); } catch (e) {}
 }
 
 /* ---------------- 我的钱包：可改数额 ---------------- */
@@ -15665,7 +15666,45 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k294b';
+window.__BUILD = '20261227k295';
+/* 窗口给的可视高度若比屏幕矮，最底下那条由浏览器按页面底色绘制——把它染成壁纸底部的颜色，接缝就看不出来 */
+window.__wallTone = null;
+window.__sampleWallTone = function (src) {
+  try {
+    if (!src) { window.__wallTone = null; return; }
+    if (window.__wallTone && window.__wallTone.src === src) return;
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var cv = document.createElement('canvas'); cv.width = 12; cv.height = 12;
+        var cx = cv.getContext('2d');
+        var hh = Math.max(1, Math.round(img.height * 0.12));
+        cx.drawImage(img, 0, img.height - hh, img.width, hh, 0, 0, 12, 12);
+        var d = cx.getImageData(0, 0, 12, 12).data, r = 0, g = 0, b = 0, n = 0;
+        for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+        window.__wallTone = 'rgb(' + Math.round(r / n) + ',' + Math.round(g / n) + ',' + Math.round(b / n) + ')';
+        try { shellTone(); } catch (e) {}
+      } catch (e) {}
+    };
+    img.src = src;
+  } catch (e) {}
+};
+function shellTone() {
+  try {
+    var c = '#FFFFFF';
+    var panel = document.querySelector('.app-panel.open');
+    if (panel && panel.id === 'app-chat') c = '#F7F7F7';
+    else if (!panel) {
+      var w = document.getElementById('wall');
+      c = (w && w.classList.contains('on') && window.__wallTone) ? window.__wallTone : '#FFFFFF';
+    }
+    var de = document.documentElement;
+    if (de) de.style.setProperty('background-color', c, 'important');
+    if (document.body) document.body.style.setProperty('background-color', c, 'important');
+  } catch (e) {}
+}
+try { shellTone(); setInterval(shellTone, 800); } catch (e) {}
+
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
