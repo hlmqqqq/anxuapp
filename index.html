@@ -12759,11 +12759,11 @@ function renderMoDetail() {
     const extra = (c.imgs || []).map(o => `<img class="md-stkim" src="${esc(o.src)}" alt="">`).join('')
       || (c.sticker ? `<img class="md-stkim" src="${c.sticker}" alt="">` : '');
     const body = (c.text ? esc(c.text) : '') + extra;
-    return `<div class="md-cmt${c.to ? ' sub' : ''}${c.from === 'me' ? ' canrep' : ''}" data-mc="${c.id}"><b>${esc(nmOf(c))}</b>${to ? `<span class="md-to"> 回复 ${esc(nmOf(to))}</span>` : ''}：${body}</div>`;
+    return `<div class="md-cmt${c.to ? ' sub' : ''} canrep" data-mc="${c.id}"><b>${esc(nmOf(c))}</b>${to ? `<span class="md-to"> 回复 ${esc(nmOf(to))}</span>` : ''}：${body}</div>`;
   };
   const build = (parent, depth) => all.filter(c => (c.to || null) === parent)
     .map(c => `<div class="md-rep" style="margin-left:${Math.min(depth, 2) * 0 + 0}px">${line(c)}${build(c.id, depth + 1)}</div>`).join('');
-  const cmts = build(null, 0) + (all.length ? `<div class="md-delhint">点自己发的评论可以接着回复，长按可以删掉</div>` : '');
+  const cmts = build(null, 0) + (all.length ? `<div class="md-delhint">点一条评论可以回复他，长按可以删掉</div>` : '');
   mdReplyTo = null;
   body.innerHTML = `<div class="md-post"><div class="mo-ava">${av}</div><div class="mo-main">
       <div class="mo-nm">${esc(nm)}</div>
@@ -12832,15 +12832,14 @@ $('#mdBody').addEventListener('click', e => {
   const cmtEl = e.target.closest('.md-cmt[data-mc]');
   if (cmtEl && !e.target.closest('#mdOp') && !mdPressT) {
     const c = moCmts.find(x => x.id === cmtEl.dataset.mc);
-    /* 只能回复自己发的评论，他的评论点了没用 */
-    if (c && c.from === 'me') {
+    /* 点谁的评论就回复谁（他的、我的都能点） */
+    if (c) {
       mdReplyTo = c.id;
       const bar = $('#mdRepBar');
       if (bar) { bar.classList.add('on'); const t = bar.querySelector('span'); if (t) t.textContent = `回复 ${c.from === 'me' ? ((state.settings.me && state.settings.me.name) || '我') : (state.settings.peer.name || '他')}：${(c.text || '[表情]').slice(0, 18)}`; }
       const inp = $('#mdInp'); if (inp) inp.focus();
       return;
     }
-    if (c) return;
   }
   if (e.target.closest('#mdOp')) { const pop = $('#mdPop'); if (pop) pop.classList.toggle('on'); return; }
   const md = e.target.closest('[data-md]');
@@ -15302,7 +15301,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k263';
+window.__BUILD = '20261227k264';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
