@@ -73,6 +73,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:
 
 /* ========== 手机容器 ========== */
 #phone{position:fixed;left:0;right:0;top:0;bottom:0;margin:0 auto;width:100%;max-width:430px;background:var(--bg);overflow:hidden;transition:background .4s}
+@media(max-width:559px){#phone:not(.kb){min-height:100% !important}}
 @media(min-width:560px){
   #phone{height:min(900px,94dvh);border-radius:48px;box-shadow:0 0 0 10px #101112,0 0 0 11px rgba(255,255,255,.08),0 50px 90px -30px rgba(0,0,0,.55)}
 }
@@ -15663,7 +15664,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k297';
+window.__BUILD = '20261227k298';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
@@ -15704,6 +15705,20 @@ try {
   /* iOS/微信：键盘弹起时抵消可视区位移，页面永远贴住屏幕顶 */
   const phone = document.getElementById('phone');
   const vv = window.visualViewport;
+  /* 只有在真的点到输入框时才允许缩短页面，避免误判后页面一直矮一截、底下露白 */
+  const kbNeeded = function () {
+    try {
+      var a = document.activeElement;
+      return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable));
+    } catch (e) { return false; }
+  };
+  const unpin = function () {
+    try {
+      if (!phone) return;
+      phone.style.height = ''; phone.style.bottom = ''; phone.style.transform = '';
+      if (phone.classList.contains('kb')) phone.classList.remove('kb');
+    } catch (e) {}
+  };
   const pin = function () {
     try {
       if (!phone || !vv) return;
@@ -15721,7 +15736,7 @@ try {
           return;
         }
       } catch (e) {}
-      if (kbOn) {
+      if (kbOn && kbNeeded()) {
         phone.style.height = Math.round(vv.height) + 'px';
         phone.style.bottom = 'auto';
         phone.style.transform = off > 0 ? 'translateY(' + off + 'px)' : '';
@@ -15776,13 +15791,13 @@ try {
   /* 兜底：没在打字时，页面永远铺满整屏，不给底部留白 */
   setInterval(function () {
     try {
-      if (kbState || !phone) return;
-      if (phone.style.height || phone.style.bottom || phone.style.transform) {
-        phone.style.height = ''; phone.style.bottom = ''; phone.style.transform = '';
-      }
-      if (phone.classList.contains('kb')) phone.classList.remove('kb');
+      if (!phone) return;
+      /* 没点着输入框，就一定恢复全屏高度 */
+      if (!kbNeeded()) { unpin(); kbState = false; return; }
+      if (kbState) return;
+      if (phone.style.height || phone.style.bottom || phone.style.transform) unpin();
     } catch (e) {}
-  }, 900);
+  }, 700);
   document.addEventListener('focusin', function () { setTimeout(pin, 40); setTimeout(pin, 200); setTimeout(pin, 480); });
   document.addEventListener('focusout', function () { setTimeout(pin, 150); setTimeout(pin, 400); });
   pin();
