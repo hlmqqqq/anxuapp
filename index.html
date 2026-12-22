@@ -551,7 +551,8 @@ body.ep-open #btnSend{display:none!important}
 #phone.kb .composer{padding-bottom:2px !important}
 #phone.kb #app-chat .composer{padding-bottom:2px !important}
 #phone.kb .chat-body{padding-bottom:0}
-#phone.kb #app-chat{padding-bottom:0 !important;top:0;bottom:auto;height:calc(100% - var(--kbH,0px))}
+#phone.kb #app-chat{padding-bottom:0 !important;top:0;bottom:0;height:auto}
+#phone.kb{height:var(--vvh,100%);bottom:auto !important;transform:translateY(var(--vvtop,0px))}
 #phone.kb #app-chat .composer{transform:translateY(0)}
 #app-chat .icon-btn{width:38px;height:38px;background:transparent;border:0;border-radius:50%;color:var(--wx-bub-ink);margin-bottom:1px}
 /* 语音（说话）图标：比表情/加号小很多，点按区域仍保留 */
@@ -15675,7 +15676,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k302';
+window.__BUILD = '20261227k303';
 /* 键盘开着期间：只要聊天区里出现了新的一条（不管从哪条路径渲染的），立刻把它顶到可见区 */
 (function(){
   var lastKey = '';
@@ -15687,9 +15688,7 @@ window.__BUILD = '20261227k302';
   }
   setInterval(function(){
     try{
-      var ph = document.getElementById('phone');
-      if (!ph || !ph.classList.contains('kb')) { lastKey=''; return; }
-      if (curApp !== 'chat') return;
+      if (curApp !== 'chat') { lastKey=''; return; }
       var cb = document.getElementById('chatBody');
       if (!cb) return;
       var k = keyOf(cb);
@@ -15825,8 +15824,8 @@ try {
     try {
       if (!phone || !vv) return;
       const off = Math.max(0, Math.round(vv.offsetTop || 0));
-      const kh = Math.round((window.innerHeight || 0) - (vv.height || 0) - (vv.offsetTop || 0));
-      const kbOn = kh > 40 && vv.height > 200;
+      const kh = Math.round((window.innerHeight || 0) - (vv.height || 0));
+      const kbOn = kh > 100 && vv.height > 200;
       /* 视频通话中：画面完全冻结（不缩不位移），只把输入条抬到键盘上方 */
       try {
         const cs = document.getElementById('callScr');
@@ -15841,11 +15840,15 @@ try {
       /* 页面高度永远不动（动了就会在底部露出白边），只把输入栏顶到键盘上方 */
       if (kbOn) {
         phone.style.setProperty('--kbH', Math.max(0, kh) + 'px');
+        phone.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+        phone.style.setProperty('--vvtop', off + 'px');
         try { if (curApp === 'chat') { hardScrollBottom(1500); setTimeout(scrollBottom, 60); setTimeout(scrollBottom, 260); } } catch (e) {}
         if (!phone.classList.contains('kb')) phone.classList.add('kb');
       } else {
         if (phone.classList.contains('kb')) phone.classList.remove('kb');
         phone.style.removeProperty('--kbH');
+        phone.style.removeProperty('--vvh');
+        phone.style.removeProperty('--vvtop');
       }
       phone.style.height = '';
       phone.style.bottom = '';
@@ -15873,7 +15876,18 @@ try {
           return;
         }
       } catch (e) {}
-      if (on !== kbState) { kbState = on; phone.classList.toggle('kb', on); }
+      /* 不管走哪条路径检测到键盘，都把高度让出来：聊天区整体变矮，键盘留在页面下方 */
+      if (on) {
+        phone.style.setProperty('--kbH', Math.max(0, BASE_H - shrunk) + 'px');
+        phone.style.setProperty('--vvh', shrunk + 'px');
+        phone.style.setProperty('--vvtop', Math.max(0, Math.round((vv && vv.offsetTop) || 0)) + 'px');
+      }
+      else { phone.style.removeProperty('--kbH'); phone.style.removeProperty('--vvh'); phone.style.removeProperty('--vvtop'); }
+      if (on !== kbState) {
+        kbState = on;
+        phone.classList.toggle('kb', on);
+        try { if (on && curApp === 'chat') { hardScrollBottom(1600); setTimeout(scrollBottom, 80); setTimeout(scrollBottom, 300); } } catch (e) {}
+      }
     } catch (e) {}
   }
   window.addEventListener('resize', function () { updateKb(); setTimeout(updateKb, 150); });
