@@ -2625,6 +2625,7 @@ html.cv-doc body{background:transparent}
     <div class="selbar" id="selbar">
       <button class="btn sm ghost" data-sel="all">全选</button>
       <button class="btn sm ghost" data-sel="move">移动</button>
+      <button class="btn sm ghost" data-sel="own">归属</button>
       <button class="btn sm ghost" data-sel="block">屏蔽</button>
       <button class="btn sm ghost danger" data-sel="del">删除</button>
       <button class="btn sm solid" data-sel="done">完成</button>
@@ -13876,13 +13877,7 @@ document.addEventListener('click', e => {
     e.preventDefault(); e.stopPropagation();
     const id = own.dataset.cown;
     const c = state.cards.find(x => x.id === id); if (!c) return;
-    if (c.own) { c.own = null; toast('改成共用字卡了'); }
-    else {
-      const ac = activeContact(); c.own = activeContactId();
-      toast('只给「' + ((ac && ac.name) || '这个角色') + '用了');
-    }
-    save(); try { saveNow(); } catch (x) {}
-    try { renderCards(); } catch (x) {}
+    openOwnSheet([id]);
     return;
   }
 }, true);
@@ -15566,6 +15561,7 @@ function renderCards() {
     const n = cardView.sel.size;
     selbar.innerHTML = `<button class="btn sm ghost" data-sel="all">${n === list.length && n > 0 ? '取消' : '全选'}</button>
       <button class="btn sm ghost" data-sel="move">移动</button>
+      <button class="btn sm ghost" data-sel="own">归属</button>
       <button class="btn sm ghost" data-sel="block">屏蔽</button>
       <button class="btn sm ghost danger" data-sel="del">删除</button>
       <button class="btn sm solid" data-sel="done">完成</button>`;
@@ -15760,6 +15756,7 @@ $('#selbar').addEventListener('click', e => {
   }
   if (!ids.length) { toast('先选字卡'); return; }
   if (act === 'move') { openMoveSheet(ids, () => { cardView.sel.clear(); renderCards(); }); }
+  if (act === 'own') { openOwnSheet(ids, () => { cardView.sel.clear(); renderCards(); }); }
   if (act === 'block') {
     const sel = state.cards.filter(c => cardView.sel.has(c.id));
     const allBlk = sel.every(c => c.blocked);
@@ -15773,6 +15770,29 @@ $('#selbar').addEventListener('click', e => {
     });
   }
 });
+function openOwnSheet(ids, done) {
+  ensureContacts();
+  let opts = `<button class="sh-opt" data-shact="own:__all__"><span>共用（全部角色都能用）</span><i>›</i></button>`;
+  opts += state.contacts.map(c => {
+    const on = c.id === activeContactId();
+    const nm = on ? (state.settings.peer.name || c.name) : c.name;
+    const n = state.cards.filter(x => ids.includes(x.id) && x.own === c.id).length;
+    return `<button class="sh-opt" data-shact="own:${c.id}"><span>专属给 ${esc(nm)}${on ? '（当前）' : ''}</span><i>${n ? n + ' 张' : '›'}</i></button>`;
+  }).join('');
+  openSheet(`<div class="sh-h">这些字卡给谁用</div><div class="sh-note">共 ${ids.length} 张。选一个角色就是专属他，别的角色抽不到。</div><div class="sh-opts">${opts}</div><button class="btn ghost wide" data-shclose>取消</button>`, act => {
+    if (act && act.startsWith('own:')) {
+      const who = act.slice(4);
+      const owner = who === '__all__' ? null : who;
+      state.cards.forEach(c => { if (ids.includes(c.id)) c.own = owner; });
+      save(); try { saveNow(); } catch (e) {}
+      closeSheet();
+      let nm = '共用';
+      if (owner) { const c = contactById(owner); nm = (c && c.id === activeContactId() ? state.settings.peer.name : (c && c.name)) || '这个角色'; }
+      toast(`已设成「${nm}」`);
+      done && done();
+    }
+  });
+}
 function openMoveSheet(ids, done) {
   let opts = `<button class="sh-opt" data-shact="mv:"><span>未分组</span></button>`;
   opts += state.groups.map(g => `<button class="sh-opt" data-shact="mv:${esc(g.name)}"><span>${esc(g.name)}</span></button>`).join('');
