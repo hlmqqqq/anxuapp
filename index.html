@@ -471,6 +471,7 @@ body.ep-open #btnSend{display:none!important}
 .pk-use{flex:none;height:34px;padding:0 18px;border:0;border-radius:7px;background:#07C160;color:#fff;font-size:.8rem;letter-spacing:.02em}
 .pk-del{width:100%;height:42px;margin:16px 0 4px;border:0;border-radius:11px;background:rgba(214,69,69,.08);color:#D64545;font-size:.84rem}
 .pk-add{width:100%;height:40px;margin:10px 0 0;border:1px dashed #BFBFBF;background:transparent;border-radius:11px;color:#8C8C8C;font-size:.8rem}
+.stk-ani{position:absolute;left:3px;top:3px;z-index:2;font-style:normal;font-size:9px;line-height:1;padding:2px 3px;border-radius:4px;background:rgba(0,0,0,.55);color:#fff}
 .ep-stk{position:relative;aspect-ratio:1/1;border:0;background:transparent;border-radius:8px;overflow:hidden;display:grid;place-items:center}
 .stk-sec{margin:2px 0 4px}
 .stk-sec-h{display:flex;align-items:center;gap:8px;padding:12px 2px 8px;font-size:.86rem;color:#333}
@@ -6711,7 +6712,7 @@ function openStickerList() {
     <div class="stk-sec">
       <div class="stk-sec-h">添加的单个表情<em>${singles.length} 个</em><button class="stk-ed" data-shact="toggleedit">${stkEdit ? '完成' : '编辑'}</button></div>
       <div class="ep-stks">
-        ${singles.map(st => `<button class="ep-stk${stkSel.has(st.id) ? ' sel' : ''}" data-shact="${stkEdit ? 'selsingle' : 'sendone'}" data-id="${st.id}"><img src="${esc(stkSrc(st))}" alt="">${stkSel.has(st.id) ? `<i class="stk-tick">✓</i>` : (stkEdit ? '' : `<i class="stk-x" data-shact="delone" data-id="${st.id}">×</i>`)}</button>`).join('')}
+        ${singles.map(st => `<button class="ep-stk${stkSel.has(st.id) ? ' sel' : ''}" data-shact="${stkEdit ? 'selsingle' : 'sendone'}" data-id="${st.id}"><img src="${esc(stkSrc(st))}" alt="">${guessFrameCount(stkSrc(st)) > 1 ? '<i class="stk-ani">动</i>' : ''}${stkSel.has(st.id) ? `<i class="stk-tick">✓</i>` : (stkEdit ? '' : `<i class="stk-x" data-shact="delone" data-id="${st.id}">×</i>`)}</button>`).join('')}
         ${stkEdit ? '' : `<button class="ep-add" data-shact="addsingle">＋</button>`}
       </div>
       ${stkEdit && stkSel.size ? `<button class="pk-del" data-shact="delsingles">删除所选（${stkSel.size} 个）</button>` : ''}
@@ -15509,7 +15510,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k290';
+window.__BUILD = '20261227k291';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
