@@ -6225,7 +6225,7 @@ function openPayDialog(kind) {
 }
 /* ---------------- 转账 / 发红包 全屏页 ---------------- */
 var ppSt = { kind: 'transfer', amt: '', src: 'cash', stage: 'edit' };
-function ppPeerName() { return state.settings.me.peerRemark || state.settings.peer.name || '对方'; }
+function ppPeerName() { return state.settings.peer.name || state.settings.me.peerRemark || '对方'; }
 function ppRemain(sr) {
   var c = cardsState();
   if (sr === 'lqt') return Number(state.settings.me.lqt || 0);
@@ -6267,13 +6267,15 @@ function ppPaintSel() {
     var CK = '<span style="color:#07C160;font-size:1.1rem;font-weight:600;margin-left:auto">✓</span>';
     function row(sr, nm, ico) {
       var rest = ppRemain(sr);
-      var sub = sr === 'lqt' ? '<div class="pp-sub2">' + (rest > 0 ? '可随用随取' : '零钱通余额不足，剩余 ' + rest.toFixed(2) + ' 元') + '</div>' : '';
+      var sub = '';
+      if (sr === 'lqt') sub = '<div class="pp-sub2">' + (rest > 0 ? '可随用随取' : '零钱通余额不足，剩余 ' + rest.toFixed(2) + ' 元') + '</div>';
+      if (sr === 'card' && rest <= 0) sub = '<div class="pp-sub2">他还没送你亲属卡</div>';
       return '<div class="pp-row" data-pp="src:' + sr + '">' + ico
         + '<div style="flex:1;min-width:0"><div class="rnm">' + nm + '（剩余 ¥' + rest.toFixed(2) + '）</div>' + sub + '</div>'
         + (ppSt.src === sr ? CK : '') + '</div>';
     }
     var html = row('cash', '零钱', '<span class="ric cash">¥</span>');
-    if (ppHasCard()) html += row('card', '亲属卡', '<span class="ric card"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg></span>');
+    html += row('card', '亲属卡', '<span class="ric card"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg></span>');
     html += '<div class="pp-sec">理财</div>';
     html += row('lqt', '零钱通', '<span class="ric lqt"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#7A5200" stroke-width="1.8"><path d="M6 8h12l4 8H2l4-8zM8 16l4 5 4-5"/></svg></span>');
     l.innerHTML = html;
@@ -6328,7 +6330,11 @@ $('#payPage').addEventListener('click', function (e) {
   if (a === 'change') { $('#ppPick').classList.add('open'); return; }
   if (a === 'pick-close') { $('#ppPick').classList.remove('open'); return; }
   if (a === 'combine') { toast('这里不支持组合支付'); return; }
-  if (a.indexOf('src:') === 0) { ppSt.src = a.slice(4); ppPaintSel(); $('#ppPick').classList.remove('open'); return; }
+  if (a.indexOf('src:') === 0) {
+    var sr = a.slice(4);
+    if (sr === 'card' && ppRemain('card') <= 0) { toast('他还没送你亲属卡，先用零钱吧'); return; }
+    ppSt.src = sr; ppPaintSel(); $('#ppPick').classList.remove('open'); return;
+  }
   if (a === 'confirm') { ppConfirm(); return; }
 });
 
@@ -16256,7 +16262,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k322';
+window.__BUILD = '20261227k323';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
