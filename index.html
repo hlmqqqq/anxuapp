@@ -4948,7 +4948,7 @@ function msgHTML(m) {
     (showAv ? `<div class="avcol">` + avatarHTML(person, 'sm') + `</div>` : '') +
     `<div class="stack">` +
     ((showNm && !hideNm) ? `<div class="mname">${esc(person.name)}</div>` : '') +
-    ((m.fail && mine) ? `<div class="bwrap"><span class="failx">!</span><div class="bubble${(m.img || m.vid) ? ' img' : ''}${(m.kind === 'dice') ? ' play' : ''}${(m.kind === 'redpacket' || m.kind === 'transfer') ? ' pay' : ''}${(['gift','tarot','form','q','ckreq','ckask','ckforce','check','vscard','vshare','choice','loc'].indexOf(m.kind) >= 0) ? ' card' : ''}">${inner}</div></div>` : `<div class="bubble${(m.img || m.vid) ? ' img' : ''}${(m.kind === 'dice') ? ' play' : ''}${(m.kind === 'redpacket' || m.kind === 'transfer') ? ' pay' : ''}${(['gift','tarot','form','q','ckreq','ckask','ckforce','check','vscard','vshare','choice','loc'].indexOf(m.kind) >= 0) ? ' card' : ''}">${inner}</div>`) +
+    ((m.fail && mine) ? `<div class="bwrap"><span class="failx">!</span><div class="bubble${(m.img || m.vid) ? ' img' : ''}${(m.kind === 'dice') ? ' play' : ''}${(['redpacket','transfer','relcard'].indexOf(m.kind) >= 0) ? ' pay' : ''}${(['gift','tarot','form','q','ckreq','ckask','ckforce','check','vscard','vshare','choice','loc'].indexOf(m.kind) >= 0) ? ' card' : ''}">${inner}</div></div>` : `<div class="bubble${(m.img || m.vid) ? ' img' : ''}${(m.kind === 'dice') ? ' play' : ''}${(['redpacket','transfer','relcard'].indexOf(m.kind) >= 0) ? ' pay' : ''}${(['gift','tarot','form','q','ckreq','ckask','ckforce','check','vscard','vshare','choice','loc'].indexOf(m.kind) >= 0) ? ' card' : ''}">${inner}</div>`) +
     (qbox && !m.fail ? qbox : '') +
     (meta ? `<div class="meta">${meta}</div>` : '') +
     `</div></div>`;
@@ -12458,7 +12458,7 @@ function renderRelCards() {
     outHtml = c.out.map((k, i) => {
       const mo = Number(k.monthly || 0), used = Math.min(mo, Number(k.used || 0));
       return '<div class="cdp-out" data-rc-out="' + i + '" style="margin-bottom:10px">' +
-        '<div class="top">' + cardAvatar(me.avatar, me.name) + '<div class="tx">' + esc(k.nm || peer.name || '他') + '（其他亲人）</div></div>' +
+        '<div class="top">' + cardAvatar(me.avatar, me.name) + '<div class="tx">' + esc(k.nm || peer.name || '他') + '</div></div>' +
         '<div class="cols"><div class="col"><div class="lb">月额度</div><div class="v">¥' + mo.toFixed(2) + '</div></div>' +
         '<div class="col"><div class="lb">已用额度</div><div class="v">¥' + used.toFixed(2) + '</div></div></div>' +
       '</div>';
@@ -16016,7 +16016,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k319';
+window.__BUILD = '20261227k320';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
