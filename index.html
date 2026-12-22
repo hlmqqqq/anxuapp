@@ -45,10 +45,10 @@
   --shadow:0 12px 30px -12px rgba(0,0,0,.75);
 }
 html{font-size:calc(16px * var(--fs,1));background:var(--backdrop)}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{height:100vh;min-height:100vh;overflow:hidden;overscroll-behavior:none}
 html{position:fixed;inset:0;width:100%;height:100%;background:#0B0B0D}
 body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%;background:#0B0B0D}
-body{font-family:var(--font);background:var(--backdrop);color:var(--ink);overflow:hidden;display:flex;align-items:center;justify-content:center;height:100%;transition:background .4s}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;transition:background .4s}
 button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer;font-size:inherit}
 input,textarea,select{font-family:inherit;color:inherit}
 img{display:block;max-width:100%}
@@ -72,7 +72,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:
 #phone.has-wall .composer{background:var(--bg);background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 
 /* ========== 手机容器 ========== */
-#phone{position:fixed;left:0;right:0;top:0;bottom:0;margin:0 auto;width:100%;max-width:430px;background:var(--bg);overflow:hidden;transition:background .4s}
+#phone{position:fixed;left:0;right:0;top:0;bottom:auto;height:100vh;margin:0 auto;width:100%;max-width:430px;background:var(--bg);overflow:hidden;transition:background .4s}
 @media(max-width:559px){#phone:not(.kb){min-height:100% !important}}
 @media(min-width:560px){
   #phone{height:min(900px,94dvh);border-radius:48px;box-shadow:0 0 0 10px #101112,0 0 0 11px rgba(255,255,255,.08),0 50px 90px -30px rgba(0,0,0,.55)}
@@ -15664,7 +15664,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k299';
+window.__BUILD = '20261227k300';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
