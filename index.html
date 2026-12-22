@@ -1264,6 +1264,7 @@ body.ep-open #btnSend{display:none!important}
 .cv-pip img{width:100%;height:100%;object-fit:cover}
 .cv-tip{display:none}
 .cv-chat{position:absolute;left:14px;right:14px;bottom:calc(150px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:7px 7px 7px 16px;border-radius:24px;background:rgba(16,18,22,.55);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);z-index:6;pointer-events:auto}
+#callScr .cv-chat{transform:translateY(calc(-1 * var(--kbOff,0px)))}
 .cv-chat input{flex:1;min-width:0;border:0;background:transparent;color:#fff;font-size:.9rem;outline:none;font-family:inherit}
 .cv-chat input::placeholder{color:rgba(255,255,255,.45)}
 .cv-chat button{flex:none;height:32px;padding:0 16px;border-radius:18px;border:0;background:#fff;color:#111;font-size:.86rem;font-weight:600}
@@ -2065,7 +2066,7 @@ html.cv-doc body{background:transparent}
 #callScr:not(.mini) .call-vid{height:var(--cvH,100%)!important;width:var(--cvW,100%)!important;bottom:auto!important;right:auto!important;left:0!important;top:0!important}
 #callScr:not(.mini){inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important}
 #callScr.imgbg .cv-shade{background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 72%,rgba(0,0,0,.35))}
-@keyframes cvFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-9px)}}
+@keyframes cvFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,0)}}
 #cvPip{position:absolute;right:12px;top:calc(62px + env(safe-area-inset-top));bottom:auto;width:70px;height:98px;border-radius:10px;opacity:.94;box-shadow:0 6px 20px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14)}
 
 
@@ -3465,7 +3466,8 @@ html.cv-doc body{background:transparent}
   <div id="msgMenu"><div class="mm-box" id="mmBox"></div></div>
   <section id="callScr">
     <div id="cvFull"></div><div class="call-vid" id="callVid"><div class="cv-bg" id="cvBg"></div><div class="cv-scene" id="cvScene"></div><div class="cv-fig" id="cvFig"></div><div class="cv-top"><button id="cvPipTog" aria-label="切换小窗"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.6"/><rect x="12" y="11" width="7" height="6" rx="1.4"/></svg></button><span class="cv-tt" id="cvTitle">视频通话</span></div><div class="cv-shade"></div><div class="cv-pip" id="cvPip"></div><div class="cv-tip"></div><div class="cv-sub" id="cvSub"></div>
-      <div class="cv-chat" id="cvChat"><input id="cvChatInp" placeholder="说点什么…" autocomplete="off"><button id="cvChatSend">发送</button></div></div>
+      </div>
+      <div class="cv-chat" id="cvChat"><input id="cvChatInp" placeholder="说点什么…" autocomplete="off"><button id="cvChatSend">发送</button></div>
     <button id="callMiniBtn" aria-label="小窗"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.6"/><rect x="12" y="11" width="7" height="6" rx="1.4"/></svg></button><div class="call-wrap">
       <div class="call-av" id="callAv"></div>
       <div class="call-nm" id="callNm"></div>
@@ -14884,6 +14886,20 @@ function startSplash() {
   };
   raf = requestAnimationFrame(frame);
 }
+/* 视频通话中禁止页面被键盘顶动：一旦浏览器滚了页面，立刻归零 */
+(function cvNoScroll(){
+  const onVid = () => {
+    try {
+      const cs = document.getElementById('callScr');
+      return !!(cs && cs.classList.contains('on') && !cs.classList.contains('mini') && window.call && call && call.kind === 'video');
+    } catch (e) { return false; }
+  };
+  window.addEventListener('scroll', function () { if (onVid() && (window.scrollY || document.documentElement.scrollTop)) { try { window.scrollTo(0, 0); } catch (e) {} } }, { passive: true });
+  document.addEventListener('focusin', function (e) {
+    if (!onVid()) return;
+    try { if (e.target && e.target.id === 'cvChatInp') { window.scrollTo(0, 0); } } catch (er) {}
+  });
+})();
 /* 启动兜底：万一开场动画或某段脚本出错，也不要把人卡在启动页（白屏） */
 (function splashGuard(){
   const force = () => {
@@ -15435,7 +15451,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k286';
+window.__BUILD = '20261227k287';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
@@ -15482,6 +15498,17 @@ try {
       const off = Math.max(0, Math.round(vv.offsetTop || 0));
       const kh = Math.round((window.innerHeight || 0) - (vv.height || 0) - (vv.offsetTop || 0));
       const kbOn = kh > 40 && vv.height > 200;
+      /* 视频通话中：画面完全冻结（不缩不位移），只把输入条抬到键盘上方 */
+      try {
+        const cs = document.getElementById('callScr');
+        if (cs && cs.classList.contains('on') && !cs.classList.contains('mini') && call && call.kind === 'video') {
+          cs.style.setProperty('--kbOff', (kbOn ? kh : 0) + 'px');
+          phone.style.height = '';
+          phone.style.bottom = '';
+          phone.style.transform = '';
+          return;
+        }
+      } catch (e) {}
       if (kbOn) {
         phone.style.height = Math.round(vv.height) + 'px';
         phone.style.bottom = 'auto';
@@ -15508,6 +15535,14 @@ try {
       var vh = Math.round((vv && vv.height) || h);
       var shrunk = Math.min(h, vh);
       var on = BASE_H - shrunk > 70 || (h < BASE_H - 70);
+      try {
+        var cs2 = document.getElementById('callScr');
+        if (cs2 && cs2.classList.contains('on') && !cs2.classList.contains('mini') && call && call.kind === 'video') {
+          cs2.style.setProperty('--kbOff', (on ? Math.max(0, BASE_H - shrunk) : 0) + 'px');
+          phone.classList.remove('kb');
+          return;
+        }
+      } catch (e) {}
       if (on !== kbState) { kbState = on; phone.classList.toggle('kb', on); }
     } catch (e) {}
   }
