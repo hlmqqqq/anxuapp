@@ -15676,7 +15676,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k304';
+window.__BUILD = '20261227k305';
 /* 键盘开着期间：只要聊天区里出现了新的一条（不管从哪条路径渲染的），立刻把它顶到可见区 */
 (function(){
   var lastKey = '';
@@ -15822,6 +15822,7 @@ try {
   const vv = window.visualViewport;
   var MAXH = Math.max(0, Math.round(window.innerHeight || 0));
   var kbState = false;
+  var kbForced = 0;   /* 点了输入框就强制让位，不依赖测量 */
   function applyKB() {
     try {
       if (!phone) return;
@@ -15834,6 +15835,7 @@ try {
       var gap = Math.round(MAXH - shrunk);
       var on = gap > 90 && shrunk > 200;
       if (!on && top > 90) { on = true; gap = Math.max(gap, MAXH - vh); }  /* 被系统整体上推，也算键盘 */
+      if (kbForced) { on = true; gap = Math.max(gap, kbForced); }          /* 点过输入框，无条件让位 */
       /* 视频通话中：画面冻结，只把输入条抬起来 */
       try {
         var cs = document.getElementById('callScr');
@@ -15870,7 +15872,13 @@ try {
   window.addEventListener('orientationchange', function () { MAXH = 0; setTimeout(function(){ MAXH = Math.round(window.innerHeight || 0); applyKB(); }, 300); });
   document.addEventListener('focusin', function (e) {
     /* 点输入框就等于要打字：直接收掉底部留白 */
-    try { if (e.target && e.target.closest && e.target.closest('.composer')) { setTimeout(applyKB, 80); setTimeout(applyKB, 260); } } catch (er) {}
+    try {
+      if (e.target && e.target.closest && e.target.closest('.composer')) {
+        kbForced = 336;
+        applyKB();
+        setTimeout(applyKB, 80); setTimeout(applyKB, 260); setTimeout(applyKB, 600);
+      }
+    } catch (er) {}
     setTimeout(updateKb, 120);
   });
   document.addEventListener('focusout', function () {
@@ -15879,7 +15887,10 @@ try {
   });
   setTimeout(updateKb, 300);
   document.addEventListener('focusin', function () { setTimeout(pin, 40); setTimeout(pin, 200); setTimeout(pin, 480); });
-  document.addEventListener('focusout', function () { setTimeout(pin, 150); setTimeout(pin, 400); });
+  document.addEventListener('focusout', function () {
+    setTimeout(pin, 150); setTimeout(pin, 400);
+    setTimeout(function () { kbForced = 0; try { if (!kbState) { phone.classList.remove('kb'); phone.style.removeProperty('--kbH'); phone.style.removeProperty('--vvh'); phone.style.removeProperty('--vvtop'); } } catch (e) {} }, 380);
+  });
   pin();
   setInterval(fix, 900);
 })();
