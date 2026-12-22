@@ -2631,7 +2631,6 @@ html.cv-doc body{background:transparent}
               <button class="flex" data-v="rand">随机</button>
             </div>
           </div>
-          <button class="btn ghost wide" id="stkShot">让他现在发个表情包</button>
         </div>
       </section>
       <section class="sec">
@@ -12597,12 +12596,6 @@ function peerReactPost(id) {
   if ($('#feed').classList.contains('open')) renderFeed();
   try { renderMoments(); } catch (e) {}
 }
-{ const sb2 = $('#stkShot'); if (sb2) sb2.addEventListener('click', () => {
-  const stks = allStickers();
-  if (!stks.length) { toast('表情包还是空的，先在聊天表情面板里加几个'); return; }
-  sendPeerSticker(stks[rndInt(0, stks.length - 1)].src);
-  toast('他发了个表情包');
-}); }
 { const pb = $('#peerPhotoBtn'); if (pb) pb.addEventListener('click', openPeerPhotos); }
 { const pf = $('#peerFavBtn'); if (pf) pf.addEventListener('click', () => { pfSel.clear(); openPeerFavSheet(); }); }
 function addStPoolBatch(raw) {
@@ -15649,7 +15642,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k314';
+window.__BUILD = '20261227k315';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
