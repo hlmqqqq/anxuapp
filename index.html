@@ -14876,6 +14876,27 @@ function startSplash() {
   };
   raf = requestAnimationFrame(frame);
 }
+/* 启动兜底：万一开场动画或某段脚本出错，也不要把人卡在启动页（白屏） */
+(function splashGuard(){
+  const force = () => {
+    try {
+      const sp = document.querySelector('#splash'); if (!sp) return;
+      sp.classList.add('out');
+      const ph = document.querySelector('#phone'); if (ph) ph.classList.add('ready');
+      setTimeout(() => { try { sp.remove(); } catch (e) {} }, 900);
+    } catch (e) {}
+  };
+  window.addEventListener('error', () => setTimeout(force, 1200));
+  window.addEventListener('unhandledrejection', () => setTimeout(force, 1500));
+  ['load', 'DOMContentLoaded'].forEach(ev => window.addEventListener(ev, () => setTimeout(() => {
+    const sp = document.querySelector('#splash');
+    if (sp && !sp.classList.contains('out')) force();
+  }, 6000)));
+  setTimeout(() => {
+    const sp = document.querySelector('#splash');
+    if (sp && !sp.classList.contains('out')) force();
+  }, 9000);
+})();
 function launchSplash() {
   const go = () => { try { startSplash(); } catch (e) {
     const g = document.querySelector('#spGate');
@@ -15406,7 +15427,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k284';
+window.__BUILD = '20261227k285';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
