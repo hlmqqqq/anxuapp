@@ -2651,6 +2651,11 @@ html.cv-doc body{background:transparent}
         </div>
       </section>
       <section class="sec">
+        <h3 class="sec-h">角色</h3>
+        <div class="card" id="roleContacts"></div>
+        <div class="row"><span class="lb" style="color:var(--ink3);font-size:.76rem;line-height:1.5">在这里抹去的角色，聊天、备注、头像、朋友圈、通话记录全部清掉，微信里也加不回来；微信里删好友只是删关系，还能再申请加回。</span></div>
+      </section>
+      <section class="sec">
         <h3 class="sec-h">我</h3>
         <div class="card">
           <div class="row avrow">
@@ -13852,6 +13857,13 @@ $('#grpBody').addEventListener('click', e => {
     });
   }
 });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-roleerase]'); if (!b) return;
+  const id = b.dataset.roleerase;
+  askConfirm('抹去这个角色', '抹去后他的聊天记录、备注、头像、朋友圈都不会再出现，微信里也加不回来。', '抹去', () => {
+    eraseContact(id);
+  });
+});
 $('#wxTabs').addEventListener('click', e => {
   const b = e.target.closest('[data-wxtab]'); if (!b) return;
   const t = b.dataset.wxtab;
@@ -15861,6 +15873,38 @@ function renderMomentSign() {
   el.textContent = v; el.style.display = v ? 'block' : 'none';
 }
 
+function renderRoleContacts() {
+  const box = $('#roleContacts'); if (!box) return;
+  ensureContacts();
+  const act = activeContactId();
+  box.innerHTML = state.contacts.map(c => {
+    const on = c.id === act;
+    const cNm = on ? (state.settings.peer.name || c.name) : c.name;
+    const cAv = on ? state.settings.peer.avatar : c.avatar;
+    return `<div class="row mrow"><span class="avatar md">${cAv ? `<img src="${cAv}" alt="">` : esc((cNm || '他').trim().charAt(0))}</span>
+      <span class="flex" style="font-size:.92rem">${esc(cNm)}${on ? ' <span style="color:var(--ink3);font-size:.74rem">当前</span>' : ''}</span>
+      <button class="role-erase" data-roleerase="${c.id}" style="color:#E1504B;font-size:.82rem;padding:6px 10px">抹去</button></div>`;
+  }).join('');
+}
+function eraseContact(id) {
+  ensureContacts();
+  if (state.contacts.length <= 1) { toast('至少留一个角色'); return; }
+  const c = state.contacts.find(x => x.id === id); if (!c) return;
+  state.contacts = state.contacts.filter(x => x.id !== id);
+  try { delete state.threadStore[id]; } catch (e) {}
+  if (id === state.activeCid) {
+    const next = state.contacts[0];
+    state.activeCid = next.id;
+    state.messages = state.threadStore[next.id] || (state.threadStore[next.id] = []);
+    state.settings.peer = next.peer ? Object.assign({}, next.peer) : { name: next.name, avatar: next.avatar };
+    state.unread = next.unread || 0; next.unread = 0;
+  }
+  save(); try { saveNow(); } catch (e) {}
+  try { renderRoleContacts(); } catch (e) {}
+  try { renderWx(); } catch (e) {}
+  try { renderChat(); renderChatHeader(); } catch (e) {}
+  toast('已抹去这个角色');
+}
 function renderRoles() {
   if (!state) return;
   const s = state.settings;
@@ -15875,6 +15919,7 @@ function renderRoles() {
   if (psg) psg.textContent = s.peerSign || '未设置';
   if (msg) msg.textContent = s.mySign || '未设置';
   try { renderMomentSign(); } catch (e) {}
+  try { renderRoleContacts(); } catch (e) {}
   $('#memberList').innerHTML = state.members.map(m => `
     <div class="row mrow" data-mid="${m.id}">
       <button class="avatar md avatar-btn" data-mav="${m.id}">${m.avatar ? `<img src="${m.avatar}" alt="">` : PLUS_SVG}</button>
