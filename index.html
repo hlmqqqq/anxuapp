@@ -6080,8 +6080,8 @@ function openPlusSheet() {
     else if (act === 'choice') { closeSheet(); setTimeout(openChoiceComposer, 120); }
     else if (act === 'tarot') { closeSheet(); setTimeout(openTarot, 120); }
     else if (act === 'compose') { closeSheet(); setTimeout(() => { const pool = activeCards().slice(0, 60); openCardPicker(pool, 3, txt => { if (lockActive && lockActive()) { toast('屏幕锁着，先在锁屏里解释'); return; } inputEl.value = (inputEl.value ? inputEl.value + '，' : '') + txt; sendOwn(); }); }, 140); }
-    else if (act === 'redpacket') { openPayPage('redpacket'); }
-    else if (act === 'transfer') { openPayPage('transfer'); }
+    else if (act === 'redpacket') { closeSheet(); setTimeout(() => openPayPage('redpacket'), 120); }
+    else if (act === 'transfer') { closeSheet(); setTimeout(() => openPayPage('transfer'), 120); }
     else if (act === 'gift') { closeSheet(); setTimeout(() => openGiftSheet(), 120); }
     else if (act === 'fav') { openFavs(); }
     else if (act === 'remark') { openRemarkSheet(); }
@@ -6235,6 +6235,10 @@ function ppRemain(sr) {
 function ppHasCard() { return cardsState().in.filter(function (x) { return (Number(x.monthly || 0) - Number(x.used || 0)) > 0; }).length > 0; }
 function ppSrcName(sr) { if (sr === 'card') return ppPeerName() + '的亲属卡'; if (sr === 'lqt') return '零钱通'; return '零钱'; }
 function openPayPage(kind) {
+  /* 进页面先把系统键盘收起来，用自带的数字键盘 */
+  try {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  } catch (e) {}
   ppSt = { kind: kind || 'transfer', amt: '', src: 'cash', stage: 'edit' };
   var rp = ppSt.kind === 'redpacket';
   var pv = state.settings.peer || {};
@@ -6249,6 +6253,7 @@ function openPayPage(kind) {
   ppSt.amt = ''; ppPaintAmt(); ppPaintSel();
   $('#ppCf').classList.remove('open'); $('#ppPick').classList.remove('open');
   $('#payPage').classList.add('open');
+  setTimeout(function () { try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {} }, 60);
 }
 function closePayPage() { $('#payPage').classList.remove('open'); }
 function ppPaintAmt() {
@@ -16306,7 +16311,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k326';
+window.__BUILD = '20261227k327';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
