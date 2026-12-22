@@ -4892,7 +4892,7 @@ function appendChatMsg(m) {
   var kbOpen = false;
   try { kbOpen = !!(document.getElementById('phone') && document.getElementById('phone').classList.contains('kb')); } catch (e) {}
   if (nearBottom || kbOpen) scrollBottom();
-  if (kbOpen) { setTimeout(scrollBottom, 130); setTimeout(scrollBottom, 330); }
+  if (kbOpen) { setTimeout(scrollBottom, 130); setTimeout(scrollBottom, 330); setTimeout(scrollBottom, 700); setTimeout(scrollBottom, 1200); }
   requestAnimationFrame(alignChatLayout);
 }
 function renderChat(forceBottom) {
@@ -15675,7 +15675,26 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k298';
+window.__BUILD = '20261227k299';
+/* 键盘/候选条高度变化时，消息区会跟着变高变矮，这里盯住它，一变化就把最新消息滚回可见区 */
+try {
+  var cbWatch = document.getElementById('chatBody');
+  if (cbWatch && window.ResizeObserver) {
+    var lastH = 0;
+    new ResizeObserver(function () {
+      try {
+        var ph = document.getElementById('phone');
+        if (!ph || !ph.classList.contains('kb')) return;
+        var h = cbWatch.clientHeight;
+        if (Math.abs(h - lastH) < 2) { lastH = h; return; }
+        lastH = h;
+        scrollBottom();
+        setTimeout(scrollBottom, 120);
+      } catch (e) {}
+    }).observe(cbWatch);
+  }
+} catch (e) {}
+
 /* 窗口给的可视高度若比屏幕矮，最底下那条由浏览器按页面底色绘制——把它染成壁纸底部的颜色，接缝就看不出来 */
 window.__wallTone = null;
 window.__sampleWallTone = function (src) {
