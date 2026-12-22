@@ -4932,7 +4932,7 @@ function msgHTML(m) {
     inner = '<div class="rcard' + (claimed ? ' done' : '') + '" data-rcard="' + m.id + '">' +
       '<div class="rc-deco"></div>' +
       '<div class="rc-top"><span class="rc-ic">' + RC_HEART + '</span>' +
-      '<div class="rc-tx"><div class="rc-t">送你一张亲属卡</div><div class="rc-s">额度' + amt + '元，' + (claimed ? (mine ? '他已领取' : '已领取') : '立即领取') + '</div></div></div>' +
+      '<div class="rc-tx"><div class="rc-t">送你一张亲属卡</div><div class="rc-s">额度' + amt + '元，' + (claimed ? (mine ? '他已领取' : '已领取') : (mine ? '等他领取' : '立即领取')) + '</div></div></div>' +
       '<div class="rc-ft">亲属卡</div></div>';
   } else if (m.kind === 'choice') {
     const ops = (m.options || []).map(o => (typeof o === 'string' ? { t: o } : { img: o.img, t: o.t }));
@@ -12697,7 +12697,7 @@ function renderRelCards() {
     outHtml = c.out.map((k, i) => {
       const mo = Number(k.monthly || 0), used = Math.min(mo, Number(k.used || 0));
       return '<div class="cdp-out" data-rc-out="' + i + '" style="margin-bottom:10px">' +
-        '<div class="top">' + cardAvatar(me.avatar, me.name) + '<div class="tx">' + esc(k.nm || peer.name || '他') + '</div></div>' +
+        '<div class="top">' + cardAvatar(peer.avatar, peer.name || k.nm) + '<div class="tx">' + esc(peer.name || k.nm || '他') + '</div></div>' +
         '<div class="cols"><div class="col"><div class="lb">月额度</div><div class="v">¥' + mo.toFixed(2) + '</div></div>' +
         '<div class="col"><div class="lb">已用额度</div><div class="v">¥' + used.toFixed(2) + '</div></div></div>' +
       '</div>';
@@ -12744,7 +12744,8 @@ function giveCard(amount) {
   state.messages.push(msg);
   save(); renderRelCards(); if (curApp === 'chat') renderChat(true); updateBadge();
   toast('已送出 ¥' + amount.toFixed(2) + '/月的亲属卡');
-  setTimeout(() => {
+  /* 他可以领，也可以放着不领 */
+  if (Math.random() < 0.65) setTimeout(() => {
     const mm = state.messages.find(x => x.id === rec.id);
     if (mm && !mm.recalled && (mm.status || 'pending') === 'pending') { mm.status = 'claimed'; mm.claimed = true; save(); if (curApp === 'chat') renderChat(); renderRelCards(); }
   }, rndInt(1400, 2600));
@@ -12802,7 +12803,10 @@ function peerSendCard() {
 }
 function claimCard(id) {
   const m = state.messages.find(x => x.id === id); if (!m) return;
-  if (m.from === 'me') { openCards(); return; }
+  if (m.from === 'me') {
+    if ((m.status || 'pending') !== 'claimed') toast('他还没领这张亲属卡');
+    openCards(); return;
+  }
   if ((m.status || 'pending') === 'claimed') { openCards(); return; }
   m.status = 'claimed'; m.claimed = true; m.claimedT = Date.now();
   const c = cardsState();
@@ -16262,7 +16266,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k323';
+window.__BUILD = '20261227k324';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
