@@ -13346,6 +13346,8 @@ function keyUpWait(fn) {
   job.go = go;
   __keyQ.push(job);
   el.addEventListener('blur', go);
+  /* 键盘开着也只等一小会儿，不再等到你收起键盘才出现 */
+  setTimeout(go, 1200);
 }
 /* 兜底：键盘被收起（失焦或视口恢复全高）时，把排队的内容放出来 */
 setInterval(() => {
@@ -13355,7 +13357,7 @@ setInterval(() => {
   const ae = document.activeElement;
   __keyQ.slice().forEach(j => {
     if (ae !== j.el) j.go();
-    else if (kbHidden && Date.now() - j.t0 > 400) j.go();
+    else if (Date.now() - j.t0 > 1500) j.go();
     else if (Date.now() - j.t0 > 25000) j.go();
   });
 }, 300);
@@ -15676,7 +15678,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k309';
+window.__BUILD = '20261227k311';
 /* 只要聊天内容比刚才"变长"了（新消息或图片晚加载撑高），键盘开着就跟着翻到底 */
 try {
   var __lastMax = -1;
@@ -15716,27 +15718,6 @@ try {
   }
 } catch (e) {}
 
-/* 临时诊断条：看键盘状态下各项数值（问题解决后删除） */
-try {
-  var hud = document.createElement('div');
-  hud.id = '__hud';
-  hud.style.cssText = 'position:fixed;left:4px;top:44px;z-index:99999;font:10px/1.35 -apple-system;color:#fff;background:rgba(0,0,0,.6);padding:3px 5px;border-radius:6px;pointer-events:none;max-width:70vw;white-space:pre';
-  document.body.appendChild(hud);
-  setInterval(function () {
-    try {
-      var p = document.getElementById('phone');
-      var b = document.getElementById('chatBody');
-      var vv = window.visualViewport || {};
-      var ms = b ? b.querySelectorAll('.msg') : [];
-      var last = ms.length ? Math.round(ms[ms.length-1].getBoundingClientRect().bottom) : -1;
-      var bb = b ? Math.round(b.getBoundingClientRect().bottom) : -1;
-      hud.textContent = 'H' + Math.round(window.innerHeight) + ' V' + Math.round(vv.height||0) + ' T' + Math.round(vv.offsetTop||0)
-        + ' kb' + (p && p.classList.contains('kb') ? 1 : 0) + ' kH' + (p ? (p.style.getPropertyValue('--kbH')||'-') : '-')
-        + '\nbody ' + (b ? Math.round(b.scrollTop)+'/'+Math.round(b.scrollHeight)+'/'+Math.round(b.clientHeight) : '-')
-        + ' last' + last + ' bb' + bb;
-    } catch (e) {}
-  }, 500);
-} catch (e) {}
 
 /* 键盘开着期间：只要聊天区里出现了新的一条（不管从哪条路径渲染的），立刻把它顶到可见区 */
 (function(){
