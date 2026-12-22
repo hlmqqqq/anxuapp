@@ -1168,16 +1168,74 @@ body.ep-open #btnSend{display:none!important}
 .fd-pop button.liked{color:#FF6B8A}
 .fd-who,.fd-av,.fd-nm,.wx-me-nm,.wx-me-wx{cursor:pointer}
 /* 去掉名字/微信号后面的铅笔，点一下就能改 */
-#wallet{position:absolute;inset:0;z-index:16;display:none;flex-direction:column;background:var(--bg);color:var(--ink)}
-#wallet.open{display:flex}
-.wl-top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;position:relative}
+#wallet,#cardPage{position:absolute;inset:0;z-index:16;display:none;flex-direction:column;background:var(--bg);color:var(--ink)}
+#wallet.open,#cardPage.open{display:flex}
+.wl-top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;position:relative}
 .wl-top h2{flex:1;text-align:center;font-size:1rem;font-weight:600;letter-spacing:.1em}
 .wl-top .mo-back{position:static}
-.wl-body{flex:1;padding:14px 18px;overflow-y:auto}
-.wl-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px 18px 18px;text-align:center}
-.wl-lb{font-size:.82rem;color:var(--ink3);letter-spacing:.08em}
-.wl-amt{font-size:2.2rem;font-weight:700;letter-spacing:.02em;margin-top:8px}
-.wl-tip{text-align:center;font-size:.78rem;color:var(--ink3);margin-top:14px}
+.wl-link{font-size:.92rem;color:var(--ink);padding:6px 4px;min-width:44px;text-align:right}
+.wl-body{flex:1;overflow-y:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.wl-grp{background:var(--surface);margin-top:10px}
+.wl-row{display:flex;align-items:center;gap:13px;padding:19px 16px;position:relative;cursor:pointer}
+.wl-row:active{background:var(--surface2)}
+.wl-row+.wl-row:before{content:"";position:absolute;left:59px;right:0;top:0;height:1px;background:var(--line)}
+.wl-row .ic{width:30px;height:30px;flex:none;display:grid;place-items:center}
+.wl-row .ic svg{width:29px;height:29px}
+.wl-row .nm{flex:1;min-width:0;font-size:1.04rem;display:flex;align-items:center;gap:8px}
+.wl-row .nm em{font-style:normal;font-size:.72rem;color:#D79B34;letter-spacing:.01em}
+.wl-row .val{font-size:.98rem;color:var(--ink2);white-space:nowrap}
+.wl-row .chev{width:15px;height:15px;flex:none;color:var(--ink3);opacity:.85}
+.wl-row .chev svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7}
+.wl-grp+.wl-grp{margin-top:10px}
+/* 亲属卡页 */
+.cdp-body{flex:1;overflow-y:auto;padding:8px 16px calc(24px + env(safe-area-inset-bottom))}
+.cdp-h{font-size:.86rem;color:var(--ink3);margin:20px 2px 10px;letter-spacing:.02em}
+.cdp-in{position:relative;border-radius:12px;overflow:hidden;padding:18px 16px 22px;color:#E7C98B;background:linear-gradient(120deg,#33280E 0%,#2A2410 55%,#1E1A0C 100%)}
+[data-theme="light"] .cdp-in{color:#8A6420;background:linear-gradient(120deg,#FBEFCE 0%,#F6E3B8 60%,#F1DBAA 100%)}
+.cdp-in .deco{position:absolute;right:-30px;top:-36px;width:170px;height:170px;border-radius:50%;background:rgba(214,168,74,.20);pointer-events:none}
+.cdp-in .deco2{position:absolute;right:26px;top:-10px;width:120px;height:120px;border-radius:50%;background:rgba(214,168,74,.12);pointer-events:none}
+.cdp-in .top{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+.cdp-in .av{width:46px;height:46px;border-radius:50%;overflow:hidden;background:#FBC02D;display:grid;place-items:center;flex:none}
+.cdp-in .av .avatar{width:100%;height:100%;border-radius:0;border:0;background:#FBC02D;color:#fff;font-size:.9rem}
+.cdp-in .av img{width:100%;height:100%;object-fit:cover}
+.cdp-in .av svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cdp-in .tx{font-size:1.02rem;letter-spacing:.01em}
+.cdp-in .rest{position:relative;z-index:2;margin-top:18px;text-align:right}
+.cdp-in .rest .lb{font-size:.82rem;opacity:.85}
+.cdp-in .rest .amt{font-size:2.05rem;font-weight:700;margin-top:2px;letter-spacing:.01em}
+.cdp-in .rest .amt i{font-style:normal;font-size:1.1rem;margin-right:3px}
+.cdp-out{background:var(--surface2);border-radius:12px;padding:14px 16px 12px}
+.cdp-out .top{display:flex;align-items:center;gap:10px}
+.cdp-out .av{width:36px;height:36px;border-radius:50%;overflow:hidden;flex:none;background:#FBC02D;display:grid;place-items:center}
+.cdp-out .av .avatar{width:100%;height:100%;border-radius:0;border:0;background:#FBC02D;color:#fff;font-size:.8rem}
+.cdp-out .av img{width:100%;height:100%;object-fit:cover}
+.cdp-out .tx{font-size:1rem;color:var(--ink)}
+.cdp-out .cols{display:flex;align-items:stretch;margin-top:16px;text-align:center}
+.cdp-out .col{flex:1}
+.cdp-out .col+.col{border-left:1px solid var(--line)}
+.cdp-out .col .lb{font-size:.8rem;color:var(--ink3)}
+.cdp-out .col .v{font-size:1.22rem;font-weight:600;margin-top:4px}
+.cdp-out .bar{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.74rem;color:var(--ink3)}
+.cdp-out .bar i{flex:1;height:4px;border-radius:99px;background:var(--line);overflow:hidden}
+.cdp-out .bar i b{display:block;height:100%;background:#E2B14B;border-radius:99px}
+.cdp-empty{background:var(--surface2);border-radius:12px;padding:20px 16px;font-size:.86rem;color:var(--ink3);text-align:center}
+.cdp-give{display:flex;align-items:center;gap:12px;background:var(--surface2);border-radius:12px;padding:18px 16px;margin-top:12px;cursor:pointer;font-size:1rem;color:var(--ink)}
+.cdp-give .chev{margin-left:auto;color:var(--ink3)}
+.cdp-give .chev svg{width:15px;height:15px}
+.cdp-foot{text-align:center;font-size:.82rem;color:var(--ink3);margin-top:44px}
+/* 聊天里的亲属卡卡片 */
+#app-chat .rcard{position:relative;display:flex;flex-direction:column;width:248px;padding:14px 13px 10px;border-radius:5px;overflow:hidden;background:#FFFFFF;color:#B9852F;text-align:left}
+[data-theme="dark"] #app-chat .rcard{background:#1C1C1E;color:#D6AE6A}
+#app-chat .rcard.done{opacity:.86}
+#app-chat .rcard .rc-deco{position:absolute;right:-26px;top:-16px;width:96px;height:96px;border-radius:50%;background:rgba(247,193,60,.16);pointer-events:none}
+#app-chat .rcard .rc-top{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+#app-chat .rcard .rc-ic{width:46px;height:46px;border-radius:50%;background:#FBC02D;display:grid;place-items:center;flex:none}
+#app-chat .rcard .rc-ic svg{width:25px;height:25px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#app-chat .rcard .rc-tx{flex:1;min-width:0}
+#app-chat .rcard .rc-t{font-size:.98rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app-chat .rcard .rc-s{font-size:.78rem;margin-top:5px;opacity:.92;white-space:normal;line-height:1.35}
+#app-chat .rcard .rc-ft{font-size:.7rem;opacity:.7;margin-top:12px;position:relative;z-index:2}
+
 
 /* ========== 语音通话 ========== */
 #callScr{position:absolute;inset:0;z-index:88;display:none;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#23262B 0%,#16181C 55%,#0D0E10 100%);color:#fff;padding:calc(70px + env(safe-area-inset-top)) 24px calc(60px + env(safe-area-inset-bottom));text-align:center}
@@ -2519,6 +2577,11 @@ html.cv-doc body{background:transparent}
             <input type="range" min="0" max="100" step="1" data-bind="payProb">
           </div>
           <div class="row"><span class="lb">金额他自己随机：红包不超过 200，转账可以发得很大</span></div>
+          <div class="row col">
+            <div class="rowtop"><span class="lb">他送你亲属卡的概率</span><span class="out" data-out="cardProb" data-unit="%"></span></div>
+            <input type="range" min="0" max="100" step="1" data-bind="cardProb">
+          </div>
+          <div class="row"><span class="lb">亲属卡很少主动送，概率调低就几乎不出现</span></div>
         </div>
       </section>
       <section class="sec">
@@ -3501,11 +3564,13 @@ html.cv-doc body{background:transparent}
   </section>
 
   <section id="wallet">
-    <header class="wl-top"><button class="mo-back" id="wlBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>钱包</h2><span style="width:36px"></span></header>
-    <div class="wl-body">
-      <div class="wl-card"><div class="wl-lb">零钱</div><div class="wl-amt" id="wlAmt">¥0.00</div><button class="btn solid" id="wlEdit" style="margin-top:16px">改数额</button></div>
-      <div class="wl-tip">点「改数额」可以随便改零钱里的钱</div>
-    </div>
+    <header class="wl-top"><button class="mo-back" id="wlBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>钱包</h2><button class="wl-link" id="wlBill">账单</button></header>
+    <div class="wl-body" id="wlBody"></div>
+  </section>
+
+  <section id="cardPage">
+    <header class="wl-top"><button class="mo-back" id="cdpBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>亲属卡</h2><span style="min-width:44px"></span></header>
+    <div class="cdp-body" id="cdpBody"></div>
   </section>
 
   <div id="upBar"><button id="upBak" style="margin-right:8px">先导出一份备份</button><button id="upGo">正在显示旧版本 · 点我刷新到新版</button></div>
@@ -3711,7 +3776,7 @@ const DEFAULTS = {
     typingOn: true, typingText: '对方正在输入…',
     delayMin: 1, delayMax: 5, countMin: 1, countMax: 3,
     proactiveOn: true, proactiveMin: 45, proactiveMax: 150,
-    applyTimes: 3, applyLoop: false, applyCount: 0, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, dialHangProb: 25, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 2, emoCount: 'rand', emoRand: 1, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
+    applyTimes: 3, applyLoop: false, applyCount: 0, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, dialHangProb: 25, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, cardProb: 3, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 2, emoCount: 'rand', emoRand: 1, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
     noReplyOn: false, noReplyProb: 30,
     quoteOn: false, quoteProb: 60,
     letterOn: true, letterProb: 6,
@@ -4320,7 +4385,7 @@ function applyLook() {
 }
 
 /* ---------------- 设置读写 ---------------- */
-const LIMITS = { delayMin: [0, 120], delayMax: [0, 120], countMin: [1, 5], countMax: [1, 5], proactiveMin: [1, 240], proactiveMax: [1, 240], callMin: [5, 240], patProb: [0, 100], patBackProb: [0, 100], rmProb: [0, 100], rmMin: [10, 240], stMin: [1, 1440], stMax: [1, 1440], lockProb: [0, 100], lockIgnoreProb: [0, 100], payProb: [0, 100], callProb: [0, 100], hangMin: [1, 240], hangMax: [1, 240], hangProb: [0, 100], dialHangProb: [0, 100], roomReqSec: [5, 120], roomAgreeProb: [0, 100], videoProb: [0, 100], answerProb: [0, 100], checkProb: [0, 100], checkShotProb: [0, 100], forceProb: [0, 100], keepLockProb: [0, 100], angryProb: [0, 100], ckIgnoreProb: [0, 100], applyMin: [1, 180], applyMax: [1, 60], applyProb: [0, 100], applyTimes: [0, 9], invVidProb: [0, 100], invMusProb: [0, 100], patReplyProb: [0, 100], emoProb: [0, 100], stkProb: [0, 100], momProb: [0, 100], momImgProb: [0, 100], momGap: [0, 1440], momLikeProb: [0, 100], momCmtProb: [0, 100], momReplyProb: [0, 100] };
+const LIMITS = { delayMin: [0, 120], delayMax: [0, 120], countMin: [1, 5], countMax: [1, 5], proactiveMin: [1, 240], proactiveMax: [1, 240], callMin: [5, 240], patProb: [0, 100], patBackProb: [0, 100], rmProb: [0, 100], rmMin: [10, 240], stMin: [1, 1440], stMax: [1, 1440], lockProb: [0, 100], lockIgnoreProb: [0, 100], payProb: [0, 100], cardProb: [0, 100], callProb: [0, 100], hangMin: [1, 240], hangMax: [1, 240], hangProb: [0, 100], dialHangProb: [0, 100], roomReqSec: [5, 120], roomAgreeProb: [0, 100], videoProb: [0, 100], answerProb: [0, 100], checkProb: [0, 100], checkShotProb: [0, 100], forceProb: [0, 100], keepLockProb: [0, 100], angryProb: [0, 100], ckIgnoreProb: [0, 100], applyMin: [1, 180], applyMax: [1, 60], applyProb: [0, 100], applyTimes: [0, 9], invVidProb: [0, 100], invMusProb: [0, 100], patReplyProb: [0, 100], emoProb: [0, 100], stkProb: [0, 100], momProb: [0, 100], momImgProb: [0, 100], momGap: [0, 1440], momLikeProb: [0, 100], momCmtProb: [0, 100], momReplyProb: [0, 100] };
 function getVal(k) { return state.settings[k]; }
 function setSetting(key, val) {
   const s = state.settings;
@@ -4647,7 +4712,7 @@ function closeApp() {
   curApp = null;
   wxFrom = false;
   activeMsg = null;
-  ['#moments', '#moDetail', '#feed', '#chatDetail', '#chatProfile', '#myProfile', '#wallet', '#rpDetail', '#trPage'].forEach(sel => { const el = $(sel); if (el) el.classList.remove('open'); });
+  ['#moments', '#moDetail', '#feed', '#chatDetail', '#chatProfile', '#myProfile', '#wallet', '#cardPage', '#rpDetail', '#trPage'].forEach(sel => { const el = $(sel); if (el) el.classList.remove('open'); });
   const rpo = $('#rpOpen'); if (rpo) rpo.classList.remove('on');
   $$('.app-panel').forEach(p => p.classList.remove('open'));
   $('#home').classList.remove('tucked');
@@ -4757,6 +4822,14 @@ function msgHTML(m) {
       : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16.2 16.6h-3.6a4.6 4.6 0 0 1-1-9.1"/><path d="M14.4 4.9l-2.6 2.6 2.6 2.6"/></svg>';
     const cls = ps.st === 'refunded' ? 'ref' : ps.st === 'claimed' ? 'done' : 'open';
     inner = `<div class="paycard ${rp ? 'rp' : 'tr'} ${cls}" data-pay="${m.id}">${(ps.st === 'pending' && !mine) ? '<span class="pay-dot">待领取</span>' : ''}<div class="pay-top"><span class="pay-ic">${icon}</span><div class="pay-tx"><div class="pay-note">${rp ? note : fmtMoney(m.amount)}</div><div class="pay-sub">${esc(ps.sub)}</div></div></div><div class="pay-ft">${rp ? '红包' : '转账' + (m.note ? ' · ' + note : '')}</div></div>`;
+  } else if (m.kind === 'relcard') {
+    const claimed = (m.status || 'pending') === 'claimed';
+    const amt = '¥' + Number(m.amount || 0).toFixed(2);
+    inner = '<div class="rcard' + (claimed ? ' done' : '') + '" data-rcard="' + m.id + '">' +
+      '<div class="rc-deco"></div>' +
+      '<div class="rc-top"><span class="rc-ic">' + RC_HEART + '</span>' +
+      '<div class="rc-tx"><div class="rc-t">送你一张亲属卡</div><div class="rc-s">额度' + amt + '元，' + (claimed ? (mine ? '他已领取' : '已领取') : '立即领取') + '</div></div></div>' +
+      '<div class="rc-ft">亲属卡</div></div>';
   } else if (m.kind === 'choice') {
     const ops = (m.options || []).map(o => (typeof o === 'string' ? { t: o } : { img: o.img, t: o.t }));
     const arr = v => (Array.isArray(v) ? v : (v == null ? [] : [v])).map(Number);
@@ -5152,6 +5225,8 @@ $('#msgs').addEventListener('click', e => {
   if (mo) { chatWin += 200; renderChat(); const b = $('#chatBody'); if (b) b.scrollTop = 300; return; }
   const pc = e.target.closest('.paycard');
   if (pc) { openPayDetail(pc.dataset.pay); return; }
+  const rc = e.target.closest('.rcard');
+  if (rc) { claimCard(rc.dataset.rcard); return; }
   const fo = e.target.closest('[data-fopen]');
   if (fo) { openFormView(fo.dataset.fopen); return; }
   const cb = e.target.closest('[data-cact]');
@@ -6032,6 +6107,7 @@ function sendPay(from, kind, amount, note) {
   sfxPlay(); save(); renderChat(true);
   if (from === 'me') {
     if (rejectIfBlocked(m)) return;
+    if (kind === 'transfer') { try { spendOutCard(amount); } catch (e) {} }
     toast(kind === 'redpacket' ? '红包已发出' : '转账已发出');
     const takeProb = kind === 'redpacket' ? 0.68 : 0.72;
     const willTake = Math.random() < takeProb;
@@ -6605,7 +6681,7 @@ function renderTrPage() {
 }
 function openTrPage(id, stage) {
   trCur = id; trStage = stage || 'take';
-  ['#moments', '#moDetail', '#feed', '#chatDetail', '#chatProfile', '#myProfile', '#wallet', '#rpDetail', '#trPage'].forEach(sel => { const el = $(sel); if (el) el.classList.remove('open'); });
+  ['#moments', '#moDetail', '#feed', '#chatDetail', '#chatProfile', '#myProfile', '#wallet', '#cardPage', '#rpDetail', '#trPage'].forEach(sel => { const el = $(sel); if (el) el.classList.remove('open'); });
   renderTrPage();
   $('#trPage').classList.add('open');
 }
@@ -12294,28 +12370,200 @@ function syncWall() {
   try { window.__sampleWallTone(s.wall); shellTone(); } catch (e) {}
 }
 
-/* ---------------- 我的钱包：可改数额 ---------------- */
-function renderWallet() {
-  const v = Number((state.settings.me || {}).wallet || 0);
-  const el = $('#wlAmt'); if (el) el.textContent = '¥' + v.toFixed(2);
+/* ---------------- 我的钱包 / 亲属卡 ---------------- */
+function cardsState() {
+  const st = state.settings;
+  if (!st.cards || typeof st.cards !== 'object') st.cards = { in: [], out: [] };
+  if (!Array.isArray(st.cards.in)) st.cards.in = [];
+  if (!Array.isArray(st.cards.out)) st.cards.out = [];
+  return st.cards;
 }
-function openWallet() { renderWallet(); $('#wallet').classList.add('open'); }
+const WL_IC_CASH = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.2" fill="#F2B705"/><text x="16" y="21.5" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" font-family="-apple-system,sans-serif">¥</text></svg>';
+const WL_IC_LQT = '<svg viewBox="0 0 32 32"><path d="M16 3.5l12.5 10.5L16 28.5 3.5 14z" fill="#EFBE3E"/><path d="M16 3.5l12.5 10.5H3.5z" fill="#F7D97B"/><path d="M16 3.5L9.8 14l6.2 14.5 6.2-14.5z" fill="#FBEDB4" opacity=".5"/></svg>';
+const WL_IC_RCARD = '<svg viewBox="0 0 32 32"><rect x="4" y="9" width="17" height="14" rx="3.4" fill="none" stroke="#D79B34" stroke-width="1.6"/><path d="M23.6 12.6c2.6 1.2 3.8 3.3 3.4 6.2-.4 3-2.7 5.3-6 6.2" fill="none" stroke="#D79B34" stroke-width="1.6"/><path d="M12.5 13.2c-1.6-1.5-4 0-3.3 2 .5 1.5 2.6 2.7 3.3 3.3.7-.6 2.8-1.8 3.3-3.3.7-2-2.1-3.5-3.3-2z" fill="#D79B34" stroke="none"/></svg>';
+const WL_CHEV = '<span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>';
+
+function renderWallet() {
+  const me = state.settings.me || {};
+  const w = Number(me.wallet || 0), lq = Number(me.lqt || 0);
+  const body = $('#wlBody'); if (!body) return;
+  body.innerHTML =
+    '<div class="wl-grp">' +
+      '<div class="wl-row" data-wl="cash"><span class="ic">' + WL_IC_CASH + '</span><span class="nm">零钱</span><span class="val">¥' + w.toFixed(2) + '</span>' + WL_CHEV + '</div>' +
+      '<div class="wl-row" data-wl="lqt"><span class="ic">' + WL_IC_LQT + '</span><span class="nm">零钱通<em>收益率0.87%</em></span><span class="val">¥' + lq.toFixed(2) + '</span>' + WL_CHEV + '</div>' +
+      '<div class="wl-row" data-wl="rcard"><span class="ic">' + WL_IC_RCARD + '</span><span class="nm">亲属卡</span>' + WL_CHEV + '</div>' +
+    '</div>';
+}
+function openWallet() { renderWallet(); closeCards(); $('#wallet').classList.add('open'); }
 function closeWallet() { $('#wallet').classList.remove('open'); }
 function walletAdd(amt) {
   const me = state.settings.me;
   me.wallet = Math.round((Number(me.wallet || 0) + Number(amt || 0)) * 100) / 100;
   save(); renderWallet();
 }
-$('#wlBack').addEventListener('click', closeWallet);
-$('#wlEdit').addEventListener('click', () => {
-  const cur = Number((state.settings.me || {}).wallet || 0);
-  promptDialog('修改零钱数额', String(cur), v => {
+function editMoney(which) {
+  const me = state.settings.me || {};
+  const isLq = which === 'lqt';
+  const cur = Number((isLq ? me.lqt : me.wallet) || 0);
+  promptDialog(isLq ? '修改零钱通数额' : '修改零钱数额', String(cur), v => {
     const n = parseFloat(String(v == null ? '' : v).replace(/[^\d.\-]/g, ''));
     if (!isFinite(n) || n < 0) { toast('请输入正确的数额'); return; }
-    state.settings.me.wallet = Math.round(n * 100) / 100; save(); renderWallet();
-    toast('零钱已改为 ¥' + state.settings.me.wallet.toFixed(2));
+    if (isLq) me.lqt = Math.round(n * 100) / 100; else me.wallet = Math.round(n * 100) / 100;
+    save(); renderWallet();
+    toast((isLq ? '零钱通' : '零钱') + '已改为 ¥' + (isLq ? me.lqt : me.wallet).toFixed(2));
   });
+}
+$('#wlBack').addEventListener('click', closeWallet);
+$('#wlBody').addEventListener('click', e => {
+  const r = e.target.closest('[data-wl]'); if (!r) return;
+  const k = r.dataset.wl;
+  if (k === 'rcard') { openCards(); return; }
+  editMoney(k);
 });
+$('#wlBill').addEventListener('click', () => {
+  const ms = (state.messages || []).filter(m => (m.kind === 'redpacket' || m.kind === 'transfer') && !m.recalled).slice(-14).reverse();
+  if (!ms.length) { toast('还没有收支记录'); return; }
+  const rows = ms.map(m => {
+    const ps = payState(m);
+    const sign = m.from === 'me' ? '-' : '+';
+    const ttl = m.kind === 'redpacket' ? '红包' : '转账';
+    const d = new Date(m.t || Date.now());
+    const tm = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    return '<div class="row"><span class="lb">' + ttl + (m.note ? ' · ' + esc(m.note) : '') + '<br><span style="font-size:.72rem;color:var(--ink3)">' + tm + ' · ' + esc(ps.sub) + '</span></span><span style="font-size:1.02rem;color:' + (sign === '+' ? '#07C160' : 'var(--ink)') + '">' + sign + '¥' + Number(m.amount || 0).toFixed(2) + '</span></div>';
+  }).join('');
+  openSheet('<div class="sh-h">账单</div><div class="card">' + rows + '</div><button class="btn ghost wide" data-shclose>关闭</button>', null);
+});
+
+/* ---- 亲属卡页 ---- */
+const RC_HEART = '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="12.6" height="10.2" rx="2.6" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M10.3 10.3c-1.2-1.1-3.1.1-2.5 1.6.4 1.2 2.1 2.1 2.5 2.5.4-.4 2.1-1.3 2.5-2.5.6-1.5-1.3-2.7-2.5-1.6z" fill="#fff" stroke="none"/></svg>';
+function cardAvatar(av, name) {
+  if (av) return '<div class="av"><img src="' + mediaSrc(av) + '" alt=""></div>';
+  return '<div class="av">' + RC_HEART + '</div>';
+}
+function renderRelCards() {
+  const c = cardsState(), me = state.settings.me || {}, peer = state.settings.peer || {};
+  const body = $('#cdpBody'); if (!body) return;
+  let inHtml = '';
+  if (c.in.length) {
+    inHtml = c.in.slice(0, 3).map(k => {
+      const rest = Math.max(0, Number(k.monthly || 0) - Number(k.used || 0));
+      return '<div class="cdp-in">' + '<div class="deco"></div><div class="deco2"></div>' +
+        '<div class="top">' + cardAvatar(k.av || peer.avatar, peer.name) + '<div class="tx">' + esc(k.nm || peer.name || '他') + ' 送的亲属卡</div></div>' +
+        '<div class="rest"><div class="lb">本月剩余额度</div><div class="amt"><i>¥</i>' + rest.toFixed(2) + '</div></div>' +
+      '</div>';
+    }).join('');
+  } else inHtml = '<div class="cdp-empty">他还没送你亲属卡</div>';
+  let outHtml = '';
+  if (c.out.length) {
+    outHtml = c.out.map((k, i) => {
+      const mo = Number(k.monthly || 0), used = Math.min(mo, Number(k.used || 0));
+      return '<div class="cdp-out" data-rc-out="' + i + '" style="margin-bottom:10px">' +
+        '<div class="top">' + cardAvatar(me.avatar, me.name) + '<div class="tx">' + esc(k.nm || peer.name || '他') + '（其他亲人）</div></div>' +
+        '<div class="cols"><div class="col"><div class="lb">月额度</div><div class="v">¥' + mo.toFixed(2) + '</div></div>' +
+        '<div class="col"><div class="lb">已用额度</div><div class="v">¥' + used.toFixed(2) + '</div></div></div>' +
+      '</div>';
+    }).join('');
+  } else outHtml = '<div class="cdp-empty">你还没送过亲属卡</div>';
+  body.innerHTML =
+    '<div class="cdp-h">我收到的亲属卡</div>' + inHtml +
+    '<div class="cdp-h">我赠送的亲属卡</div>' + outHtml +
+    '<div class="cdp-give" id="cdpGive">赠送亲属卡<span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></div>' +
+    '<div class="cdp-foot">亲属卡的钱只能由对方花，你随时可以改额度</div>';
+}
+function openCards() { closeWallet(); renderRelCards(); $('#cardPage').classList.add('open'); }
+function closeCards() { $('#cardPage').classList.remove('open'); }
+$('#cdpBack').addEventListener('click', () => { closeCards(); });
+$('#cdpBody').addEventListener('click', e => {
+  if (e.target.closest('#cdpGive')) { openGiveCard(); return; }
+  const out = e.target.closest('[data-rc-out]');
+  if (out) { editSentCard(+out.dataset.rcOut); return; }
+});
+function openGiveCard() {
+  const c = cardsState();
+  openSheet('<div class="sh-h">赠送亲属卡</div>' +
+    '<div class="card" style="margin-bottom:12px">' +
+      '<div class="row"><span class="lb">每月额度（元）</span><input class="inp" style="width:150px;flex:none" id="rcAmt" type="number" inputmode="decimal" min="1" step="0.01" placeholder="想给多少都行"></div>' +
+      '<div class="row"><span class="lb">送给</span><span style="color:var(--ink2)">' + esc(state.settings.peer.name || '他') + '</span></div>' +
+    '</div>' +
+    '<div class="sh-h" style="font-size:.78rem;color:var(--ink3);margin:0 4px 12px;font-weight:400">他每个月最多能用掉这么多；你可以在亲属卡里随时改额度</div>' +
+    '<button class="btn solid wide" data-shact="give">送出亲属卡</button>' +
+    '<button class="btn ghost wide" data-shclose>取消</button>', act => {
+    if (act !== 'give') return;
+    const el = $('#rcAmt');
+    const n = parseFloat(String((el && el.value) || '').replace(/[^\d.]/g, ''));
+    if (!isFinite(n) || n <= 0) { toast('请输入额度'); return; }
+    closeSheet();
+    giveCard(Math.round(n * 100) / 100);
+  });
+}
+function giveCard(amount) {
+  const c = cardsState();
+  const nm = state.settings.peer.name || '他';
+  const rec = { id: uid(), monthly: amount, used: 0, t: Date.now(), nm: nm };
+  c.out.unshift(rec);
+  const msg = { id: rec.id, from: 'me', mid: null, text: '', kind: 'relcard', amount: amount, note: '', t: Date.now(), read: true, quote: null, status: 'pending', claimed: false };
+  state.messages.push(msg);
+  save(); renderRelCards(); if (curApp === 'chat') renderChat(true); updateBadge();
+  toast('已送出 ¥' + amount.toFixed(2) + '/月的亲属卡');
+  setTimeout(() => {
+    const mm = state.messages.find(x => x.id === rec.id);
+    if (mm && !mm.recalled && (mm.status || 'pending') === 'pending') { mm.status = 'claimed'; mm.claimed = true; save(); if (curApp === 'chat') renderChat(); renderRelCards(); }
+  }, rndInt(1400, 2600));
+}
+function editSentCard(idx) {
+  const c = cardsState(); const k = c.out[idx]; if (!k) return;
+  openSheet('<div class="sh-h">' + esc(k.nm || '他') + ' 的亲属卡</div>' +
+    '<div class="card" style="margin-bottom:12px">' +
+      '<div class="row"><span class="lb">月额度（元）</span><input class="inp" style="width:150px;flex:none" id="rcEdit" type="number" inputmode="decimal" min="1" step="0.01" value="' + Number(k.monthly || 0) + '"></div>' +
+      '<div class="row"><span class="lb">这个月已经用掉</span><span style="color:var(--ink2)">¥' + Number(k.used || 0).toFixed(2) + '</span></div>' +
+      '<div class="row"><span class="lb">还能用</span><span style="color:var(--ink2)">¥' + Math.max(0, Number(k.monthly || 0) - Number(k.used || 0)).toFixed(2) + '</span></div>' +
+    '</div>' +
+    '<button class="btn solid wide" data-shact="save">改额度</button>' +
+    '<button class="btn ghost wide" data-shact="del">收回这张卡</button>' +
+    '<button class="btn ghost wide" data-shclose>关闭</button>', act => {
+    if (act === 'del') {
+      closeSheet(); c.out.splice(idx, 1);
+      const mm = state.messages.find(x => x.id === k.id); if (mm) mm.recalled = true;
+      save(); renderRelCards(); renderChat(); toast('亲属卡已收回');
+      return;
+    }
+    if (act !== 'save') return;
+    const el = $('#rcEdit');
+    const n = parseFloat(String((el && el.value) || '').replace(/[^\d.]/g, ''));
+    if (!isFinite(n) || n <= 0) { toast('请输入额度'); return; }
+    closeSheet(); k.monthly = Math.round(n * 100) / 100; save(); renderRelCards(); toast('额度已改为 ¥' + k.monthly.toFixed(2));
+  });
+}
+function spendOutCard(amt) {
+  const c = cardsState();
+  const list = c.out.filter(x => (Number(x.monthly || 0) - Number(x.used || 0)) > 0);
+  if (!list.length) return;
+  const k = list[0];
+  k.used = Math.min(Number(k.monthly || 0), Math.round((Number(k.used || 0) + Number(amt || 0)) * 100) / 100);
+  save(); try { renderRelCards(); } catch (e) {}
+}
+/* 他送你亲属卡 */
+function peerSendCard() {
+  const c = cardsState();
+  const nm = state.settings.peer.name || '他';
+  const amt = [520, 999, 1314, 2000][Math.floor(Math.random() * 4)];
+  const m = { id: uid(), from: 'peer', mid: null, text: '', kind: 'relcard', amount: amt, note: '', t: Date.now(), read: true, quote: null, status: 'pending', claimed: false, av: state.settings.peer.avatar || null, nm: nm };
+  state.messages.push(m);
+  save();
+  if (curApp === 'chat') renderChat(true); else updateBadge();
+  toast(nm + ' 送你了一张亲属卡，额度 ¥' + amt.toFixed(2));
+  try { if (!(curApp === 'chat' && !document.hidden)) showBanner(nm + ' 送你一张亲属卡', '额度 ¥' + amt.toFixed(2) + '，点一下领取', m.id); } catch (e) {}
+}
+function claimCard(id) {
+  const m = state.messages.find(x => x.id === id); if (!m) return;
+  if (m.from === 'me') { openCards(); return; }
+  if ((m.status || 'pending') === 'claimed') { openCards(); return; }
+  m.status = 'claimed'; m.claimed = true; m.claimedT = Date.now();
+  const c = cardsState();
+  if (!c.in.some(k => k.id === id)) c.in.unshift({ id: id, monthly: Number(m.amount || 0), used: 0, t: Date.now(), nm: m.nm || (state.settings.peer.name || '他'), av: m.av || null });
+  save(); renderChat(); toast('已领取亲属卡，额度 ¥' + Number(m.amount || 0).toFixed(2));
+  setTimeout(() => { try { openCards(); } catch (e) {} }, 260);
+}
 
 /* ---------------- 微信外壳（微信 / 通讯录 / 发现 / 我） ---------------- */
 let wxTab = 'chats';
@@ -13584,13 +13832,15 @@ function catchUpOffline() {
     if (s.payOn && freqCd('pay', 30) && Math.random() * 100 < (s.payProb == null ? 5 : +s.payProb)) hits.push('pay');
     if (s.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (s.surveyProb == null ? 5 : +s.surveyProb)) hits.push('survey');
     if (s.patOn && freqCd('pat', 30) && Math.random() * 100 < (s.patProb == null ? 15 : +s.patProb)) hits.push('pat');
+    if (freqCd('card', 60) && Math.random() * 100 < (s.cardProb == null ? 3 : +s.cardProb)) hits.push('card');
     if (hits.length && pool.length) {
       const pick2 = hits[Math.floor(Math.random() * hits.length)];
       freqMark(pick2);
       const before = state.messages.length;
       try {
         atTime(tt, function () {
-          if (pick2 === 'pay') peerSendPay();
+          if (pick2 === 'card') peerSendCard();
+          else if (pick2 === 'pay') peerSendPay();
           else if (pick2 === 'pat') doPat('peer');
           else {
             const opqs = (state.settings.surveys || []).filter(q => (q.options || []).length >= 2);
@@ -13664,10 +13914,12 @@ function scheduleProactive() {
     if (ss.checkOn && freqCd('check', 30) && Math.random() * 100 < (ss.checkProb == null ? 3 : +ss.checkProb)) hits.push('check');
     if (ss.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (ss.surveyProb == null ? 5 : +ss.surveyProb)) hits.push('survey');
     if (ss.patOn && freqCd('pat', 30) && Math.random() * 100 < (ss.patProb == null ? 15 : +ss.patProb)) hits.push('pat');
+    if (freqCd('card', 60) && Math.random() * 100 < (ss.cardProb == null ? 3 : +ss.cardProb)) hits.push('card');
     if (hits.length) {
       const pick2 = hits[Math.floor(Math.random() * hits.length)];
       freqMark(pick2);
-      if (pick2 === 'pay') peerSendPay();
+      if (pick2 === 'card') peerSendCard();
+      else if (pick2 === 'pay') peerSendPay();
       else if (pick2 === 'pat') doPat('peer');
       else if (pick2 === 'check') startCheckIn();
       else {
@@ -15764,7 +16016,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k317';
+window.__BUILD = '20261227k319';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
