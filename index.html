@@ -4729,11 +4729,11 @@ function msgHTML(m) {
   } else if (m.kind === 'dice') {
     inner = m.rps ? rpsHTML(m.rps, m.id) : diceHTML(m.n || 1, m.id);
   } else if (m.kind === 'sticker') {
-    inner = `<img class="stkim" src="${mediaSrc(m.img)}" alt="">`;
+    inner = `<img class="stkim" src="${animUrl(mediaSrc(m.img))}" alt="">`;
   } else if (m.vid) {
     inner = `<video class="mvid" src="${mediaSrc(m.vid)}" playsinline webkit-playsinline controls preload="metadata"></video>`;
   } else if (m.img) {
-    inner = `<img class="mimg${m.live ? ' live' : ''}" src="${mediaSrc(m.img)}" alt="">${m.live ? '<span class="live-tag">动态</span>' : ''}`;
+    inner = `<img class="mimg${m.live ? ' live' : ''}" src="${animUrl(mediaSrc(m.img))}" alt="">${m.live ? '<span class="live-tag">动态</span>' : ''}`;
   } else {
   inner += `<span class="btxt">${esc(m.text)}</span>`;
   }
@@ -12237,9 +12237,9 @@ function moImgs(imgs) {
   return `<div class="mo-imgs ${cls}">` + a.map(u => {
     if (u && typeof u === 'object') {
       if (u.v) return `<video class="mo-v" data-mid="${u.v}" controls playsinline preload="metadata" muted></video>`;
-      return `<img src="${u.src || ''}" alt="">`;
+      return `<img src="${animUrl(u.src || '')}" alt="">`;
     }
-    return `<img src="${u}" alt="">`;
+    return `<img src="${animUrl(u)}" alt="">`;
   }).join('') + `</div>`;
 }
 function moUsedTextMap() {
@@ -12761,8 +12761,8 @@ function renderMoDetail() {
   const nmOf = c => (c.from === 'me' ? meNm : (c.from === 'member' ? ((state.members.find(x => x.id === c.mid) || {}).name || '群员') : peerNm));
   const line = (c) => {
     const to = c.to ? all.find(x => x.id === c.to) : null;
-    const extra = (c.imgs || []).map(o => `<img class="md-stkim" src="${esc(o.src)}" alt="">`).join('')
-      || (c.sticker ? `<img class="md-stkim" src="${c.sticker}" alt="">` : '');
+    const extra = (c.imgs || []).map(o => `<img class="md-stkim" src="${esc(animUrl(o.src))}" alt="">`).join('')
+      || (c.sticker ? `<img class="md-stkim" src="${esc(animUrl(c.sticker))}" alt="">` : '');
     const body = (c.text ? esc(c.text) : '') + extra;
     return `<div class="md-cmt${c.to ? ' sub' : ''} canrep" data-mc="${c.id}"><b>${esc(nmOf(c))}</b>${to ? `<span class="md-to"> 回复 ${esc(nmOf(to))}</span>` : ''}：${body}</div>`;
   };
@@ -13877,6 +13877,26 @@ function readAsText(file) {
 }
 const MEDIA_CACHE = new Map();
 const MEDIA_BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+/* data: 的 gif / 动图 webp 在部分浏览器里只停在第一帧，换成 blob URL 才会动 */
+const __aniCache = new Map();
+function animUrl(src) {
+  try {
+    if (typeof src !== 'string' || src.indexOf('data:image/') !== 0) return src;
+    if (!/^data:image\/(gif|webp|apng)/i.test(src)) return src;
+    const hit = __aniCache.get(src); if (hit) return hit;
+    const comma = src.indexOf(',');
+    if (comma < 0) return src;
+    const head = src.slice(0, comma), body = src.slice(comma + 1);
+    const mime = (head.match(/data:([^;]+)/) || [])[1] || 'image/gif';
+    const bin = atob(body);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([arr], { type: mime }));
+    if (__aniCache.size > 80) { const k0 = __aniCache.keys().next().value; try { URL.revokeObjectURL(__aniCache.get(k0)); } catch (e) {} __aniCache.delete(k0); }
+    __aniCache.set(src, url);
+    return url;
+  } catch (e) { return src; }
+}
 function mediaSrc(v) {
   if (typeof v !== 'string' || !v) return v;
   if (v.indexOf('idb:') === 0) return MEDIA_CACHE.get(v) || MEDIA_BLANK;
@@ -15360,7 +15380,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k281';
+window.__BUILD = '20261227k283';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
