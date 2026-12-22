@@ -13201,7 +13201,45 @@ function sendPeerSticker(src) {
   bumpUnread(); if (curApp === 'chat') renderChat(true); updateBadge();
   return m;
 }
+/* 你还在打字（键盘没收起）时，他的字先排队，等你把键盘收下去再出现 */
+const __keyQ = [];
+function keyUpWait(fn) {
+  const el = document.activeElement;
+  const typingIn = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  if (!typingIn) { fn(); return; }
+  const job = { el, fn, done: false, t0: Date.now() };
+  const go = () => {
+    if (job.done) return;
+    job.done = true;
+    try { el.removeEventListener('blur', go); } catch (e) {}
+    try { const i = __keyQ.indexOf(job); if (i >= 0) __keyQ.splice(i, 1); } catch (e) {}
+    try { fn(); } catch (e) {}
+  };
+  job.go = go;
+  __keyQ.push(job);
+  el.addEventListener('blur', go);
+}
+/* 兜底：键盘被收起（失焦或视口恢复全高）时，把排队的内容放出来 */
+setInterval(() => {
+  if (!__keyQ.length) return;
+  const vv = window.visualViewport;
+  const kbHidden = !vv || vv.height >= window.innerHeight - 80;
+  const ae = document.activeElement;
+  __keyQ.slice().forEach(j => {
+    if (ae !== j.el) j.go();
+    else if (kbHidden && Date.now() - j.t0 > 400) j.go();
+    else if (Date.now() - j.t0 > 25000) j.go();
+  });
+}, 300);
+document.addEventListener('focusout', () => setTimeout(() => {
+  const el = document.activeElement;
+  const typingIn = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  if (!typingIn) __keyQ.slice().forEach(j => j.go());
+}, 120), true);
 function deliver(text, cardId) {
+  keyUpWait(() => deliverNow(text, cardId));
+}
+function deliverNow(text, cardId) {
   const s = state.settings;
   const msg = { id: uid(), from: 'peer', mid: null, text, t: Date.now(), read: true, quote: null };
   if (cardId) msg.cardId = cardId;
@@ -13219,6 +13257,7 @@ function deliver(text, cardId) {
   sfxPlay();
   save();
   renderChat();
+  try { if (call && $('#ccPanel') && $('#ccPanel').classList.contains('on')) ccRender(); } catch (e) {}
   updateBadge();
   notifyMsg(msg);
   /* 撤回改为随机定时发生，见 mediaTick */
@@ -15321,7 +15360,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k279';
+window.__BUILD = '20261227k281';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
