@@ -4892,7 +4892,7 @@ function appendChatMsg(m) {
   var kbOpen = false;
   try { kbOpen = !!(document.getElementById('phone') && document.getElementById('phone').classList.contains('kb')); } catch (e) {}
   if (nearBottom || kbOpen) scrollBottom();
-  if (kbOpen) { setTimeout(scrollBottom, 130); setTimeout(scrollBottom, 330); setTimeout(scrollBottom, 700); setTimeout(scrollBottom, 1200); }
+  if (kbOpen) { hardScrollBottom(1500); setTimeout(scrollBottom, 130); setTimeout(scrollBottom, 330); setTimeout(scrollBottom, 700); setTimeout(scrollBottom, 1200); }
   requestAnimationFrame(alignChatLayout);
 }
 function renderChat(forceBottom) {
@@ -4911,7 +4911,7 @@ function renderChat(forceBottom) {
     var kbNow2 = false;
     try { kbNow2 = !!(document.getElementById('phone') && document.getElementById('phone').classList.contains('kb')); } catch (e) {}
     if (nearBottom || forceBottom || kbNow2) scrollBottom();
-    if (kbNow2) setTimeout(scrollBottom, 200);
+    if (kbNow2) { hardScrollBottom(1200); setTimeout(scrollBottom, 200); }
     return;
   }
   const startIdx = Math.max(0, list.length - chatWin);
@@ -4951,7 +4951,7 @@ function renderChat(forceBottom) {
   var kbNow = false;
   try { kbNow = !!(document.getElementById('phone') && document.getElementById('phone').classList.contains('kb')); } catch (e) {}
   if (nearBottom || forceBottom || kbNow) scrollBottom();
-  if (kbNow) { setTimeout(scrollBottom, 150); setTimeout(scrollBottom, 400); }
+  if (kbNow) { hardScrollBottom(1200); setTimeout(scrollBottom, 150); setTimeout(scrollBottom, 400); }
   requestAnimationFrame(function(){ alignChatLayout(); });
   setTimeout(alignChatLayout, 220);
 }
@@ -15675,7 +15675,55 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k300';
+window.__BUILD = '20261227k302';
+/* 键盘开着期间：只要聊天区里出现了新的一条（不管从哪条路径渲染的），立刻把它顶到可见区 */
+(function(){
+  var lastKey = '';
+  function keyOf(cb){
+    var all = cb.querySelectorAll('.msg');
+    if (!all.length) return '';
+    var l = all[all.length - 1];
+    return (l.getAttribute('data-id')||'') + '|' + all.length + '|' + (l.textContent||'').slice(0,24);
+  }
+  setInterval(function(){
+    try{
+      var ph = document.getElementById('phone');
+      if (!ph || !ph.classList.contains('kb')) { lastKey=''; return; }
+      if (curApp !== 'chat') return;
+      var cb = document.getElementById('chatBody');
+      if (!cb) return;
+      var k = keyOf(cb);
+      if (k && k !== lastKey){
+        lastKey = k;
+        hardScrollBottom(1400);
+      }
+    }catch(e){}
+  }, 320);
+})();
+
+/* 强力贴底：键盘开着时持续把最后一条消息顶到可见区底部，直到布局稳定 */
+function hardScrollBottom(ms){
+  var end = Date.now() + (ms || 900);
+  function tick(){
+    try{
+      var cb = document.getElementById('chatBody');
+      if (cb){
+        cb.scrollTop = cb.scrollHeight;
+        var all = cb.querySelectorAll('.msg');
+        if (all.length){
+          var l = all[all.length - 1];
+          var lr = l.getBoundingClientRect(), cr = cb.getBoundingClientRect();
+          var delta = lr.bottom - cr.bottom;
+          if (delta > 0) cb.scrollTop += delta;
+        }
+      }
+    }catch(e){}
+    if (Date.now() < end) requestAnimationFrame(tick);
+  }
+  tick();
+}
+window.hardScrollBottom = hardScrollBottom;
+
 /* 键盘/候选条高度变化时，消息区会跟着变高变矮，这里盯住它，一变化就把最新消息滚回可见区 */
 try {
   var cbWatch = document.getElementById('chatBody');
@@ -15688,7 +15736,7 @@ try {
         var h = cbWatch.clientHeight;
         if (Math.abs(h - lastH) < 2) { lastH = h; return; }
         lastH = h;
-        scrollBottom();
+        hardScrollBottom(1000);
         setTimeout(scrollBottom, 120);
       } catch (e) {}
     }).observe(cbWatch);
@@ -15793,7 +15841,7 @@ try {
       /* 页面高度永远不动（动了就会在底部露出白边），只把输入栏顶到键盘上方 */
       if (kbOn) {
         phone.style.setProperty('--kbH', Math.max(0, kh) + 'px');
-        try { if (curApp === 'chat') { setTimeout(scrollBottom, 60); setTimeout(scrollBottom, 260); } } catch (e) {}
+        try { if (curApp === 'chat') { hardScrollBottom(1500); setTimeout(scrollBottom, 60); setTimeout(scrollBottom, 260); } } catch (e) {}
         if (!phone.classList.contains('kb')) phone.classList.add('kb');
       } else {
         if (phone.classList.contains('kb')) phone.classList.remove('kb');
