@@ -3808,6 +3808,59 @@ async function snapSave(force) {
     kvSet('snap', slimState(state));
   } catch (e) {}
 }
+/* ------- 动图长期保存：原文件单独放进浏览器数据库，缩略图只负责占位 ------- */
+const GIF_MEM = new Map();
+function gifKey(id) { return 'gs_' + id; }
+function isGifData(s) { return typeof s === 'string' && /^data:image\/gif/i.test(s); }
+function stkItemsAll() {
+  const a = [];
+  try { (state.stickers || []).forEach(x => { if (x) a.push(x); }); } catch (e) {}
+  try { (state.stickerPacks || []).forEach(p => ((p && p.items) || []).forEach(x => { if (x) a.push(x); })); } catch (e) {}
+  return a;
+}
+function gifPersist(id, src) {
+  if (!id || !isGifData(src)) return;
+  if (GIF_MEM.get(id) === src) return;
+  GIF_MEM.set(id, src);
+  try { kvSet(gifKey(id), src); } catch (e) {}
+}
+function gifPersistAll() { try { stkItemsAll().forEach(x => { if (x && x.gif && isGifData(x.src)) gifPersist(x.id, x.src); }); } catch (e) {} }
+async function gifOne(id) {
+  if (!id) return '';
+  if (GIF_MEM.has(id)) return GIF_MEM.get(id);
+  let v = '';
+  try { v = (await kvGet(gifKey(id))) || ''; } catch (e) {}
+  if (isGifData(v)) GIF_MEM.set(id, v);
+  return isGifData(v) ? v : '';
+}
+/* 把内存里被压成静帧的动图，用数据库里的原文件换回来 */
+async function gifHydrate() {
+  const need = stkItemsAll().filter(x => x && x.gif && x.id && !isGifData(x.src));
+  if (!need.length) return 0;
+  let n = 0;
+  for (const x of need) {
+    const v = await gifOne(x.id);
+    if (v) { x.src = v; n++; }
+  }
+  return n;
+}
+/* 老数据救援：以前动图被压掉的，看看数据库整包里还留着原文件 */
+async function gifRecoverLegacy() {
+  try {
+    const pack = await kvGet('stk');
+    if (!pack) return 0;
+    const list = [];
+    ((pack && pack.s) || []).forEach(x => { if (x) list.push(x); });
+    ((pack && pack.p) || []).forEach(p => ((p && p.items) || []).forEach(x => { if (x) list.push(x); }));
+    let n = 0;
+    list.forEach(x => { if (x && x.gif && x.id && isGifData(x.src) && !GIF_MEM.has(x.id)) { gifPersist(x.id, x.src); n++; } });
+    return n;
+  } catch (e) { return 0; }
+}
+function stkAni(x) {
+  try { if (x && x.gif) return true; } catch (e) {}
+  try { return guessFrameCount(stkSrc(x)) > 1; } catch (e) { return false; }
+}
 function stkSrc(x) { return (x && (x.src || x.thumb)) || ''; }
 function makeStkThumb(src, maxW) {
   return new Promise(res => {
@@ -3853,7 +3906,9 @@ function slimState(st) {
   /* 主存储只留小图：原图和动图整份存在浏览器数据库里，容量随设备走，不受 5MB 限制 */
   try {
     const shrink = x => {
-      if (!x || !x.src || x.src.length <= 60000) return;
+      if (!x || !x.src) return;
+      if (x.gif) { if (x.thumb) x.src = ''; return; }   /* 动图原文件另存数据库，这里只留缩略占位 */
+      if (x.src.length <= 60000) return;
       if (x.thumb) x.src = x.thumb;
     };
     (c.stickers || []).forEach(shrink);
@@ -3962,6 +4017,7 @@ function save() {
     const run = () => {
       try { state.__ts = Date.now(); } catch (e) {}
       try { if (!lsWrite(false)) console.warn('localStorage 已满，改用浏览器数据库保存'); } catch (e) {}
+      try { gifPersistAll(); } catch (e) {}
       kvSet('state', slimState(state));   /* 完整状态另外存一份，不受本地存储容量限制 */
       kvArts(false);
       kvStk(false);
@@ -6634,6 +6690,7 @@ function newStickerPack() {
   });
 }
 function openStickerPack(id, resetScroll) {
+  try { if (stkItemsAll().some(x => x.gif && !isGifData(x.src))) { gifHydrate().then(n => { if (n) { try { openStickerPack(id, true); } catch (e) {} } }); } } catch (e) {}
   const p = stickerPacks().find(x => x.id === id); if (!p) return;
   try { closeEpane(); } catch (e) {}
   const sh0 = document.getElementById('sheet');
@@ -6699,6 +6756,7 @@ function openStickerPack(id, resetScroll) {
   };
 }
 function openStickerList() {
+  try { if (stkItemsAll().some(x => x.gif && !isGifData(x.src))) { gifHydrate().then(n => { if (n) { try { openStickerList(); } catch (e) {} } }); } } catch (e) {}
   const packs = stickerPacks(), singles = state.stickers || [];
   const packRows = packs.map(p => {
     const cv = packCover(p);
@@ -6712,7 +6770,7 @@ function openStickerList() {
     <div class="stk-sec">
       <div class="stk-sec-h">添加的单个表情<em>${singles.length} 个</em><button class="stk-ed" data-shact="toggleedit">${stkEdit ? '完成' : '编辑'}</button></div>
       <div class="ep-stks">
-        ${singles.map(st => `<button class="ep-stk${stkSel.has(st.id) ? ' sel' : ''}" data-shact="${stkEdit ? 'selsingle' : 'sendone'}" data-id="${st.id}"><img src="${esc(stkSrc(st))}" alt="">${guessFrameCount(stkSrc(st)) > 1 ? '<i class="stk-ani">动</i>' : ''}${stkSel.has(st.id) ? `<i class="stk-tick">✓</i>` : (stkEdit ? '' : `<i class="stk-x" data-shact="delone" data-id="${st.id}">×</i>`)}</button>`).join('')}
+        ${singles.map(st => `<button class="ep-stk${stkSel.has(st.id) ? ' sel' : ''}" data-shact="${stkEdit ? 'selsingle' : 'sendone'}" data-id="${st.id}"><img src="${esc(stkSrc(st))}" alt="">${stkAni(st) ? '<i class="stk-ani">动</i>' : ''}${stkSel.has(st.id) ? `<i class="stk-tick">✓</i>` : (stkEdit ? '' : `<i class="stk-x" data-shact="delone" data-id="${st.id}">×</i>`)}</button>`).join('')}
         ${stkEdit ? '' : `<button class="ep-add" data-shact="addsingle">＋</button>`}
       </div>
       ${stkEdit && stkSel.size ? `<button class="pk-del" data-shact="delsingles">删除所选（${stkSel.size} 个）</button>` : ''}
@@ -6793,7 +6851,9 @@ function openStickerList() {
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, () => { if (t) { clearTimeout(t); t = null; } }));
 })();
-function openEpane() { $('#epane').classList.add('on'); document.body.classList.add('ep-open'); try { inputEl.blur(); } catch (e) {} if (activeMsg) { activeMsg = null; try { renderChat(); } catch (er) {} } renderEpane(); setTimeout(() => { try { scrollChatToEnd(); } catch (e) {} }, 200); }
+function openEpane() {
+  try { if (stkItemsAll().some(x => x.gif && !isGifData(x.src))) { gifHydrate().then(n => { if (n) { try { renderEpane(); } catch (e) {} } }); } } catch (e) {}
+ $('#epane').classList.add('on'); document.body.classList.add('ep-open'); try { inputEl.blur(); } catch (e) {} if (activeMsg) { activeMsg = null; try { renderChat(); } catch (er) {} } renderEpane(); setTimeout(() => { try { scrollChatToEnd(); } catch (e) {} }, 200); }
 function closeEpane() { $('#epane').classList.remove('on'); document.body.classList.remove('ep-open'); try { syncSendBtn(); } catch (e) {} }
 function toggleEpane() { $('#epane').classList.contains('on') ? closeEpane() : openEpane(); }
 function insertEmoji(ch) {
@@ -13400,12 +13460,98 @@ function doPat(who) {
   return m;
 }
 
+/* ---------- 我不在的时候，他也发了消息：回来时补齐未读 ---------- */
+function catchUpOffline() {
+  const s = state.settings, now = Date.now();
+  const last = state.lastLive || 0;
+  if (!last || now - last < 8 * 60000) { state.lastLive = now; return 0; }
+  if (!s || !s.proactiveOn || s.blockedByMe || s.blockedByPeer || call) { state.lastLive = now; return 0; }
+  let pool = []; try { pool = activeCards(); } catch (e) {}
+  const lo = Math.max(1, +s.proactiveMin || 4), hi = Math.max(lo, +s.proactiveMax || Math.max(lo, 12));
+  let at = (state.proNext && state.proNext > last) ? state.proNext : last + rndInt(lo, hi) * 60000;
+  let added = 0, guard = 0, tt = at;
+  const m0 = state.messages.length, un0 = state.unread || 0;
+  const _dn = Date.now, _sfx = window.sfxPlay, _noti = window.notifyMsg;
+  /* 补消息时静音、不弹横幅，最后统一提示一次 */
+  try { window.sfxPlay = function () {}; } catch (e) {}
+  try { window.notifyMsg = function () {}; } catch (e) {}
+  const atTime = function (stamp, fn) { try { Date.now = function () { return stamp; }; fn(); } finally { Date.now = _dn; } };
+  while (at <= now && added < 12 && guard++ < 60) {
+    tt = at;
+    /* 先按概率掷：红包/转账、问卷、拍一拍 */
+    const hits = [];
+    if (s.payOn && freqCd('pay', 30) && Math.random() * 100 < (s.payProb == null ? 5 : +s.payProb)) hits.push('pay');
+    if (s.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (s.surveyProb == null ? 5 : +s.surveyProb)) hits.push('survey');
+    if (s.patOn && freqCd('pat', 30) && Math.random() * 100 < (s.patProb == null ? 15 : +s.patProb)) hits.push('pat');
+    if (hits.length && pool.length) {
+      const pick2 = hits[Math.floor(Math.random() * hits.length)];
+      freqMark(pick2);
+      const before = state.messages.length;
+      try {
+        atTime(tt, function () {
+          if (pick2 === 'pay') peerSendPay();
+          else if (pick2 === 'pat') doPat('peer');
+          else {
+            const opqs = (state.settings.surveys || []).filter(q => (q.options || []).length >= 2);
+            if (opqs.length && Math.random() < 0.45) {
+              const q = opqs[Math.floor(Math.random() * opqs.length)];
+              sendQuestion('peer', q.text, q.id, q.options);
+            } else askPeerQuestion();
+          }
+        });
+      } catch (e) {}
+      added += Math.max(0, state.messages.length - before);
+    } else if (pool.length) {
+      const cnt = Math.min(3, Math.max(1, rndInt(Math.max(1, +s.countMin || 1), Math.max(1, +s.countMax || 3))));
+      const picked = pickCards(cnt);
+      if (!picked.length) break;
+      if (s.chainOn) {
+        picked.forEach(c => c.uses = (c.uses || 0) + 1);
+        const joined = picked.map(c => String(c.text || '').replace(/[。，、！？…～；;,.\s]+$/g, '')).filter(Boolean).join(randSep()) + '。';
+        state.messages.push({ id: uid(), from: 'peer', mid: null, text: joined, t: tt, read: true, quote: null });
+        added++;
+      } else {
+        picked.forEach(c => {
+          c.uses = (c.uses || 0) + 1;
+          const msg = { id: uid(), from: 'peer', mid: null, text: c.text, t: tt, read: true, quote: null };
+          if (s.groupOn && state.members.length) { const mb = state.members[Math.floor(Math.random() * state.members.length)]; msg.from = 'member'; msg.mid = mb.id; }
+          state.messages.push(msg);
+          added++; tt += rndInt(4, 70) * 1000;
+        });
+      }
+    } else break;
+    at = tt + rndInt(lo, hi) * 60000;
+  }
+  try { window.sfxPlay = _sfx; window.notifyMsg = _noti; } catch (e) {}
+  state.lastLive = now;
+  state.proNext = Math.max(now, (added ? tt : now)) + rndInt(lo, hi) * 60000;
+  if (!(curApp === 'chat' && !document.hidden)) state.unread = un0 + added; else state.unread = 0;
+  try { save(); } catch (e) {}
+  try { updateBadge(); } catch (e) {}
+  try { renderChat(); } catch (e) {}
+  if (!added) return 0;
+  try { if (curApp !== 'chat') toast('他给你发了 ' + added + ' 条消息'); } catch (e) {}
+  try { if (_sfx) _sfx(); } catch (e) {}
+  try { if (curApp === 'chat') requestAnimationFrame(scrollBottom); } catch (e) {}
+  return added;
+}
+try {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { state.lastLive = Date.now(); try { saveNow(); } catch (e) {} }
+    else { setTimeout(() => { try { if (catchUpOffline()) { renderChat(); scheduleProactive(); } } catch (e) {} }, 400); }
+  });
+  window.addEventListener('focus', () => { setTimeout(() => { try { if (catchUpOffline()) { renderChat(); scheduleProactive(); } } catch (e) {} }, 600); });
+  window.addEventListener('pageshow', () => { setTimeout(() => { try { if (catchUpOffline()) { renderChat(); scheduleProactive(); } } catch (e) {} }, 600); });
+  setInterval(() => { if (!document.hidden) state.lastLive = Date.now(); }, 15000);
+} catch (e) {}
+
 function scheduleProactive() {
   clearTimeout(proTimer); proTimer = null;
   const s = state.settings;
-  if (!s.proactiveOn) return;
+  if (!s.proactiveOn) { state.proNext = 0; return; }
   const lo = Math.max(1, +s.proactiveMin || 4), hi = Math.max(lo, +s.proactiveMax || Math.max(lo, 12));
   const d = rndInt(lo, hi) * 60000;
+  state.proNext = Date.now() + d;
   proTimer = setTimeout(() => {
     if (!state.settings.proactiveOn) return;
     if (state.settings.blockedByMe || state.settings.blockedByPeer || call) { scheduleProactive(); return; }
@@ -14834,6 +14980,7 @@ function afterImport() {
   cardView.q = ''; cardView.group = '__all__'; cardView.select = false; cardView.sel.clear();
   const cs = $('#cardSearch'); if (cs) cs.value = '';
   activeMsg = null;
+  try { catchUpOffline(); } catch (e) {}
   renderAll();
   scheduleProactive();
   try { startCalTimer(); } catch (e) {}
@@ -15070,6 +15217,12 @@ async function init() {
         state.stickerPacks = Array.from(pm.values());
       }
     }
+  } catch (e) {}
+  /* 动图原文件：从浏览器数据库补回来，保证刷新、更新后动图还在动 */
+  try {
+    await gifRecoverLegacy();
+    const gifN = await gifHydrate();
+    if (gifN) { try { renderEpane(); } catch (e) {} try { renderChat(); } catch (e) {} }
   } catch (e) {}
   try { if (!state.settings.ncmCacheClear) { state.settings.mus.ncmUrl = {}; ncmU.__ = 1; state.settings.ncmCacheClear = 1; save(); } } catch (e) {}
   try { if (!state.settings.peerFavs) { state.settings.peerFavs = []; } if (!Array.isArray(state.letters)) state.letters = []; } catch (e) {}
@@ -15510,7 +15663,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k291';
+window.__BUILD = '20261227k293';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
