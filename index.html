@@ -551,6 +551,8 @@ body.ep-open #btnSend{display:none!important}
 #phone.kb .composer{padding-bottom:2px !important}
 #phone.kb #app-chat .composer{padding-bottom:2px !important}
 #phone.kb .chat-body{padding-bottom:0}
+#phone.kb #app-chat{padding-bottom:var(--kbH,0px)}
+#phone.kb #app-chat .composer{transform:translateY(0)}
 #app-chat .icon-btn{width:38px;height:38px;background:transparent;border:0;border-radius:50%;color:var(--wx-bub-ink);margin-bottom:1px}
 /* 语音（说话）图标：比表情/加号小很多，点按区域仍保留 */
 #app-chat #btnSpeak{width:30px;height:30px;margin-right:3px}
@@ -15663,7 +15665,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k293';
+window.__BUILD = '20261227k294b';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
@@ -15721,17 +15723,17 @@ try {
           return;
         }
       } catch (e) {}
+      /* 页面高度永远不动（动了就会在底部露出白边），只把输入栏顶到键盘上方 */
       if (kbOn) {
-        phone.style.height = Math.round(vv.height) + 'px';
-        phone.style.bottom = 'auto';
-        phone.style.transform = off > 0 ? 'translateY(' + off + 'px)' : '';
+        phone.style.setProperty('--kbH', Math.max(0, kh) + 'px');
         if (!phone.classList.contains('kb')) phone.classList.add('kb');
       } else {
         if (phone.classList.contains('kb')) phone.classList.remove('kb');
-        phone.style.height = '';
-        phone.style.bottom = '';
-        phone.style.transform = '';
+        phone.style.removeProperty('--kbH');
       }
+      phone.style.height = '';
+      phone.style.bottom = '';
+      phone.style.transform = off > 0 ? '' : '';
     } catch (e) {}
   };
   try {
