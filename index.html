@@ -13471,7 +13471,8 @@ function renderCvScene() {
   try { $('#callScr').classList.toggle('imgbg', !!c.isImg); } catch (e) {}
   try {
     const fu = document.getElementById('cvFull'), de = document.documentElement;
-    if (c.isImg) {
+    const miniNow = $('#callScr').classList.contains('mini');
+    if (c.isImg && !miniNow) {
       if (fu) fu.style.backgroundImage = 'url("' + c.bg + '")';
       de.style.setProperty('--cvUrl', 'url("' + c.bg + '")');
       de.classList.add('cv-doc');
@@ -13596,6 +13597,15 @@ function toggleCallMini(force) {
   scr.classList.toggle('mini', on);
   if (on) { state.__ccRemember = wasCc; $('#ccPanel').classList.remove('on'); scr.classList.remove('ccshow'); scr.classList.remove('ccslim'); }
   else { scr.style.left = ''; scr.style.top = ''; scr.style.right = ''; scr.style.bottom = ''; }
+  try {
+    const de = document.documentElement, fu = document.getElementById('cvFull');
+    if (on) {
+      de.classList.remove('cv-doc'); de.style.removeProperty('--cvUrl');
+      if (fu) { fu.style.backgroundImage = 'none'; fu.style.display = 'none'; }
+    } else if (call && call.kind === 'video') {
+      try { renderCvScene(); } catch (e) {}
+    }
+  } catch (e) {}
   renderCall();
   if (!on) state.__ccRemember = false;
 }
@@ -15451,7 +15461,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k287';
+window.__BUILD = '20261227k288';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
