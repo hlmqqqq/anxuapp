@@ -2487,7 +2487,6 @@ html.cv-doc body{background:transparent}
           <div class="row"><span class="lb">他填问卷最快</span><div class="numwrap"><input type="number" inputmode="numeric" data-bind="formFillMin"><em>秒</em></div></div>
           <div class="row"><span class="lb">他填问卷最慢</span><div class="numwrap"><input type="number" inputmode="numeric" data-bind="formFillMax"><em>秒</em></div></div>
           <div class="row"><span class="lb">他主动找你时按这个概率掷一次，抽到就从问卷里挑一题发你</span></div>
-          <button class="btn ghost wide" id="svNow">让他现在就发一份问卷</button>
         </div>
       </section>
       <section class="sec">
@@ -2552,7 +2551,6 @@ html.cv-doc body{background:transparent}
             <input type="range" min="3" max="120" step="3" data-bind="checkMin">
           </div>
           <div class="row"><span class="lb">到点后按上面的概率掷一次；他主动找你时也会顺带掷</span></div>
-          <button class="btn ghost wide" id="ckNow">让他现在就查岗</button>
         </div>
       </section>
       <section class="sec">
@@ -2590,7 +2588,6 @@ html.cv-doc body{background:transparent}
             <input type="range" min="0" max="9" step="1" data-bind="applyTimes">
           </div>
           <div class="row"><span class="lb">他会一直申请，直到你同意（不管次数）</span><button class="sw" data-sw="applyLoop"></button></div>
-          <button class="btn ghost wide" id="applyNow">立即测试：让他马上申请</button>
           <div class="row col">
             <div class="rowtop"><span class="lb">拒绝查岗后：拉黑的概率</span><span class="out" data-out="angryProb" data-unit="%"></span></div>
             <input type="range" min="0" max="100" step="1" data-bind="angryProb">
@@ -2706,7 +2703,6 @@ html.cv-doc body{background:transparent}
             <div class="md-hint" style="font-size:.7rem">最短几分钟，最长可以拉到一个月</div>
           </div>
           <div class="row"><span class="lb">信会用字卡拼出来，夹在传信里</span></div>
-          <button class="btn ghost wide" id="letterNow">让他现在就写一封</button>
         </div>
       </section>
       <section class="sec">
@@ -2752,7 +2748,6 @@ html.cv-doc body{background:transparent}
             <button class="btn solid wide" id="stPoolAdd">批量添加</button>
           </div>
           <div id="stPoolList" class="stpool"></div>
-          <button class="btn ghost wide" id="stNow">让他现在就换一个</button>
         </div>
       </section>
       <section class="sec">
@@ -2801,7 +2796,6 @@ html.cv-doc body{background:transparent}
           <div class="row"><span class="lb">照片、动图、视频都从「他的收藏」里挑，发过的不会再发</span></div>
           <button class="btn ghost wide" id="peerPhotoBtn">管理他收藏的照片</button>
           <div class="row"><span class="lb">内容从字卡里挑，你也可以直接发</span></div>
-          <button class="btn ghost wide" id="momNow">让他现在发一条</button>
         </div>
       </section>
       <section class="sec">
@@ -2824,7 +2818,6 @@ html.cv-doc body{background:transparent}
             <input type="range" min="0" max="100" step="1" data-bind="shareProb">
           </div>
           <div class="row"><span class="lb">抖音和 B 站随机挑，来的是视频卡片</span></div>
-          <button class="btn ghost wide" id="shareNow">让他现在就分享一个</button>
         </div>
       </section>
       <section class="sec">
@@ -3088,7 +3081,6 @@ html.cv-doc body{background:transparent}
           </div>
           <div class="row"><span class="lb">他填问卷最快</span><div class="numwrap"><input type="number" inputmode="numeric" data-bind="formFillMin"><em>秒</em></div></div>
           <div class="row"><span class="lb">他填问卷最慢</span><div class="numwrap"><input type="number" inputmode="numeric" data-bind="formFillMax"><em>秒</em></div></div>
-          <button class="btn ghost wide" id="svAskMe" style="margin:2px 12px 12px">让他现在就问我一个</button>
         </div>
       </section>
     </div>
@@ -6887,7 +6879,6 @@ $('#btnMore').addEventListener('click', openPlusSheet);
   if (playLayerOpen()) { try { appendChatMsg(state.messages[state.messages.length - 1]); refocusPlay(); } catch (e) { renderChat(true); } }
   if (call) callReply(); else { try { triggerReply('send'); } catch (e) {} }
 }); }
-{ const bs = $('#shareNow'); if (bs) bs.addEventListener('click', () => { peerShareVideo(true); toast('他发了条视频过来'); }); }
 { const ln = $('#ltNew'); if (ln) ln.addEventListener('click', () => openLetterWrite('')); }
 /* ---- 备份 / 恢复 ---- */
 { const bk = $('#bkSave'); if (bk) bk.addEventListener('click', () => {
@@ -6921,7 +6912,6 @@ $('#btnMore').addEventListener('click', openPlusSheet);
     } catch (e) { toast('恢复失败：' + (e.message || '')); }
   });
 }); }
-{ const bl = $('#letterNow'); if (bl) bl.addEventListener('click', () => { peerWriteLetter(true); toast('他写了一封信'); }); }
 { const wh = $('#wxHome'); if (wh) wh.addEventListener('click', () => { closeApp(); }); }
 document.addEventListener('click', e => {
   const tab = e.target.closest('[data-eptab]');
@@ -11201,9 +11191,6 @@ function sendQuestion(who, text, qid, options) {
   }
   return m;
 }
-document.addEventListener('click', e => {
-  if (e.target.closest('#svNow')) { try { askPeerQuestion(); toast('他发了一份问卷'); } catch (err) { toast('发送失败'); } }
-});
 function askPeerQuestion() {
   const list = ensureSurveys();
   if (!list.length) { toast('先加几个问题'); return; }
@@ -11242,7 +11229,6 @@ $('#formList').addEventListener('click', e => {
     askConfirm('删除这份问卷？', () => { state.settings.forms = state.settings.forms.filter(x => x.id !== f.id); save(); renderForms(); toast('已删除'); });
   }
 });
-$('#svAskMe').addEventListener('click', () => { closeApp(); openApp('chat'); setTimeout(askPeerQuestion, 350); });
 document.addEventListener('click', e => {
   const row = e.target.closest('[data-sv]');
   if (!row || curApp !== 'survey') return;
@@ -12611,19 +12597,6 @@ function peerReactPost(id) {
   if ($('#feed').classList.contains('open')) renderFeed();
   try { renderMoments(); } catch (e) {}
 }
-{ const an = $('#applyNow'); if (an) an.addEventListener('click', () => {
-  const st = state.settings;
-  if (!st.blockedByMe) { doBlockByMe(); }
-  clearTimeout(peerApplyT);
-  st.applyAt = Date.now() + 800; st.peerBlockApply = false; save();
-  schedulePeerApply();
-  toast('一会儿他会来申请');
-}); }
-{ const ck = $('#ckNow'); if (ck) ck.addEventListener('click', () => {
-  if (!state.cards.filter(c => c.group === '查岗·文字' || c.group === '查岗·拍照').length) { startCheckIn(); }
-  else startCheckIn();
-  toast('他开始查岗了');
-}); }
 { const sb2 = $('#stkShot'); if (sb2) sb2.addEventListener('click', () => {
   const stks = allStickers();
   if (!stks.length) { toast('表情包还是空的，先在聊天表情面板里加几个'); return; }
@@ -12632,7 +12605,6 @@ function peerReactPost(id) {
 }); }
 { const pb = $('#peerPhotoBtn'); if (pb) pb.addEventListener('click', openPeerPhotos); }
 { const pf = $('#peerFavBtn'); if (pf) pf.addEventListener('click', () => { pfSel.clear(); openPeerFavSheet(); }); }
-{ const mb = $('#momNow'); if (mb) mb.addEventListener('click', () => peerPostMoment(true)); }
 function addStPoolBatch(raw) {
   const lines = String(raw || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
   if (!lines.length) { toast('先写点内容，一行一个'); return; }
@@ -12645,7 +12617,6 @@ function addStPoolBatch(raw) {
 }
 { const sa = $('#stPoolAdd'); if (sa) sa.addEventListener('click', () => { const i = $('#stPoolInp'); const v = (i && i.value) || ''; if (i) i.value = ''; addStPoolBatch(v); }); }
 { const sl = $('#stPoolList'); if (sl) sl.addEventListener('click', e => { const d = e.target.closest('[data-stdel]'); if (!d) return; const pool = normStatusPool(); pool.splice(+d.dataset.stdel, 1); save(); renderStPool(); }); }
-{ const sb = $('#stNow'); if (sb) sb.addEventListener('click', () => { maybeChangePeerStatus(true); toast('他换了个状态'); }); }
 $('#fdBack').addEventListener('click', () => {
   if (feedMode === 'peer' && feedFrom === 'list') { openFeed('me'); return; }
   closeFeed();
@@ -15678,7 +15649,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k312';
+window.__BUILD = '20261227k314';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
