@@ -21,6 +21,15 @@
 <link rel="stylesheet" id="fontLink" href="">
 <style id="fontCSS">
 
+
+.grp-mem{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 6px;padding:14px 12px 6px;background:var(--surface);margin-bottom:10px;border-radius:12px}
+.gcell{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.gc-av{width:46px;height:46px;border-radius:8px;background:var(--surface2);display:grid;place-items:center;overflow:hidden;font-size:.9rem;color:var(--ink2)}
+.gc-av img{width:100%;height:100%;object-fit:cover}
+.gc-av.gc-add{color:var(--ink3);border:1px dashed var(--line);background:transparent;font-size:1.3rem}
+.gc-nm{font-size:.72rem;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grp-av{width:36px;height:36px;border-radius:6px;background:#2DBE7A;display:grid;place-items:center;color:#fff;font-size:.82rem;overflow:hidden}
+.grp-av img{width:100%;height:100%;object-fit:cover}
 </style>
 <style id="bubbleCSS"></style>
 <style>
@@ -13053,8 +13062,8 @@ const ROLE_ST_KEYS = ['moments', 'letters', 'peerPhotos', 'tarots', 'favs', 'sou
 const ROLE_SET_KEYS = ['peerNamePool', 'peerPrevName', 'peerCover', 'peerLikeName', 'statusPool', 'peerFav', 'peerFavs', 'peerSignText'];
 function roleDefault(k) {
   if (k === 'moments' || k === 'letters' || k === 'peerPhotos' || k === 'tarots' || k === 'peerFavs') return [];
-  if (k === 'favs') return {};
-  if (k === 'sounds') return {};
+  if (k === 'favs') return [];
+  if (k === 'sounds') return [];
   if (k === 'statusPool' || k === 'peerNamePool') return [];
   if (k === 'peerCover' || k === 'peerLikeName' || k === 'peerPrevName' || k === 'peerFav') return '';
   return undefined;
@@ -13085,7 +13094,11 @@ function switchContact(id, open) {
   if (id !== activeContactId()) {
     try {
       syncActiveContact();
-      const cur = activeContact(); if (cur) { cur.bg = state.settings.bg || null; cur.pack = roleSnapshot(); }
+      const cur = activeContact();
+      if (cur) {
+        cur.grpOn = !!state.settings.groupOn; cur.mem = (state.members || []).slice(); cur.grpName = state.settings.groupName || ''; cur.grpAv = state.settings.groupAvatar || null;
+        cur.bg = state.settings.bg || null; cur.pack = roleSnapshot();
+      }
     } catch (e) {}
     state.threadStore[activeContactId()] = state.messages || [];
     state.activeCid = id;
@@ -13095,6 +13108,10 @@ function switchContact(id, open) {
     state.settings.peerSign = t.sign || '';
     state.settings.bg = t.bg || null;
     try { roleRestore(t); } catch (e) {}
+    state.members = (t.mem || []).slice();
+    state.settings.groupOn = !!t.grpOn && state.members.length > 0;
+    state.settings.groupName = t.grpName || '';
+    state.settings.groupAvatar = t.grpAv || null;
     const _f = t.flags || {};
     state.settings.deletedByMe = !!_f.deletedByMe; state.settings.deletedByPeer = !!_f.deletedByPeer;
     state.settings.blockedByMe = !!_f.blockedByMe; state.settings.blockedByPeer = !!_f.blockedByPeer;
@@ -13118,6 +13135,62 @@ function totalUnread() {
   let n = state.unread || 0;
   state.contacts.forEach(c => { if (c.id !== activeContactId()) n += (c.unread || 0); });
   return n;
+}
+/* 一次性迁移：以前朋友圈/信/收藏是全站共用，容易黏到最新建的角色上，统一还给第一个角色 */
+function migrateLegacyRoleData() {
+  try {
+    ensureContacts();
+    if (state.contacts.length < 2) return;
+    const old = state.contacts[0];
+    if (old.pack) return;                       /* 已经迁移过 */
+    if (state.__roleSplitDone) return;
+    state.__roleSplitDone = true;
+    const snap = roleSnapshot();
+    old.pack = snap;                            /* 旧的全套（封面/朋友圈/信/收藏）归第一个角色 */
+    old.bg = old.bg || (state.activeCid === old.id ? (state.settings.bg || null) : null);
+    if (state.activeCid !== old.id) {
+      ROLE_ST_KEYS.forEach(k => { state[k] = roleDefault(k); });
+      state.moUnread = false;
+      ROLE_SET_KEYS.forEach(k => { state.settings[k] = roleDefault(k); });
+      state.settings.bg = null;                 /* 新角色：没有背景，等我设置 */
+    }
+    save(); try { saveNow(); } catch (e) {}
+  } catch (e) {}
+}
+/* 旧版共用数据可能黏到了后建的角色上：统统还给第一个角色，新角色保持空白 */
+function reclaimLegacyData() {
+  try {
+    ensureContacts();
+    const first = state.contacts[0]; if (!first) return;
+    first.pack = first.pack || { st: {}, se: {} };
+    first.pack.st = first.pack.st || {};
+    first.pack.se = first.pack.se || {};
+    const empty = k => {
+      const v = first.pack.st[k];
+      return Array.isArray(v) ? v.length === 0 : !v;
+    };
+    state.contacts.slice(1).forEach(donor => {
+      const pk = donor && donor.pack; if (!pk) return;
+      const st = pk.st || {}, se = pk.se || {};
+      ROLE_ST_KEYS.forEach(k => {
+        const dv = st[k];
+        const hasD = Array.isArray(dv) ? dv.length : !!dv;
+        if (hasD && empty(k)) {
+          first.pack.st[k] = dv;
+          st[k] = roleDefault(k);
+        }
+      });
+      if (se.peerCover && !first.pack.se.peerCover) { first.pack.se.peerCover = se.peerCover; se.peerCover = ''; }
+      if (donor.bg && !first.bg) { first.bg = donor.bg; donor.bg = null; }
+    });
+    if (state.activeCid === first.id) {
+      state.moments = first.pack.st.moments || state.moments;
+      state.letters = first.pack.st.letters || state.letters;
+      state.peerPhotos = first.pack.st.peerPhotos || state.peerPhotos;
+      state.settings.peerCover = first.pack.se.peerCover || state.settings.peerCover;
+    }
+    save(); try { saveNow(); } catch (e) {}
+  } catch (e) {}
 }
 /* 后台的联系人自己照常发消息：只加红点，不打扰当前聊天 */
 function bgChatter() {
@@ -13278,7 +13351,7 @@ function renderWxContacts() {
     <button class="wx-row" data-ct="wxwork">${ic('<path d="M5 7h14v10.4H5z"/><path d="M8.4 10.4h7.2M8.4 13.4h4.6"/>', '#3B9BF0')}<span class="wx-lb">企业微信联系人</span><i>›</i></button>
   </div>`;
   ensureContacts();
-  const list = state.contacts.filter(c => contactIsFriend(c)).map(c => {
+  const list = state.contacts.filter(c => !c.isGroup && contactIsFriend(c)).map(c => {
     const on = c.id === activeContactId();
     const cNm = on ? (s.peer.name || c.name) : c.name;
     const cAv = on ? s.peer.avatar : c.avatar;
@@ -13339,18 +13412,38 @@ function renderGroups() {
   const box = $('#grpBody'); if (!box) return;
   const s = state.settings, p = s.peer || {}, me = s.me || {};
   const mem = state.members || [];
-  const rows = [{ name: me.name || '我', avatar: me.avatar, me: 1 }, { name: p.name || '他', avatar: p.avatar }]
+  const gname = s.groupName || '我们的小群';
+  const gav = s.groupAvatar
+    ? `<img src="${s.groupAvatar}" alt="" style="width:100%;height:100%;object-fit:cover">` : '群';
+  const cells = [{ name: me.name || '我', avatar: me.avatar, me: 1 }, { name: p.name || '他', avatar: p.avatar }]
     .concat(mem.map(m => ({ name: m.name, avatar: m.avatar, mid: m.id })));
-  box.innerHTML = `<div class="wx-group">
-      <button class="wx-row" data-grp="open"><span class="wx-av" style="width:40px;height:40px;border-radius:6px;background:#2DBE7A;display:grid;place-items:center;color:#fff;font-size:.9rem">群</span><span class="wx-lb">${esc(state.settings.groupName || '我们的小群')}</span><i>›</i></button>
-    </div>
-    <div class="wx-group"><button class="wx-row" data-grn="1"><span class="wx-lb">群聊名称</span><i style="color:var(--ink3);font-size:.82rem">${esc(state.settings.groupName || '我们的小群')}</i><i>›</i></button></div>
-    <div class="wx-group"><div class="wx-addh">群成员</div>
-      ${rows.map(m => `<div class="wx-row">${avatarHTML({ name: m.name, avatar: m.avatar })}<span class="wx-lb">${esc(m.name)}${m.me ? '（我）' : ''}</span>${m.mid ? `<button class="wx-addbtn" style="background:var(--surface2);color:var(--ink);font-weight:500" data-gdel="${m.mid}">移除</button>` : ''}</div>`).join('')}
+  const grid = cells.map(m => `<div class="gcell" ${m.mid ? `data-gmem="${m.mid}"` : ''}>
+      <span class="gc-av">${m.avatar ? `<img src="${m.avatar}" alt="">` : esc((m.name || '他').charAt(0))}</span>
+      <span class="gc-nm">${esc(m.name || '他')}</span></div>`).join('') +
+    `<div class="gcell" data-gadd="1"><span class="gc-av gc-add">＋</span><span class="gc-nm">添加</span></div>`;
+  box.innerHTML = `<div class="grp-mem">${grid}</div>
+    <div class="wx-group">
+      <button class="wx-row" data-grn="1"><span class="wx-lb">群聊名称</span><i style="color:var(--ink3);font-size:.82rem">${esc(gname)}</i><i>›</i></button>
+      <button class="wx-row" data-gav="1"><span class="wx-lb">群头像</span><span class="grp-av">${gav}</span><i>›</i></button>
+      <button class="wx-row" data-gqr="1"><span class="wx-lb">群二维码</span><span class="grp-av">▦</span><i>›</i></button>
     </div>
     <div class="wx-group">
-      <div class="wx-row"><span class="wx-lb">开启群聊模式<i style="display:block;font-size:.72rem;color:var(--ink3);font-style:normal">${mem.length ? '群里共 ' + (mem.length + 2) + ' 人' : '两个人在单聊，加个成员才能开群'}</i></span><button class="sw ${(s.groupOn && mem.length) ? 'on' : ''}" data-gsw="1"></button></div>
-      <button class="wx-row" data-gadd="1"><span class="wx-lb">＋ 添加群成员</span><i>›</i></button>
+      <button class="wx-row" data-gann="1"><span class="wx-lb">群公告</span><i style="color:var(--ink3);font-size:.78rem;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.groupAnn || '未设置')}</i><i>›</i></button>
+      <button class="wx-row" data-gnick="1"><span class="wx-lb">我在本群的昵称</span><i style="color:var(--ink3);font-size:.82rem">${esc(s.groupNick || (me.name || '我'))}</i><i>›</i></button>
+    </div>
+    <div class="wx-group">
+      <div class="wx-row"><span class="wx-lb">消息免打扰</span><button class="sw ${s.muted ? 'on' : ''}" data-gmute="1"></button></div>
+      <div class="wx-row"><span class="wx-lb">置顶聊天</span><button class="sw ${s.pinned ? 'on' : ''}" data-gtop="1"></button></div>
+      <div class="wx-row"><span class="wx-lb">保存到通讯录</span><button class="sw ${s.groupSaved ? 'on' : ''}" data-gsave="1"></button></div>
+    </div>
+    <div class="wx-group">
+      <button class="wx-row" data-gbg="1"><span class="wx-lb">设置当前聊天背景</span><i>›</i></button>
+    </div>
+    <div class="wx-group">
+      <button class="wx-row" data-gclr="1"><span class="wx-lb">清空聊天记录</span></button>
+    </div>
+    <div class="wx-group">
+      <button class="wx-row" data-grep="1"><span class="wx-lb">投诉</span><i>›</i></button>
     </div>
     <div class="wx-group">
       <button class="wx-row" data-gdiss="1"><span class="wx-lb" style="color:#E1504B;justify-content:center;display:flex">解散群聊</span></button>
@@ -13360,7 +13453,7 @@ function openMemberPick(forGroup) {
   ensureContacts();
   const cur = state.members || [];
   const hasC = c => cur.some(m => (m.cid && m.cid === c.id) || (!m.cid && (m.name || '') === (c.id === activeContactId() ? (state.settings.peer.name || c.name) : c.name)));
-  const opts = state.contacts.filter(c => contactIsFriend(c)).map(c => {
+  const opts = state.contacts.filter(c => !c.isGroup && contactIsFriend(c)).map(c => {
     const on = c.id === activeContactId();
     const nm = on ? (state.settings.peer.name || c.name) : c.name;
     const av = on ? state.settings.peer.avatar : c.avatar;
@@ -13374,8 +13467,10 @@ function openMemberPick(forGroup) {
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
     if (act === 'mkgroup') {
       if (!((state.members || []).length)) { toast('至少再加一个好友，两个人在单聊'); return; }
-      state.settings.groupOn = true; save(); try { saveNow(); } catch (e) {}
-      closeSheet(); try { renderChatDetail(); renderChatHeader(); renderChat(); } catch (e) {}
+      closeSheet();
+      state.settings.groupOn = true;
+      save(); try { saveNow(); } catch (e) {}
+      try { renderChatDetail(); renderChatHeader(); renderChat(); renderGroups(); } catch (e) {}
       toast('群人够了，开始群聊');
     }
   });
@@ -13942,15 +14037,107 @@ $('#grpBody').addEventListener('click', e => {
     toast(state.members.length ? '已移出群聊' : '只剩两个人，回到单聊');
     return;
   }
+  const gav = e.target.closest('[data-gav]');
+  if (gav) {
+    openAvatarSheet('群头像',
+      () => state.settings.groupName || '我们的小群',
+      () => state.settings.groupAvatar || null,
+      v => {
+        state.settings.groupAvatar = v || null;
+        try { const ac = activeContact(); if (ac) ac.grpAv = state.settings.groupAvatar; } catch (er) {}
+        save(); try { saveNow(); } catch (er) {}
+        renderGroups(); try { renderChatHeader(); } catch (er) {}
+      });
+    return;
+  }
   const add = e.target.closest('[data-gadd]');
   if (add) { openMemberPick(false); return; }
+  const gm = e.target.closest('[data-gmem]');
+  if (gm) {
+    const m = state.members.find(x => x.id === gm.dataset.gmem);
+    if (m) openSheet(`<div class="sh-h">群成员</div>
+      <div class="sh-note" style="display:flex;align-items:center;gap:10px;padding:6px 2px">${avatarHTML({ name: m.name, avatar: m.avatar })}<b>${esc(m.name)}</b></div>
+      <button class="btn ghost wide" data-shact="gout" style="color:#E1504B">移出群聊</button>
+      <button class="btn ghost wide" data-shclose>取消</button>`, act => {
+      if (act === 'gout') {
+        state.members = state.members.filter(x => x.id !== m.id);
+        state.settings.groupOn = state.members.length > 0;
+        save(); try { saveNow(); } catch (er) {}
+        closeSheet(); renderGroups(); try { renderChatHeader(); renderChat(); } catch (er) {}
+        toast(state.members.length ? '已移出群聊' : '只剩两个人，回到单聊');
+      }
+    });
+    return;
+  }
+  const gann = e.target.closest('[data-gann]');
+  if (gann) {
+    promptDialog('群公告', s.groupAnn || '', v => {
+      s.groupAnn = String(v || '').trim(); save(); try { saveNow(); } catch (er) {}
+      renderGroups(); toast(s.groupAnn ? '群公告已更新' : '已清空群公告');
+    });
+    return;
+  }
+  const gnick = e.target.closest('[data-gnick]');
+  if (gnick) {
+    promptDialog('我在本群的昵称', s.groupNick || (s.me && s.me.name) || '我', v => {
+      s.groupNick = String(v || '').trim(); save(); try { saveNow(); } catch (er) {}
+      renderGroups(); toast('昵称已更新');
+    });
+    return;
+  }
+  const gqr = e.target.closest('[data-gqr]');
+  if (gqr) { toast('群二维码只有群里的人能看到'); return; }
+  const gmute = e.target.closest('[data-gmute]');
+  if (gmute) { s.muted = !s.muted; save(); try { saveNow(); } catch (er) {} renderGroups(); toast(s.muted ? '已开启消息免打扰' : '已关闭消息免打扰'); return; }
+  const gtop = e.target.closest('[data-gtop]');
+  if (gtop) { s.pinned = !s.pinned; save(); try { saveNow(); } catch (er) {} renderGroups(); toast(s.pinned ? '已置顶聊天' : '已取消置顶'); return; }
+  const gsave = e.target.closest('[data-gsave]');
+  if (gsave) { s.groupSaved = !s.groupSaved; save(); try { saveNow(); } catch (er) {} renderGroups(); toast(s.groupSaved ? '已保存到通讯录' : '已从通讯录移除'); return; }
+  const gbg = e.target.closest('[data-gbg]');
+  if (gbg) {
+    openSheet(`<div class="sh-h">设置当前聊天背景</div>
+    <div class="sh-list">
+      <button data-shact="pick"><span>从图库选一张</span></button>
+      <button data-shact="clear" class="danger"><span>恢复默认背景</span></button>
+    </div>
+    <button class="btn ghost wide" data-shclose>取消</button>`, act => {
+      if (act === 'pick') {
+        pickFile('image/*', async f => {
+          try { s.bg = await compressImage(f, 1000, 'image/jpeg', 0.8); save(); try { const ac = activeContact(); if (ac) ac.bg = s.bg; } catch (er) {} applyLook(); closeSheet(); toast('聊天背景已更换'); }
+          catch (er) { toast('图片读取失败'); }
+        });
+      } else if (act === 'clear') { s.bg = null; save(); try { const ac = activeContact(); if (ac) ac.bg = null; } catch (er) {} applyLook(); closeSheet(); toast('已恢复默认背景'); }
+    });
+    return;
+  }
+  const gclr = e.target.closest('[data-gclr]');
+  if (gclr) {
+    askConfirm('清空聊天记录', '所有消息将被删除，无法恢复。', '清空', () => {
+      clearReplyTimers(); state.messages = []; activeMsg = null; save(); try { saveNow(); } catch (er) {}
+      renderChat(true); toast('已清空');
+    });
+    return;
+  }
+  const grep = e.target.closest('[data-grep]');
+  if (grep) { toast('已收到你的投诉'); return; }
   const dis = e.target.closest('[data-gdiss]');
   if (dis) {
     askConfirm('解散群聊', '解散后群成员、群名都会清空，聊天回到你们两个人的单聊，聊天记录还在。', '解散', () => {
-      state.members = []; s.groupOn = false; s.groupName = '';
-      save(); try { saveNow(); } catch (er) {}
-      renderGroups(); try { renderChatHeader(); renderChat(); } catch (er) {}
-      try { renderChatDetail(); } catch (er) {}
+      const act = activeContact();
+      if (act && act.isGroup) {
+        state.contacts = state.contacts.filter(c => c.id !== act.id);
+        delete state.threadStore[act.id];
+        state.members = []; s.groupOn = false; s.groupName = '';
+        save(); try { saveNow(); } catch (er) {}
+        const back = state.contacts[0];
+        if (back) { switchContact(back.id, true); }
+        try { renderWx(); renderChatHeader(); renderChat(); renderChatDetail(); } catch (er) {}
+      } else {
+        state.members = []; s.groupOn = false; s.groupName = '';
+        save(); try { saveNow(); } catch (er) {}
+        renderGroups(); try { renderChatHeader(); renderChat(); } catch (er) {}
+        try { renderChatDetail(); } catch (er) {}
+      }
       toast('群聊已解散');
     });
     return;
@@ -14072,7 +14259,7 @@ function renderWxAdd() {
   if (box) box.innerHTML = `<button class="wx-row" id="wxAddMine"><span class="wx-lb">我的微信号</span><i style="font-size:.78rem;color:var(--ink3)">${esc(me.wxid || 'wxid_wo0921')}</i></button>`;
   const q = (($('#wxAddInp') || {}).value || '').trim().toLowerCase();
   const act = activeContactId();
-  const rows = state.contacts.map(c => {
+  const rows = state.contacts.filter(c => !c.isGroup).map(c => {
     const on = c.id === act;
     const nm = on ? (s.peer.name || c.name) : c.name;
     const av = on ? s.peer.avatar : c.avatar;
@@ -16092,7 +16279,7 @@ function renderRoleContacts() {
   const key = state.contacts.map(c => [c.id, c.name, c.status || '', c.sign || '', c.fr ? 1 : 0].join('~')).join('|') + '#' + act;
   if (window.__rcKey === key && box.dataset.k === key) return;
   window.__rcKey = key; box.dataset.k = key;
-  box.innerHTML = state.contacts.map(c => {
+  box.innerHTML = state.contacts.filter(c => !c.isGroup).map(c => {
     const on = c.id === act;
     const cNm = on ? (state.settings.peer.name || c.name) : c.name;
     const cAv = on ? state.settings.peer.avatar : c.avatar;
@@ -16638,7 +16825,11 @@ async function init() {
     }
   } else state = seedState();
   /* 多联系人：初始化 + 后台照常发消息 */
-  try { ensureContacts(); syncActiveContact(); bgChatter(); } catch (e) {}
+  try {
+    ensureContacts(); migrateLegacyRoleData(); reclaimLegacyData();
+    const _ac0 = activeContact(); if (_ac0 && _ac0.pack) roleRestore(_ac0);
+    syncActiveContact(); bgChatter();
+  } catch (e) {}
   /* 好友申请：重开页面也继续（他删/我删之后他会来加，我拒绝了就一直发） */
   try {
     const st = state.settings;
