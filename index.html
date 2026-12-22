@@ -15665,7 +15665,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k301';
+window.__BUILD = '20261227k303';
 /* ---- 底部那条由系统绘制，只能改底色：让它和页面最下面的颜色一致 ---- */
 window.__wallTone = window.__wallTone || null;
 window.__sampleWallTone = function (src) {
@@ -15691,13 +15691,19 @@ window.__sampleWallTone = function (src) {
 function shellTone() {
   try {
     var c = '#FFFFFF';
-    var st = (window.state && state.settings) || {};
-    if (curApp === 'chat' || curApp === 'wx') c = '#F7F7F7';
-    else if (!curApp) c = (st.wall && window.__wallTone) ? window.__wallTone.color : '#FFFFFF';
-    document.documentElement.style.backgroundColor = c;
-    document.body.style.backgroundColor = c;
+    var panel = document.querySelector('.app-panel.open');
+    if (panel && panel.id === 'app-chat') c = '#F7F7F7';
+    else if (!panel) {
+      var w = document.getElementById('wall');
+      var wallOn = !!(w && w.classList.contains('on'));
+      c = (wallOn && window.__wallTone) ? window.__wallTone.color : '#FFFFFF';
+    }
+    var de = document.documentElement, bd = document.body;
+    if (de) de.style.setProperty('background-color', c, 'important');
+    if (bd) bd.style.setProperty('background-color', c, 'important');
   } catch (e) {}
 }
+try { shellTone(); setInterval(shellTone, 600); } catch (e) {}
 
 (function fitScreen(){
   var apply = function(){
@@ -15840,15 +15846,28 @@ try {
   });
   setTimeout(updateKb, 300);
   /* 兜底：没在打字时，页面永远铺满整屏，不给底部留白 */
+  /* 真正的键盘高度：只有键盘真的弹着才允许页面变矮 */
+  const kbHeightNow = function () {
+    try {
+      if (!vv) return 0;
+      return Math.round((window.innerHeight || 0) - (vv.height || 0) - (vv.offsetTop || 0));
+    } catch (e) { return 0; }
+  };
   setInterval(function () {
     try {
       if (!phone) return;
-      /* 没点着输入框，就一定恢复全屏高度 */
-      if (!kbNeeded()) { unpin(); kbState = false; return; }
+      var khNow = kbHeightNow();
+      if (khNow < 40 || !kbNeeded()) {
+        if (phone.style.height || phone.style.bottom || phone.style.transform || phone.classList.contains('kb')) unpin();
+        kbState = false;
+        return;
+      }
       if (kbState) return;
       if (phone.style.height || phone.style.bottom || phone.style.transform) unpin();
     } catch (e) {}
-  }, 700);
+  }, 600);
+  window.addEventListener('touchstart', function () { try { if (kbHeightNow() < 40) unpin(); } catch (e) {} }, { passive: true });
+  document.addEventListener('click', function () { try { if (kbHeightNow() < 40) unpin(); } catch (e) {} }, true);
   document.addEventListener('focusin', function () { setTimeout(pin, 40); setTimeout(pin, 200); setTimeout(pin, 480); });
   document.addEventListener('focusout', function () { setTimeout(pin, 150); setTimeout(pin, 400); });
   pin();
