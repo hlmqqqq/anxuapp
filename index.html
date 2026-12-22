@@ -5409,7 +5409,20 @@ function applyUnblockToPeer() {      // 我向他申请解除拉黑：他随机�
     }
   }, rndInt(2200, 4500));
 }
-$('#btnSend').addEventListener('click', sendOwn);
+/* 聊天页：发完消息键盘不收起来，继续停在输入框里，等你主动点别处/手动收起才收 */
+function keepChatKb() {
+  try {
+    if (typeof curApp === 'undefined' || curApp !== 'chat') return;
+    if (typeof lockActive === 'function' && lockActive()) return;
+    if (document.body.classList.contains('ep-open')) return;
+    if (inputEl && document.activeElement !== inputEl) inputEl.focus({ preventScroll: true });
+  } catch (e) {}
+}
+try {
+  const _sb = $('#btnSend');
+  if (_sb) { _sb.addEventListener('mousedown', e => e.preventDefault()); }
+} catch (e) {}
+$('#btnSend').addEventListener('click', function () { sendOwn(); keepChatKb(); });
 $('#btnSpeak').addEventListener('click', () => {
   const b = $('#btnSpeak');
   b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse');
@@ -5420,6 +5433,7 @@ $('#btnSpeak').addEventListener('click', () => {
   if (!activeCards().length) { toast('字卡库里没有能用的卡，去字卡库加几句'); return; }
   const ok = triggerReply('speak');
   if (!ok) toast('他还在回上一条，马上就来');
+  try { if (typeof keepChatKb === 'function') setTimeout(keepChatKb, 30); } catch (e) {}
 });
 /* ---------------- 表情包 / 图片 ---------------- */
 async function fileToSticker(f) {
@@ -15101,7 +15115,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k259';
+window.__BUILD = '20261227k260';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
