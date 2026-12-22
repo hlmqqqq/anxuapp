@@ -12986,7 +12986,7 @@ function renderWx() {
     const pre = last ? (last.from === 'me' ? (me.name || '我') + '：' : '') + preBody : '打个招呼吧';
     const un = state.unread || 0;
     try { ensureContacts(); } catch (e) {}
-    const rows = (state.contacts || []).filter(c => c.id === activeContactId() ? (function(){ try { return isPeerFriend(); } catch (e) { return true; } })() : !!c.fr).map(c => {
+    const rows = (state.contacts || []).filter(c => contactIsFriend(c)).map(c => {
       const cOn = c.id === activeContactId();
       const msgs = cOn ? (state.messages || []) : ((state.threadStore || {})[c.id] || []);
       let lastM = null;
@@ -13035,6 +13035,8 @@ function syncActiveContact() {
   c.avatar = state.settings.peer.avatar || c.avatar;
   c.status = state.settings.peerStatus || '';
   c.sign = state.settings.peerSign || '';
+  c.flags = { deletedByMe: !!state.settings.deletedByMe, deletedByPeer: !!state.settings.deletedByPeer,
+              blockedByMe: !!state.settings.blockedByMe, blockedByPeer: !!state.settings.blockedByPeer };
   if (!state.threadStore) state.threadStore = {};
 }
 function switchContact(id, open) {
@@ -13052,6 +13054,9 @@ function switchContact(id, open) {
     state.settings.peerStatus = t.status || '';
     state.settings.peerSign = t.sign || '';
     state.settings.bg = t.bg || null;
+    const _f = t.flags || {};
+    state.settings.deletedByMe = !!_f.deletedByMe; state.settings.deletedByPeer = !!_f.deletedByPeer;
+    state.settings.blockedByMe = !!_f.blockedByMe; state.settings.blockedByPeer = !!_f.blockedByPeer;
     state.unread = 0; t.unread = 0;
     try { chatWin = 40; } catch (e) {}
   }
@@ -13102,6 +13107,13 @@ function frList() { if (!Array.isArray(state.friendReqs)) state.friendReqs = [];
 function isPeerFriend() {
   const s = state.settings;
   return !s.deletedByMe && !s.deletedByPeer && !s.blockedByMe && !s.blockedByPeer;
+}
+function contactIsFriend(c) {
+  try { ensureContacts(); } catch (e) {}
+  if (!c) return false;
+  try { if (c.id === activeContactId()) return isPeerFriend(); } catch (e) {}
+  const f = c.flags || {};
+  return !f.deletedByMe && !f.deletedByPeer && !f.blockedByMe && !f.blockedByPeer;
 }
 function frPendingPeer() { return frList().filter(r => r.dir === 'peer' && r.status === 'pending').length; }
 function frAdd(dir, text) {
@@ -13225,7 +13237,7 @@ function renderWxContacts() {
     <button class="wx-row" data-ct="wxwork">${ic('<path d="M5 7h14v10.4H5z"/><path d="M8.4 10.4h7.2M8.4 13.4h4.6"/>', '#3B9BF0')}<span class="wx-lb">企业微信联系人</span><i>›</i></button>
   </div>`;
   ensureContacts();
-  const list = state.contacts.filter(c => c.id === activeContactId() ? fr : !!c.fr).map(c => {
+  const list = state.contacts.filter(c => contactIsFriend(c)).map(c => {
     const on = c.id === activeContactId();
     const cNm = on ? (s.peer.name || c.name) : c.name;
     const cAv = on ? s.peer.avatar : c.avatar;
@@ -13965,7 +13977,7 @@ function renderWxAdd() {
     const av = on ? s.peer.avatar : c.avatar;
     const wid = (on ? (s.peer.wxid || c.wxid) : c.wxid) || 'wxid_' + c.id.slice(-4);
     const st = on ? (s.peerStatus || '') : (c.status || '');
-    const added = on ? isPeerFriend() : !!c.fr;
+    const added = contactIsFriend(c);
     return { c, nm, av, wid, st, added };
   }).filter(r => !q || (r.nm || '').toLowerCase().indexOf(q) >= 0 || (r.wid || '').toLowerCase().indexOf(q) >= 0);
   const res = $('#wxAddRes'); if (!res) return;
@@ -13980,7 +13992,7 @@ function renderWxAdd() {
 function addPeerFriend() {
   const s = state.settings;
   let ac = null; try { ac = activeContact(); } catch (e) {}
-  if (ac && ac.fr === false && !ac.everAdded && isPeerFriend()) {
+  if (ac && !ac.everAdded && !(ac.flags && (ac.flags.deletedByMe || ac.flags.blockedByMe)) && isPeerFriend()) {
     toast('已发送好友申请');
     setTimeout(() => {
       try {
