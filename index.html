@@ -3539,10 +3539,7 @@ html.cv-doc body{background:transparent}
       <span class="cd-sp"></span>
     </header>
     <div class="cd-body">
-      <div class="cd-members">
-        <button class="cd-m" id="cdPeer"><span class="cd-av" id="cdPeerAv"></span><span class="cd-nm" id="cdPeerNm"></span></button>
-        <button class="cd-add" id="cdAdd" aria-label="添加"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-      </div>
+      <div class="cd-members" id="cdMembers"></div>
       <div class="cd-group"><button class="cd-row" id="cdSearch"><span>查找聊天内容</span><i>›</i></button></div>
       <div class="cd-group">
         <div class="cd-row"><span>消息免打扰</span><button class="sw" id="cdMute"></button></div>
@@ -4943,7 +4940,7 @@ function renderChatHeader() {
   const isTyping = !grp && s.typingOn && typing.on;
   const nmEl = $('#chatNm');
   const tyTx = String(s.typingText || '对方正在输入').replace(/[.．。…]+$/, '');
-  nmEl.textContent = isTyping ? (tyTx + '…') : (grp ? '群聊' : (s.peer.name || '对方'));
+  nmEl.textContent = isTyping ? (tyTx + '…') : (grp ? (s.groupName || '我们的小群') : (s.peer.name || '对方'));
   nmEl.classList.toggle('typing', !!isTyping);
   const st = $('#chatSt');
   if (st) { const v = grp ? '' : (s.peerStatus || ''); st.textContent = v; st.classList.toggle('on', !!v); }
@@ -7516,8 +7513,14 @@ function renderChatDetail() {
   const s = state.settings;
   const ap = $('#cdApplyWrap'); if (ap) ap.style.display = s.blockedByPeer ? '' : 'none';
   const nm = s.peer.name || '对方';
-  $('#cdPeerAv').innerHTML = avatarHTML({ name: nm, avatar: s.peer.avatar });
-  $('#cdPeerNm').textContent = nm;
+  const mem = state.members || [];
+  const me = s.me || {};
+  const box = $('#cdMembers');
+  if (box) box.innerHTML = `
+    <button class="cd-m"><span class="cd-av">${avatarHTML({ name: me.name || '我', avatar: me.avatar })}</span><span class="cd-nm">${esc(me.name || '我')}</span></button>
+    <button class="cd-m" id="cdPeer"><span class="cd-av">${avatarHTML({ name: nm, avatar: s.peer.avatar })}</span><span class="cd-nm">${esc(nm)}</span></button>` +
+    mem.map(m => `<button class="cd-m" data-cdmem="${m.id}"><span class="cd-av">${avatarHTML({ name: m.name, avatar: m.avatar })}</span><span class="cd-nm">${esc(m.name)}</span></button>`).join('') +
+    `<button class="cd-add" id="cdAdd" aria-label="添加"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`;
   $('#cdMute').classList.toggle('on', !!s.muted);
   $('#cdTop').classList.toggle('on', !!s.pinned);
   $('#cdRemind').classList.toggle('on', !!s.remind);
@@ -11874,7 +11877,9 @@ function openCvSet() {
 }
 $('#cdCvSet').addEventListener('click', openCvSet);
 
-$('#cdAdd').addEventListener('click', () => toast('单聊模式，没有其他成员'));
+document.addEventListener('click', e => {
+  if (e.target.closest('#cdAdd')) { openMemberPick(true); }
+});
 $('#cdBgSet').addEventListener('click', () => {
   openSheet(`<div class="sh-h">设置当前聊天背景</div>
     <div class="sh-list">
@@ -11941,7 +11946,11 @@ function syncMomViews() {
 }
 function openChatProfile() { renderChatProfile(); $('#chatProfile').classList.add('open'); }
 function closeChatProfile() { $('#chatProfile').classList.remove('open'); }
-$('#cdPeer').addEventListener('click', openChatProfile);
+document.addEventListener('click', e => {
+  if (e.target.closest('#cdPeer')) { openChatProfile(); }
+  const cm = e.target.closest('[data-cdmem]');
+  if (cm) { toast('群成员'); }
+});
 $('#cpBack').addEventListener('click', closeChatProfile);
 $('#cpMoments').addEventListener('click', () => { openFeed('peer', 'profile'); });
 $('#cpMsg').addEventListener('click', () => { closeChatProfile(); closeChatDetail(); });
@@ -13211,7 +13220,7 @@ function deletePeerByMe() {
   updateFrDots();
   try { sysMsg('你和对方已不是好友，发送消息需要朋友验证。', true); } catch (e) {}
   try { toast('已删除联系人'); } catch (e) {}
-  setTimeout(() => { try { peerAskFriend(); } catch (e) {} }, rndInt(20, 60) * 1000);
+  setTimeout(() => { try { peerAskFriend(); } catch (e) {} }, rndInt(8, 25) * 1000);
 }
 function peerDeleteMe() {
   const s = state.settings;
@@ -13248,7 +13257,7 @@ function renderWxContacts() {
   html += `<div class="wx-group"><div class="wx-addh">${fr ? '联系人' : '说明'}</div>${list}
     <button class="wx-row" data-ct="newone"><span class="wx-lb" style="color:var(--ink3);font-size:.84rem;font-weight:400">＋ 添加联系人</span><i>›</i></button></div>`;
   if (!fr) {
-    html += `<div class="wx-group"><button class="wx-row" data-ct="addpeer"><span class="wx-lb" style="color:var(--ink3);font-size:.84rem;font-weight:400">${esc(nm)} 不在你的通讯录里，点这里加回</span><i>›</i></button></div>`;
+    html += `<div class="wx-group"><div class="wx-row"><span class="wx-lb" style="color:var(--ink3);font-size:.84rem;font-weight:400">${esc(nm)} 不在你的通讯录里，他会来重新加你</span></div></div>`;
   }
   if (bm) {
     html += `<div class="wx-group"><div class="wx-addh">黑名单</div><button class="wx-row" data-ct="black">${avatarHTML({ name: nm, avatar: p.avatar })}<span class="wx-lb">${esc(nm)}</span><span class="wx-addbtn" style="background:var(--surface2);color:var(--ink);font-weight:500">移出</span></button></div>`;
@@ -13302,8 +13311,9 @@ function renderGroups() {
   const rows = [{ name: me.name || '我', avatar: me.avatar, me: 1 }, { name: p.name || '他', avatar: p.avatar }]
     .concat(mem.map(m => ({ name: m.name, avatar: m.avatar, mid: m.id })));
   box.innerHTML = `<div class="wx-group">
-      <button class="wx-row" data-grp="open"><span class="wx-av" style="width:40px;height:40px;border-radius:6px;background:#2DBE7A;display:grid;place-items:center;color:#fff;font-size:.9rem">群</span><span class="wx-lb">我们的小群</span><i>›</i></button>
+      <button class="wx-row" data-grp="open"><span class="wx-av" style="width:40px;height:40px;border-radius:6px;background:#2DBE7A;display:grid;place-items:center;color:#fff;font-size:.9rem">群</span><span class="wx-lb">${esc(state.settings.groupName || '我们的小群')}</span><i>›</i></button>
     </div>
+    <div class="wx-group"><button class="wx-row" data-grn="1"><span class="wx-lb">群聊名称</span><i style="color:var(--ink3);font-size:.82rem">${esc(state.settings.groupName || '我们的小群')}</i><i>›</i></button></div>
     <div class="wx-group"><div class="wx-addh">群成员</div>
       ${rows.map(m => `<div class="wx-row">${avatarHTML({ name: m.name, avatar: m.avatar })}<span class="wx-lb">${esc(m.name)}${m.me ? '（我）' : ''}</span>${m.mid ? `<button class="wx-addbtn" style="background:var(--surface2);color:var(--ink);font-weight:500" data-gdel="${m.mid}">移除</button>` : ''}</div>`).join('')}
     </div>
@@ -13311,6 +13321,29 @@ function renderGroups() {
       <div class="wx-row"><span class="wx-lb">开启群聊模式</span><button class="sw ${s.groupOn ? 'on' : ''}" data-gsw="1"></button></div>
       <button class="wx-row" data-gadd="1"><span class="wx-lb">＋ 添加群成员</span><i>›</i></button>
     </div>`;
+}
+function openMemberPick(forGroup) {
+  ensureContacts();
+  const cur = state.members || [];
+  const hasC = c => cur.some(m => (m.cid && m.cid === c.id) || (!m.cid && (m.name || '') === (c.id === activeContactId() ? (state.settings.peer.name || c.name) : c.name)));
+  const opts = state.contacts.filter(c => contactIsFriend(c)).map(c => {
+    const on = c.id === activeContactId();
+    const nm = on ? (state.settings.peer.name || c.name) : c.name;
+    const av = on ? state.settings.peer.avatar : c.avatar;
+    const already = on || hasC(c);
+    return `<button class="sh-opt" ${already ? 'disabled' : `data-memadd="${c.id}"`}><span style="display:flex;align-items:center;gap:10px">${avatarHTML({ name: nm, avatar: av })}${esc(nm)}</span><i>${already ? '已在群里' : '＋'}</i></button>`;
+  }).join('');
+  openSheet(`<div class="sh-h">${forGroup ? '选好友一起建群' : '从好友里加群成员'}</div>
+    <div class="sh-note">点一个就加进来；选完点下面的按钮建群。</div>
+    <div class="sh-opts">${opts || '<div class="sh-note">还没有其他好友，先去角色页建一个。</div>'}</div>
+    ${forGroup ? '<button class="btn solid wide" data-shact="mkgroup">建群</button>' : ''}
+    <button class="btn ghost wide" data-shclose>取消</button>`, act => {
+    if (act === 'mkgroup') {
+      state.settings.groupOn = true; save(); try { saveNow(); } catch (e) {}
+      closeSheet(); try { renderChatDetail(); renderChatHeader(); renderChat(); } catch (e) {}
+      toast('群人够了，开始群聊');
+    }
+  });
 }
 function syncTabDots() {
   const dot = $('#wxTabDot'); if (dot) dot.classList.toggle('on', totalUnread() > 0);
@@ -13862,16 +13895,30 @@ $('#grpBody').addEventListener('click', e => {
   const del = e.target.closest('[data-gdel]');
   if (del) { state.members = (state.members || []).filter(x => x.id !== del.dataset.gdel); save(); renderGroups(); toast('已移出群聊'); return; }
   const add = e.target.closest('[data-gadd]');
-  if (add) {
-    promptDialog('添加群成员', '', v => {
-      v = String(v || '').trim(); if (!v) return;
-      state.members = state.members || [];
-      state.members.push({ id: uid(), name: v, avatar: null });
-      save(); renderGroups(); toast('已加入群聊');
+  if (add) { openMemberPick(false); return; }
+  const rn = e.target.closest('[data-grn]');
+  if (rn) {
+    promptDialog('群聊名称', state.settings.groupName || '我们的小群', v => {
+      const t = String(v || '').trim(); if (!t) return;
+      state.settings.groupName = t; save(); try { saveNow(); } catch (er) {}
+      renderGroups(); try { renderChatHeader(); } catch (er) {}
+      toast('群名改好了');
     });
   }
 });
 document.addEventListener('click', e => {
+  const ma = e.target.closest('[data-memadd]');
+  if (ma) {
+    const c = contactById(ma.dataset.memadd); if (!c) return;
+    state.members = state.members || [];
+    const nm = c.id === activeContactId() ? (state.settings.peer.name || c.name) : c.name;
+    state.members.push({ id: uid(), cid: c.id, name: nm, avatar: c.id === activeContactId() ? state.settings.peer.avatar : c.avatar });
+    save(); try { saveNow(); } catch (x) {}
+    ma.disabled = true; ma.querySelector('i').textContent = '已在群里';
+    try { renderGroups(); renderChatDetail(); renderRoles(); } catch (x) {}
+    toast('加进群了');
+    return;
+  }
   const own = e.target.closest('.cown');
   if (own) {
     e.preventDefault(); e.stopPropagation();
@@ -13973,14 +14020,16 @@ function renderWxAdd() {
     const wid = (on ? (s.peer.wxid || c.wxid) : c.wxid) || 'wxid_' + c.id.slice(-4);
     const st = on ? (s.peerStatus || '') : (c.status || '');
     const added = contactIsFriend(c);
-    return { c, nm, av, wid, st, added };
+    const f = c.flags || {};
+    const delByMe = !!(f.deletedByMe && !f.blockedByMe) || (on && !!(state.settings.deletedByMe && !state.settings.blockedByMe));
+    return { c, nm, av, wid, st, added, delByMe };
   }).filter(r => !q || (r.nm || '').toLowerCase().indexOf(q) >= 0 || (r.wid || '').toLowerCase().indexOf(q) >= 0);
   const res = $('#wxAddRes'); if (!res) return;
   res.innerHTML = `<div class="wx-addh">${q ? '搜索结果' : '可能认识的人'}</div>` +
-    (rows.length ? rows.map(r => `<button class="wx-row" ${r.added ? 'disabled' : `data-addcid="${r.c.id}"`}>
+    (rows.length ? rows.map(r => `<button class="wx-row" ${(r.added || r.delByMe) ? 'disabled' : `data-addcid="${r.c.id}"`}>
       <span class="wx-av" style="width:40px;height:40px">${avatarHTML({ name: r.nm, avatar: r.av })}</span>
       <span class="wx-lb" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px">${esc(r.nm)}<i style="font-size:.72rem;color:var(--ink3);font-style:normal">微信号：${esc(r.wid)}${r.st ? ' · ' + esc(r.st) : ''}</i></span>
-      ${r.added ? '<span style="font-size:.78rem;color:var(--ink3)">已添加</span>' : '<span class="wx-addbtn">添加</span>'}
+      ${r.added ? '<span style="font-size:.78rem;color:var(--ink3)">已添加</span>' : (r.delByMe ? '<span style="font-size:.78rem;color:var(--ink3)">等他来加你</span>' : '<span class="wx-addbtn">添加</span>')}
     </button>`).join('')
       : `<div class="wx-sr-empty" style="padding:26px 0;text-align:center;color:var(--ink3)">没有找到这个人</div>`);
 }
