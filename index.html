@@ -13523,14 +13523,23 @@ function renderCall() {
     const a0 = call.activeAt || call.t0; st.textContent = callDurText((Date.now() - a0) / 1000);
     if (isVid) { const tt = $('#cvTitle'); if (tt) tt.textContent = '视频通话 · ' + callDurText((Date.now() - a0) / 1000); }
     if (isVid) acts.innerHTML = btn('flip', 'gray' + (call.flip ? ' on' : ''), svg.cam, '翻转') + btn('hang', 'red', svg.hang, '挂断') + btn('mute', 'gray' + (call.muted ? ' on' : ''), svg.mic, call.muted ? '已静音' : '静音') + btn('chat', 'gray' + (ccUnread ? ' on' : ''), svg.msg, '聊天' + (ccUnread ? `<span class="cc-dot">${ccUnread}</span>` : ''));
-    else acts.innerHTML = btn('mute', 'gray' + (call.muted ? ' on' : ''), svg.mic, call.muted ? '已静音' : '静音') + btn('hang', 'red', svg.hang, '挂断') + btn('chat', 'gray' + (ccUnread ? ' on' : ''), svg.msg, '聊天' + (ccUnread ? `<span class="cc-dot">${ccUnread}</span>` : ''));
+    else acts.innerHTML = btn('mute', 'gray' + (call.muted ? ' on' : ''), svg.mic, call.muted ? '已静音' : '静音') + btn('hang', 'red', svg.hang, '挂断');
   }
 }
 /* ---- 通话中打字聊天：他也只说字卡 ---- */
 let ccUnread = 0;
 function ccRender() {
   const box = $('#ccList'); if (!box) return;
-  const list = state.messages.filter(m => (m.text && m.from !== 'sys') || m.img || m.vid).slice(-40);
+  const isEmojiOnly = t => {
+    const raw = String(t || '').trim(); if (!raw) return false;
+    const rest = raw.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D|\s/gu, '');
+    return rest.length === 0;
+  };
+  const list = state.messages.filter(m => {
+    if (m.kind === 'sticker') return false;               // 表情包不进通话
+    if (m.from === 'peer' && m.text && isEmojiOnly(m.text)) return false;  // 纯 emoji 不进通话
+    return (m.text && m.from !== 'sys') || m.img || m.vid;
+  }).slice(-40);
   box.innerHTML = list.map(m => {
     if (m.kind === 'call' || m.kind === 'ckreq' || m.kind === 'ckforce' || m.kind === 'ckask' || m.kind === 'check') return '';
     const me = m.from === 'me';
@@ -13557,6 +13566,7 @@ function toggleCallMini(force) {
   if (!on) state.__ccRemember = false;
 }
 function ccOpen() {
+  if (call && call.kind !== 'video') return;   // 语音通话不能打字，只有视频通话可以
   $('#ccPanel').classList.add('on');
   const slim = !!(call && call.kind);
   $('#ccPanel').classList.toggle('slim', slim);
@@ -13567,6 +13577,7 @@ function ccOpen() {
 }
 function ccClose() { $('#ccPanel').classList.remove('on'); $('#callScr').classList.remove('ccshow'); $('#callScr').classList.remove('ccslim'); ccUnread = 0; renderCall(); }
 function cvChatSend() {
+  if (call && call.kind !== 'video') return;   // 语音通话不能打字
   const inp = $('#cvChatInp'); if (!inp) return;
   const v = (inp.value || '').trim(); if (!v) return;
   inp.value = '';
@@ -13585,11 +13596,8 @@ function callReply() {
     if (!call) return;
     const n = rndInt(Math.max(1, +s.countMin || 1), Math.max(1, +s.countMax || 1));
     const picked = pickCards(n);
-    if (!picked.length) {
-      const stks = allStickers();
-      if (stks.length && Math.random() < 0.5) { sendPeerSticker(stks[rndInt(0, stks.length - 1)].src); }
-      return;
-    }
+    // 通话里他只会说字卡，不发表情、不发 emoji
+    if (!picked.length) return;
     const txt = picked.map(c => { c.uses = (c.uses || 0) + 1; return c.text; }).join(randSep());
     state.messages.push({ id: uid(), from: 'peer', mid: null, text: txt, t: Date.now(), read: true, quote: null });
     save();
@@ -15354,7 +15362,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k269';
+window.__BUILD = '20261227k271';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
