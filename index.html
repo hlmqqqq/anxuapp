@@ -2062,7 +2062,7 @@ html.cv-doc body{background:transparent}
 #callScr.vid{padding:0}
 #callScr.vid .call-vid{inset:0;width:100%;height:100%}
 /* 视频通话：画面按接起时的高度固定，键盘弹出时不缩放、人物不动 */
-#callScr:not(.mini) .call-vid{height:var(--cvH,100%)!important;bottom:auto!important}
+#callScr:not(.mini) .call-vid{height:var(--cvH,100%)!important;width:var(--cvW,100%)!important;bottom:auto!important;right:auto!important;left:0!important;top:0!important}
 #callScr:not(.mini){inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important}
 #callScr.imgbg .cv-shade{background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 72%,rgba(0,0,0,.35))}
 @keyframes cvFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-9px)}}
@@ -13501,9 +13501,17 @@ function renderCall() {
   try { const mb = $('#callMiniBtn'); if (mb) mb.classList.toggle('show', !!(call && call.state === 'active' && call.kind !== 'video')); } catch (e) {}
   scr.classList.toggle('vid', !!isVid);
   if (isVid) {
+    /* 接起时用像素锁死画面尺寸：键盘弹出、输入、发送时画面完全不缩放、不位移 */
     try {
+      const cvw = document.getElementById('callVid');
       const ph = document.getElementById('phone');
-      if (!(ph && ph.classList.contains('kb')) && scr.clientHeight > 200) scr.style.setProperty('--cvH', scr.clientHeight + 'px');
+      const kbOn = !!(ph && ph.classList.contains('kb'));
+      const W = Math.round(scr.clientWidth || window.innerWidth || 0);
+      const H = Math.round(scr.clientHeight || window.innerHeight || 0);
+      if (!kbOn && W > 200 && H > 300) {
+        scr.style.setProperty('--cvW', W + 'px');
+        scr.style.setProperty('--cvH', H + 'px');
+      }
     } catch (e) {}
   }
   if (isVid) {
@@ -15427,7 +15435,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k285';
+window.__BUILD = '20261227k286';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
