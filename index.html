@@ -15676,7 +15676,29 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k305';
+window.__BUILD = '20261227k306';
+/* 临时诊断条：看键盘状态下各项数值（问题解决后删除） */
+try {
+  var hud = document.createElement('div');
+  hud.id = '__hud';
+  hud.style.cssText = 'position:fixed;left:4px;top:44px;z-index:99999;font:10px/1.35 -apple-system;color:#fff;background:rgba(0,0,0,.6);padding:3px 5px;border-radius:6px;pointer-events:none;max-width:70vw;white-space:pre';
+  document.body.appendChild(hud);
+  setInterval(function () {
+    try {
+      var p = document.getElementById('phone');
+      var b = document.getElementById('chatBody');
+      var vv = window.visualViewport || {};
+      var ms = b ? b.querySelectorAll('.msg') : [];
+      var last = ms.length ? Math.round(ms[ms.length-1].getBoundingClientRect().bottom) : -1;
+      var bb = b ? Math.round(b.getBoundingClientRect().bottom) : -1;
+      hud.textContent = 'H' + Math.round(window.innerHeight) + ' V' + Math.round(vv.height||0) + ' T' + Math.round(vv.offsetTop||0)
+        + ' kb' + (p && p.classList.contains('kb') ? 1 : 0) + ' kH' + (p ? (p.style.getPropertyValue('--kbH')||'-') : '-')
+        + '\nbody ' + (b ? Math.round(b.scrollTop)+'/'+Math.round(b.scrollHeight)+'/'+Math.round(b.clientHeight) : '-')
+        + ' last' + last + ' bb' + bb;
+    } catch (e) {}
+  }, 500);
+} catch (e) {}
+
 /* 键盘开着期间：只要聊天区里出现了新的一条（不管从哪条路径渲染的），立刻把它顶到可见区 */
 (function(){
   var lastKey = '';
