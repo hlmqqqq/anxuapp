@@ -15678,7 +15678,28 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k311';
+window.__BUILD = '20261227k312';
+/* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
+try {
+  setInterval(function () {
+    try {
+      var ph = document.getElementById('phone');
+      if (!ph || !ph.classList.contains('kb')) return;
+      var vv = window.visualViewport;
+      var full = Math.round(window.innerHeight || 0);
+      var vh = Math.round((vv && vv.height) || full);
+      var ae = document.activeElement;
+      var typing = ae && ae !== document.body && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable);
+      if (!typing && vh >= full - 80) {
+        ph.classList.remove('kb');
+        ph.style.removeProperty('--kbH');
+        ph.style.removeProperty('--vvh');
+        ph.style.removeProperty('--vvtop');
+      }
+    } catch (e) {}
+  }, 500);
+} catch (e) {}
+
 /* 只要聊天内容比刚才"变长"了（新消息或图片晚加载撑高），键盘开着就跟着翻到底 */
 try {
   var __lastMax = -1;
