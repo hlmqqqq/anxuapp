@@ -702,6 +702,43 @@ body.ep-open #btnSend{display:none!important}
 .wx-addh{padding:12px 16px 4px;font-size:.72rem;color:var(--ink3)}
 .wx-addbtn{flex:0 0 auto;padding:5px 14px;border-radius:6px;background:#07C160;color:#fff;font-size:.76rem;font-weight:600}
 
+/* 通讯录页 / 新的朋友 / 申请详情 / 黑名单 / 群聊 */
+.wx-ctwrap{flex:1;display:flex;min-height:0}
+.wx-idx{flex:0 0 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.64rem;color:var(--ink3);letter-spacing:1px;line-height:1.5;padding:4px 0}
+
+.setlist{background:var(--surface);border-radius:12px;overflow:hidden;margin:0 0 10px}
+.setrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 16px;background:var(--surface);font-size:.95rem;text-align:left}
+.setrow+.setrow{border-top:1px solid var(--line)}
+.setrow i{color:var(--ink3);font-size:.9rem}
+.setrow span{color:var(--ink)}
+.setdel{justify-content:center;color:#E1504B}
+.setdel span{color:#E1504B;font-weight:500}
+.wx-rdot{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;background:#FA5151}
+.wx-row i.wx-rdot{position:static;transform:none;margin-left:auto;margin-right:8px;flex:none}
+.nf-sec{padding:14px 16px 6px;font-size:.72rem;color:var(--ink3)}
+.nf-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.nf-av{width:44px;height:44px;border-radius:6px;overflow:hidden;flex:none;display:grid;place-items:center;background:var(--surface2)}
+.nf-av img{width:100%;height:100%;object-fit:cover}
+.nf-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.nf-mid b{font-size:.92rem;font-weight:500}
+.nf-mid span{font-size:.78rem;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nf-st{padding:6px 13px;border-radius:6px;background:var(--surface2);color:var(--ink);font-size:.78rem;flex:none}
+.nf-st.ghost{background:transparent;color:var(--ink3)}
+.fq-hero{position:relative;height:230px;background:#2b303a;overflow:hidden}
+.fq-hero img{width:100%;height:100%;object-fit:cover;filter:brightness(.85)}
+.fq-who{position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;color:#fff}
+.fq-who b{font-size:1.05rem;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.fq-tx{padding:14px 16px;background:var(--surface);margin:10px 0;font-size:.9rem;line-height:1.6;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fq-rep{align-self:flex-start;color:#576B95;font-size:.86rem;background:none;padding:0}
+.fq-row{display:flex;align-items:center;justify-content:space-between;padding:15px 16px;background:var(--surface);border-bottom:1px solid var(--line);font-size:.92rem}
+.fq-row i{color:var(--ink3)}
+.fq-row span{color:var(--ink3);font-size:.84rem}
+.fq-acts{display:flex;gap:12px;padding:18px 16px 30px}
+.fq-acts button{flex:1;padding:12px;border-radius:8px;font-size:.95rem;font-weight:600}
+.fq-no{background:var(--surface2);color:var(--ink)}
+.fq-ok{background:#07C160;color:#fff}
+
+
 .cd-top{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 8px 12px;flex:none}
 .cd-top h2{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--cd-ink)}
 .cd-back{width:40px;height:40px;display:grid;place-items:center;color:var(--cd-ink);flex:none}
@@ -2504,8 +2541,24 @@ html.cv-doc body{background:transparent}
       <div class="wx-scroll" id="wxSrRes"></div>
     </div>
     <div class="wx-page" id="wxPage-contacts">
-      <header class="wx-top"><h2>通讯录</h2><span class="wx-topsp"></span></header>
-      <div class="wx-scroll" id="wxContacts"></div>
+      <header class="wx-top"><h2>通讯录</h2><button class="wx-icb" id="wxAddEntry" aria-label="添加朋友"><svg viewBox="0 0 24 24"><circle cx="10" cy="8.6" r="3.4"/><path d="M3.6 19.2c.6-3.2 3.1-5 6.4-5s5.8 1.8 6.4 5"/><path d="M16.2 11.2h4.2M18.3 9v4.4"/></svg></button></header>
+      <div class="wx-search" id="wxCtSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>搜索</span></div>
+      <div class="wx-ctwrap">
+        <div class="wx-scroll" id="wxContacts"></div>
+        <div class="wx-idx" id="wxIdx"></div>
+      </div>
+    </div>
+    <div class="wx-page" id="wxPage-newfriends">
+      <header class="wx-top"><button class="wx-back" id="nfBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>新的朋友</h2><button class="wx-icb" id="nfAdd" aria-label="添加朋友"><svg viewBox="0 0 24 24"><circle cx="10" cy="8.6" r="3.4"/><path d="M3.6 19.2c.6-3.2 3.1-5 6.4-5s5.8 1.8 6.4 5"/><path d="M16.2 11.2h4.2M18.3 9v4.4"/></svg></button></header>
+      <div class="wx-scroll" id="nfBody"></div>
+    </div>
+    <div class="wx-page" id="wxPage-freq">
+      <header class="wx-top"><button class="wx-back" id="fqBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>新的朋友</h2><span class="wx-topsp"></span></header>
+      <div class="wx-scroll" id="fqBody"></div>
+    </div>
+    <div class="wx-page" id="wxPage-groups">
+      <header class="wx-top"><button class="wx-back" id="grpBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>群聊</h2><span class="wx-topsp"></span></header>
+      <div class="wx-scroll" id="grpBody"></div>
     </div>
     <div class="wx-page" id="wxPage-add">
       <header class="wx-top"><button class="wx-back" id="wxAddBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>添加朋友</h2><span class="wx-topsp"></span></header>
@@ -2547,7 +2600,7 @@ html.cv-doc body{background:transparent}
     </div>
     <nav class="wx-tabs" id="wxTabs">
       <button data-wxtab="chats"><svg viewBox="0 0 24 24"><path d="M20 11.6c0 3.4-3.6 6.2-8 6.2-1 0-1.9-.14-2.8-.4L5 19l1-3.1c-1.2-1.1-2-2.6-2-4.3C4 8.2 7.6 5.4 12 5.4s8 2.8 8 6.2Z"/></svg><span>微信</span><i class="wx-dot" id="wxTabDot"></i></button>
-      <button data-wxtab="contacts"><svg viewBox="0 0 24 24"><circle cx="10" cy="8.6" r="3.4"/><path d="M3.6 19.2c.6-3.2 3.1-5 6.4-5s5.8 1.8 6.4 5"/><path d="M16.2 11.2h4.2M18.3 9v4.4"/></svg><span>通讯录</span></button>
+      <button data-wxtab="contacts"><svg viewBox="0 0 24 24"><circle cx="10" cy="8.6" r="3.4"/><path d="M3.6 19.2c.6-3.2 3.1-5 6.4-5s5.8 1.8 6.4 5"/><path d="M16.2 11.2h4.2M18.3 9v4.4"/></svg><span>通讯录</span><i class="wx-dot" id="wxCtDot"></i></button>
       <button data-wxtab="discover"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M15.6 8.4l-2.1 5.1-5.1 2.1 2.1-5.1z"/></svg><span>发现</span><i class="wx-dot" id="wxTabDotDis"></i></button>
       <button data-wxtab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.8"/><path d="M4.6 19.6c.8-3.6 3.7-5.5 7.4-5.5s6.6 1.9 7.4 5.5"/></svg><span>我</span></button>
     </nav>
@@ -3902,7 +3955,7 @@ const DEFAULTS = {
     stOn: true, stProb: 80, stMin: 5, stMax: 1440, rmOn: true, rmProb: 55, rmMin: 60,
     mimicOn: true, mimicProb: 25, peerFavProb: 32, letterReplyProb: 85, letterReplyMin: 20, letterSendDelay: 0,
     chainOn: false, chainSeps: '，。！？…～、', composeProb: 20, shareOn: true, shareProb: 3, notifySound: true,
-    groupOn: false, peerMusNextProb: 2, peerMusPauseProb: 2, peerMusModeProb: 1, peerLikeProb: 4, peerUnlikeProb: 3,
+    groupOn: false, deletedByMe: false, deletedByPeer: false, peerStar: false, peerMusNextProb: 2, peerMusPauseProb: 2, peerMusModeProb: 1, peerLikeProb: 4, peerUnlikeProb: 3,
     blockedByMe: false, blockedByPeer: false, muted: false, pinned: false, remind: false, peerBlockUntil: 0, peerBlockApply: false, applyPending: false, peerLikeName: '', peerCover: '', myCover: '', peerNamePool: [], peerFav: '',
     peer: { name: '梦角', avatar: null, nick: '梦角', wxid: 'mengjiao_0921', region: '江苏 盐城' },
     me: { name: '我', avatar: null, wxid: 'wxid_wo0921', region: '江苏 盐城', peerRemark: '', remarkPool: [], remarkDays: 1, remarkAt: 0, remarkFav: '', peerRemarkEvery: 0, wallet: 0 },
@@ -5567,7 +5620,9 @@ function mimicMaybe() {
 function blockReason() {
   const s = state.settings;
   if (s.blockedByMe) return '你已把对方拉进黑名单';
+  if (s.deletedByMe) return '你已删除对方，加回好友才能发消息';
   if (s.blockedByPeer) return '对方已把你拉黑';
+  if (s.deletedByPeer) return '对方开启了朋友验证，你还不是他（她）朋友';
   return '';
 }
 /* ---------------- 拉黑 / 申请解除 ---------------- */
@@ -11938,32 +11993,33 @@ function openPeerEdit() {
 $('#cpEdit').addEventListener('click', openPeerEdit);
 $('#cpMore').addEventListener('click', () => {
   const st = state.settings;
-  openSheet(`<div class="sh-h">朋友权限</div>
-    <div class="sh-list">
-      <button data-shact="blockme" class="${st.blockedByMe ? '' : 'danger'}"><span>${st.blockedByMe ? '移出黑名单' : '拉黑他'}</span></button>
-      ${st.blockedByMe && st.peerBlockApply ? `<button data-shact="okapply"><span style="color:var(--ink);font-weight:600">对方申请解除拉黑</span><i>点此处理</i></button>` : ''}
-      <button data-shact="blockpeer"><span>${st.blockedByPeer ? '对方解除拉黑我' : '他拉黑我'}</span></button>
-      ${st.blockedByPeer ? `<button data-shact="apply"><span style="color:var(--ink)">申请解除拉黑</span><i>${st.applyPending ? '等待对方处理…' : ''}</i></button>` : ''}
+  const star = !!st.peerStar, blk = !!st.blockedByMe;
+  openSheet(`<div class="sh-h">设置</div>
+    <div class="setlist">
+      <button class="setrow" data-shact="remark"><span>编辑备注</span><i>›</i></button>
+      <button class="setrow" data-shact="perm"><span>设置权限</span><i>›</i></button>
+      <button class="setrow" data-shact="rec"><span>把他（她）推荐给朋友</span><i>›</i></button>
+      <button class="setrow" data-shact="star"><span>设为星标朋友</span><span class="sw ${star ? 'on' : ''}"></span></button>
+      <button class="setrow" data-shact="blockme"><span>加入黑名单</span><span class="sw ${blk ? 'on' : ''}"></span></button>
+      <button class="setrow" data-shact="report"><span>投诉</span><i>›</i></button>
     </div>
-    <div class="sh-list">
-      <button data-shact="readall"><span>全部标为已读</span></button>
-      <button data-shact="export"><span>导出聊天记录</span></button>
-    </div>
+    <div class="setlist"><button class="setrow setdel" data-shact="del"><span>删除联系人</span></button></div>
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
+    if (act === 'remark') { closeSheet(); setTimeout(() => { try { openPeerEdit(); } catch (e) {} }, 160); return; }
+    if (act === 'perm' || act === 'rec' || act === 'report') { toast('这里先按微信的样子放着'); return; }
+    if (act === 'star') { state.settings.peerStar = !state.settings.peerStar; save(); closeSheet(); toast(state.settings.peerStar ? '已设为星标朋友' : '已取消星标'); return; }
     if (act === 'blockme') {
-      if (!st.blockedByMe) {
-        closeSheet();
-        askConfirm('拉黑他', '拉黑后，对方不会再回复你的消息，你也看不到他的朋友圈。', '拉黑', () => { doBlockByMe(); closeChatProfile(); closeChatDetail(); });
-      } else { state.settings.blockedByMe = false; state.settings.peerBlockApply = false; state.settings.peerApplyCooldown = 0; clearTimeout(peerApplyT); save(); closeSheet(); toast('已移出黑名单'); }
+      if (!state.settings.blockedByMe) { closeSheet(); askConfirm('加入黑名单', '拉黑后，对方不会再回复你的消息，你也看不到他的朋友圈。', '加入', () => { doBlockByMe(); closeChatProfile(); closeChatDetail(); try { renderWxContacts(); } catch (e) {} }); }
+      else { state.settings.blockedByMe = false; state.settings.peerBlockApply = false; clearTimeout(peerApplyT); save(); closeSheet(); toast('已移出黑名单'); try { renderWxContacts(); refreshChat(); } catch (e) {} }
+      return;
     }
-    if (act === 'blockpeer') {
-      if (!st.blockedByPeer) { closeSheet(); doBlockByPeer(); }
-      else { state.settings.blockedByPeer = false; state.settings.peerBlockUntil = 0; state.settings.applyPending = false; clearTimeout(peerUnblockT); save(); closeSheet(); toast('对方已解除拉黑'); }
+    if (act === 'del') {
+      closeSheet();
+      askConfirm('删除联系人', '删除后，你将不在对方的通讯录里，也不能再看到他的朋友圈。', '删除', () => {
+        deletePeerByMe(); closeChatProfile(); closeChatDetail();
+        try { renderWxContacts(); } catch (e) {}
+      });
     }
-    if (act === 'apply') { applyUnblockToPeer(); }
-    if (act === 'okapply') openBlockApplySheet();
-    if (act === 'readall') { state.messages.forEach(m => m.read = true); save(); renderChat(); closeSheet(); toast('已全部标为已读'); }
-    if (act === 'export') { exportChatTxt(); closeSheet(); }
   });
 });
 
@@ -12934,24 +12990,311 @@ function renderWx() {
     const preBody = last ? (last.recalled ? '[消息已撤回]' : last.img ? '[图片]' : last.kind === 'redpacket' ? '[红包] ' + (last.note || '恭喜发财，大吉大利') : last.kind === 'transfer' ? '[转账] ' + fmtMoney(last.amount) : last.kind === 'ckreq' ? '[查岗] ' + (last.ckMode === 'photo' ? '拍一张' : '你在干嘛') : last.kind === 'ckforce' ? '[要求查看]' : last.kind === 'ckask' ? '[为什么拒绝？]' : last.kind === 'check' ? '[查岗] ' + ((last.ck && last.ck.state) || '') : last.kind === 'call' ? '[通话]' + (last.callStatus === 'answered' ? ' 通话时长 ' + callDurText(last.duration || 0) : last.callStatus === 'missed' ? ' 未接听' : '') : last.kind === 'loc' ? '[位置] ' + (last.locTitle || '') : String(last.text || '')) : '';
     const pre = last ? (last.from === 'me' ? (me.name || '我') + '：' : '') + preBody : '打个招呼吧';
     const un = state.unread || 0;
-    list.innerHTML = `<button class="wx-conv" id="wxConvPeer">
-      <span class="wx-av">${avatarHTML({ name: nm, avatar: p.avatar })}</span>
-      <span class="wx-conv-mid"><span class="wx-conv-nm">${esc(nm)}</span><div class="wx-conv-ps">${esc(pre)}</div></span>
-      <span class="wx-conv-rt"><span class="wx-conv-tm">${last ? wxTime(last.t) : ''}</span>${un ? `<span class="wx-badge">${un > 99 ? '99+' : un}</span>` : ''}</span>
+    try { ensureContacts(); } catch (e) {}
+    const rows = (state.contacts || []).map(c => {
+      const cOn = c.id === activeContactId();
+      const msgs = cOn ? (state.messages || []) : ((state.threadStore || {})[c.id] || []);
+      let lastM = null;
+      for (let i = msgs.length - 1; i >= 0; i--) { if (msgs[i].from !== 'sys') { lastM = msgs[i]; break; } }
+      const cNm = cOn ? (state.settings.peer.name || c.name) : c.name;
+      const cAv = cOn ? state.settings.peer.avatar : c.avatar;
+      const un2 = cOn ? (state.unread || 0) : (c.unread || 0);
+      const pre2 = lastM ? (lastM.from === 'me' ? ((state.settings.me.name || '我') + '：') : '') + (lastM.recalled ? '[消息已撤回]' : lastM.img ? '[图片]' : lastM.kind === 'redpacket' ? '[红包] ' + (lastM.note || '恭喜发财，大吉大利') : lastM.kind === 'transfer' ? '[转账] ' + fmtMoney(lastM.amount) : String(lastM.text || '')) : '打个招呼吧';
+      return `<button class="wx-conv" data-cid="${c.id}">
+      <span class="wx-av">${avatarHTML({ name: cNm, avatar: cAv })}</span>
+      <span class="wx-conv-mid"><span class="wx-conv-nm">${esc(cNm)}</span><div class="wx-conv-ps">${esc(pre2)}</div></span>
+      <span class="wx-conv-rt"><span class="wx-conv-tm">${lastM ? wxTime(lastM.t) : ''}</span>${un2 ? `<span class="wx-badge">${un2 > 99 ? '99+' : un2}</span>` : ''}</span>
     </button>`;
+    }).join('');
+    list.innerHTML = rows;
   }
-  if (ct) ct.innerHTML = `<button class="wx-row" id="wxContactPeer"><span class="wx-av" style="width:40px;height:40px">${avatarHTML({ name: nm, avatar: p.avatar })}</span><span class="wx-lb">${esc(nm)}</span><i>›</i></button>`;
+  if (ct) { try { renderWxContacts(); } catch (e) {} }
   if (mh) {
     const meNm = me.name || '我';
     mh.innerHTML = `<span class="wx-me-av">${avatarHTML({ name: meNm, avatar: me.avatar })}</span>
       <div><div class="wx-me-nm" data-wxedit="name">${esc(meNm)}</div><div class="wx-me-wx" data-wxedit="wxid">微信号：${esc(me.wxid || 'wxid_wo0921')}</div>
       <div class="wx-pills"><button class="wx-pill-status${(s.myStatus || '') ? ' on' : ''}" data-wxstatus><b>＋</b> ${(s.myStatus || '') ? esc(s.myStatus) : '状态'}</button><span>他 · 1个朋友</span></div></div>`;
   }
-  const dot = $('#wxTabDot'); if (dot) dot.classList.toggle('on', (state.unread || 0) > 0);
+  const dot = $('#wxTabDot'); if (dot) dot.classList.toggle('on', totalUnread() > 0);
   const d2 = $('#wxTabDotDis'); if (d2) d2.classList.toggle('on', !!state.moUnread);
 }
+/* ---------------- 好友关系 / 好友申请 / 通讯录 ---------------- */
+/* ---------------- 多联系人（多个梦角各自聊天，互不打扰） ---------------- */
+function ensureContacts() {
+  if (!Array.isArray(state.contacts)) state.contacts = [];
+  if (!state.threadStore || typeof state.threadStore !== 'object') state.threadStore = {};
+  if (!state.contacts.length) {
+    const p = state.settings.peer || {};
+    state.contacts.push({ id: 'c0', name: p.name || '梦角', avatar: p.avatar || null, wxid: p.wxid || '', region: p.region || '', unread: 0, peer: Object.assign({}, p) });
+    state.activeCid = 'c0';
+  }
+  if (!state.activeCid || !state.contacts.some(c => c.id === state.activeCid)) state.activeCid = state.contacts[0].id;
+}
+function activeContactId() { ensureContacts(); return state.activeCid; }
+function contactById(id) { ensureContacts(); return state.contacts.find(c => c.id === id); }
+function activeContact() { return contactById(activeContactId()); }
+function syncActiveContact() {
+  const c = activeContact(); if (!c) return;
+  c.peer = Object.assign({}, state.settings.peer);
+  c.name = state.settings.peer.name || c.name;
+  c.avatar = state.settings.peer.avatar || c.avatar;
+  if (!state.threadStore) state.threadStore = {};
+}
+function switchContact(id, open) {
+  ensureContacts();
+  const t = contactById(id); if (!t) return;
+  if (id !== activeContactId()) {
+    state.threadStore[activeContactId()] = state.messages || [];
+    state.activeCid = id;
+    state.messages = state.threadStore[id] || (state.threadStore[id] = []);
+    state.settings.peer = t.peer ? Object.assign({}, t.peer) : { name: t.name, avatar: t.avatar, wxid: t.wxid };
+    state.unread = 0; t.unread = 0;
+    try { chatWin = 40; } catch (e) {}
+  }
+  save(); try { saveNow(); } catch (e) {}
+  try { renderWx(); } catch (e) {}
+  if (open) { openApp('chat'); try { renderChat(); renderChatHeader(); } catch (e) {} }
+}
+function newContact(name) {
+  ensureContacts();
+  const nm = String(name || '').trim() || '新朋友';
+  const c = { id: uid(), name: nm, avatar: null, wxid: 'wxid_' + Math.random().toString(36).slice(2, 8), region: '中国大陆', unread: 0, peer: { name: nm, avatar: null } };
+  state.contacts.push(c); save(); try { saveNow(); } catch (e) {}
+  try { renderWx(); } catch (e) {}
+  return c;
+}
+function totalUnread() {
+  ensureContacts();
+  let n = state.unread || 0;
+  state.contacts.forEach(c => { if (c.id !== activeContactId()) n += (c.unread || 0); });
+  return n;
+}
+/* 后台的联系人自己照常发消息：只加红点，不打扰当前聊天 */
+function bgChatter() {
+  setInterval(() => {
+    try {
+      ensureContacts();
+      if (state.contacts.length < 2) return;
+      if (Math.random() < 0.45) return;
+      const others = state.contacts.filter(c => c.id !== activeContactId());
+      const c = others[Math.floor(Math.random() * others.length)];
+      if (!c) return;
+      const pool = activeCards().filter(x => !x.blocked && String(x.text || '').trim());
+      if (!pool.length) return;
+      const arr = state.threadStore[c.id] || (state.threadStore[c.id] = []);
+      const n = rndInt(1, 2);
+      for (let i = 0; i < n; i++) {
+        const card = pool[Math.floor(Math.random() * pool.length)];
+        card.uses = (card.uses || 0) + 1;
+        arr.push({ id: uid(), from: 'peer', text: card.text, t: Date.now(), read: false });
+      }
+      c.unread = (c.unread || 0) + n;
+      save(); try { renderWx(); } catch (e) {}
+      try { const d = $('#wxTabDot'); if (d) d.classList.toggle('on', totalUnread() > 0); } catch (e) {}
+    } catch (e) {}
+  }, 7 * 60000);
+}
+function frList() { if (!Array.isArray(state.friendReqs)) state.friendReqs = []; return state.friendReqs; }
+function isPeerFriend() {
+  const s = state.settings;
+  return !s.deletedByMe && !s.deletedByPeer && !s.blockedByMe && !s.blockedByPeer;
+}
+function frPendingPeer() { return frList().filter(r => r.dir === 'peer' && r.status === 'pending').length; }
+function frAdd(dir, text) {
+  const r = { id: uid(), dir: dir, t: Date.now(), text: text || '', status: 'pending' };
+  frList().unshift(r);
+  if (frList().length > 40) state.friendReqs = frList().slice(0, 40);
+  save(); return r;
+}
+function updateFrDots() {
+  const n = frPendingPeer();
+  const d1 = $('#wxCtDot'); if (d1) d1.classList.toggle('on', n > 0);
+  try { renderWx(); } catch (e) {}
+}
+let peerReaskT = null;
+function peerAskFriend() {
+  const s = state.settings;
+  if (isPeerFriend()) return;
+  const nm = (s.peer && s.peer.name) || '他';
+  let pending = frList().find(r => r.dir === 'peer' && r.status === 'pending');
+  if (pending) pending.t = Date.now();
+  else pending = frAdd('peer', '我是' + nm);
+  save(); updateFrDots();
+  try { renderNewFriends(); } catch (e) {}
+  try { toast('他申请加你为好友'); } catch (e) {}
+  try { sysMsg('对方请求添加你为朋友。', true); } catch (e) {}
+  scheduleReask();
+}
+function scheduleReask() {
+  clearTimeout(peerReaskT);
+  if (isPeerFriend()) return;
+  peerReaskT = setTimeout(() => {
+    try {
+      if (isPeerFriend()) return;
+      const lr = frList().find(r => r.dir === 'peer' && r.status === 'pending');
+      if (lr) { lr.t = Date.now(); save(); updateFrDots(); try { renderNewFriends(); } catch (e) {} }
+      else peerAskFriend();
+      scheduleReask();
+    } catch (e) {}
+  }, rndInt(6, 14) * 60000);
+}
+function frAcceptPeer(r) {
+  const s = state.settings;
+  r.status = 'added';
+  s.deletedByMe = false; s.deletedByPeer = false; s.blockedByMe = false; s.blockedByPeer = false;
+  s.peerBlockUntil = 0; s.applyPending = false; s.peerBlockApply = false;
+  clearTimeout(peerReaskT); clearTimeout(peerApplyT);
+  save(); try { saveNow(); } catch (e) {}
+  updateFrDots(); try { renderNewFriends(); } catch (e) {}
+  try { renderFreq(); } catch (e) {}
+  try { sysMsg('你们已经是好友了，可以开始聊天了。'); } catch (e) {}
+  try { toast('已添加对方为朋友'); } catch (e) {}
+  setTimeout(() => { try { triggerReply('send'); } catch (e) {} }, 1200);
+}
+function frRefusePeer(r) {
+  r.status = 'refused'; save();
+  updateFrDots(); try { renderNewFriends(); } catch (e) {}
+  try { renderFreq(); } catch (e) {}
+  try { toast('已拒绝'); } catch (e) {}
+  /* 你不同意，他就一直发申请 */
+  clearTimeout(peerReaskT);
+  peerReaskT = setTimeout(() => { try { if (!isPeerFriend()) peerAskFriend(); } catch (e) {} }, rndInt(2, 6) * 60000);
+}
+function sendFriendReqToPeer() {
+  const s = state.settings;
+  if (isPeerFriend()) { toast('你们已经是好友了'); return; }
+  if (frList().some(r => r.dir === 'me' && r.status === 'pending')) { toast('已经申请过了，等对方处理'); return; }
+  const r = frAdd('me', '我是' + ((s.me && s.me.name) || '我'));
+  updateFrDots(); try { renderNewFriends(); } catch (e) {}
+  try { sysMsg('你向对方发送了朋友验证申请…', true); } catch (e) {}
+  try { toast('好友申请已发送'); } catch (e) {}
+  setTimeout(() => {
+    const st = state.settings;
+    if (isPeerFriend()) { r.status = 'added'; save(); return; }
+    if (Math.random() < 0.45) {
+      r.status = 'added';
+      st.deletedByPeer = false; st.blockedByPeer = false; st.peerBlockUntil = 0; st.applyPending = false;
+      save(); updateFrDots(); try { renderNewFriends(); } catch (e) {}
+      try { sysMsg('对方通过了你的朋友验证，现在可以聊天了。'); } catch (e) {}
+      try { toast('对方通过了'); } catch (e) {}
+      setTimeout(() => { try { triggerReply('send'); } catch (e) {} }, 1200);
+    } else {
+      r.status = 'refused'; save(); updateFrDots(); try { renderNewFriends(); } catch (e) {}
+      try { sysMsg('对方拒绝了你的朋友验证申请。'); } catch (e) {}
+      try { toast('对方拒绝了'); } catch (e) {}
+    }
+  }, rndInt(2200, 5000));
+}
+function deletePeerByMe() {
+  const s = state.settings;
+  s.deletedByMe = true; s.blockedByMe = false; s.peerBlockApply = false;
+  save(); try { saveNow(); } catch (e) {}
+  updateFrDots();
+  try { sysMsg('你和对方已不是好友，发送消息需要朋友验证。', true); } catch (e) {}
+  try { toast('已删除联系人'); } catch (e) {}
+  setTimeout(() => { try { peerAskFriend(); } catch (e) {} }, rndInt(20, 60) * 1000);
+}
+function peerDeleteMe() {
+  const s = state.settings;
+  s.deletedByPeer = true; save(); updateFrDots();
+  try { tipDialog('', '消息已发出，但被对方拒收了。', '确定'); } catch (e) { toast('他把你删了'); }
+  try { sysMsg('对方开启了朋友验证，你还不是他（她）朋友。', true); } catch (e) {}
+}
+function wxLetterOf(n) {
+  const c = String(n || '').trim().charAt(0).toUpperCase();
+  return /[A-Z]/.test(c) ? c : '#';
+}
+function renderWxContacts() {
+  const ct = $('#wxContacts'); if (!ct) return;
+  const s = state.settings, p = s.peer || {}, me = s.me || {};
+  const nm = p.name || '梦角', fr = isPeerFriend(), bm = !!s.blockedByMe, pend = frPendingPeer();
+  const ic = (inner, color) => `<span class="wx-ic" style="background:${color}"><svg viewBox="0 0 24 24">${inner}</svg></span>`;
+  let html = `<div class="wx-group">
+    <button class="wx-row" data-ct="newfriends">${ic('<circle cx="10" cy="8.6" r="3.4"/><path d="M3.6 19.2c.6-3.2 3.1-5 6.4-5s5.8 1.8 6.4 5"/><path d="M16.2 11.2h4.2M18.3 9v4.4"/>', '#F5A623')}<span class="wx-lb">新的朋友</span>${pend ? '<i class="wx-rdot"></i>' : ''}<i>›</i></button>
+    <button class="wx-row" data-ct="chatonly">${ic('<circle cx="12" cy="12" r="8.2"/><path d="M8.4 12.4c1 1.6 2.2 2.4 3.6 2.4s2.6-.8 3.6-2.4"/><circle cx="9.4" cy="9.4" r="1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="9.4" r="1" fill="currentColor" stroke="none"/>', '#F5A623')}<span class="wx-lb">仅聊天的朋友</span><i>›</i></button>
+    <button class="wx-row" data-ct="groups">${ic('<circle cx="9.6" cy="9" r="3"/><circle cx="15.8" cy="10.4" r="2.4"/><path d="M4.4 18.4c.5-2.6 2.6-4 5.2-4s4.7 1.4 5.2 4"/><path d="M15.4 18.4c.3-2 1.9-3.2 4-3.2"/>', '#2DBE7A')}<span class="wx-lb">群聊</span><i>›</i></button>
+    <button class="wx-row" data-ct="tags">${ic('<path d="M11 4.4h7.4a1.6 1.6 0 0 1 1.6 1.6V13L12 21 3 12l8-7.6z"/><circle cx="16.2" cy="7.6" r="1.2" fill="currentColor" stroke="none"/>', '#2F6BEA')}<span class="wx-lb">标签</span><i>›</i></button>
+    <button class="wx-row" data-ct="mp">${ic('<path d="M12 3.6l7.4 4.3v8.2L12 20.4 4.6 16.1V7.9z"/><path d="M8.4 12l2.6 2.6 4.6-5"/>', '#2F6BEA')}<span class="wx-lb">公众号</span><i>›</i></button>
+    <button class="wx-row" data-ct="sp">${ic('<path d="M6 8.4l6-4.4 6 4.4v7.2l-6 4.4-6-4.4z"/><path d="M9 12l2 2 4-4"/>', '#3B9BF0')}<span class="wx-lb">服务号</span><i>›</i></button>
+    <button class="wx-row" data-ct="wxwork">${ic('<path d="M5 7h14v10.4H5z"/><path d="M8.4 10.4h7.2M8.4 13.4h4.6"/>', '#3B9BF0')}<span class="wx-lb">企业微信联系人</span><i>›</i></button>
+  </div>`;
+  ensureContacts();
+  const list = state.contacts.map(c => {
+    const on = c.id === activeContactId();
+    const cNm = on ? (s.peer.name || c.name) : c.name;
+    const cAv = on ? s.peer.avatar : c.avatar;
+    const un = on ? (state.unread || 0) : (c.unread || 0);
+    return `<button class="wx-row" data-ccid="${c.id}">${avatarHTML({ name: cNm, avatar: cAv })}<span class="wx-lb">${esc(cNm)}</span>${un ? '<i class="wx-rdot" style="margin-left:auto;margin-right:8px;position:static;transform:none"></i>' : ''}<i>›</i></button>`;
+  }).join('');
+  html += `<div class="wx-group"><div class="wx-addh">${fr ? '联系人' : '说明'}</div>${list}
+    <button class="wx-row" data-ct="newone"><span class="wx-lb" style="color:var(--ink3);font-size:.84rem;font-weight:400">＋ 添加联系人</span><i>›</i></button></div>`;
+  if (!fr) {
+    html += `<div class="wx-group"><button class="wx-row" data-ct="addpeer"><span class="wx-lb" style="color:var(--ink3);font-size:.84rem;font-weight:400">${esc(nm)} 不在你的通讯录里，点这里加回</span><i>›</i></button></div>`;
+  }
+  if (bm) {
+    html += `<div class="wx-group"><div class="wx-addh">黑名单</div><button class="wx-row" data-ct="black">${avatarHTML({ name: nm, avatar: p.avatar })}<span class="wx-lb">${esc(nm)}</span><span class="wx-addbtn" style="background:var(--surface2);color:var(--ink);font-weight:500">移出</span></button></div>`;
+  }
+  ct.innerHTML = html;
+  const idx = $('#wxIdx');
+  if (idx) idx.innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c => `<span>${c}</span>`).join('');
+}
+let fqCur = null;
+function renderNewFriends() {
+  const box = $('#nfBody'); if (!box) return;
+  const s = state.settings, p = s.peer || {}, me = s.me || {};
+  const list = frList().slice().sort((a, b) => b.t - a.t);
+  if (!list.length) { box.innerHTML = `<div style="padding:60px 0;text-align:center;color:var(--ink3);font-size:.86rem">还没有新的朋友</div>`; return; }
+  const now = Date.now();
+  const seg = [['近三天', list.filter(r => now - r.t < 3 * 864e5)], ['三天前', list.filter(r => now - r.t >= 3 * 864e5)]];
+  box.innerHTML = seg.filter(g => g[1].length).map(g => `<div class="nf-sec">${g[0]}</div>` + g[1].map(r => {
+    const mine = r.dir === 'me';
+    const who = mine ? (me.name || '我') : (p.name || '他');
+    const av = mine ? me.avatar : p.avatar;
+    const stt = r.status === 'pending' ? '查看' : (r.status === 'added' ? '已添加' : (r.status === 'refused' ? '已拒绝' : '已过期'));
+    return `<div class="nf-row"><span class="nf-av">${avatarHTML({ name: who, avatar: av })}</span><div class="nf-mid"><b>${esc(who)}</b><span>${esc((mine ? '我：' : '') + (r.text || ''))}</span></div><button class="nf-st${r.status === 'pending' ? '' : ' ghost'}" data-frv="${r.id}">${stt}</button></div>`;
+  }).join('')).join('');
+}
+function openFriendReq(id) {
+  const r = frList().find(x => x.id === id); if (!r) return;
+  fqCur = r.id; renderFreq(); openWxTab('freq');
+}
+function renderFreq() {
+  const box = $('#fqBody'); if (!box) return;
+  const s = state.settings, p = s.peer || {}, me = s.me || {};
+  const r = frList().find(x => x.id === fqCur);
+  if (!r) { box.innerHTML = ''; return; }
+  const mine = r.dir === 'me';
+  const nm = mine ? (me.name || '我') : (p.name || '梦角');
+  const av = mine ? me.avatar : p.avatar;
+  const cover = s.peerCover || s.wall || '';
+  box.innerHTML = `<div class="fq-hero">${cover ? `<img src="${esc(cover)}" alt="">` : ''}
+      <div class="fq-who"><b>${esc(nm)}</b><span class="nf-av" style="width:52px;height:52px;border-radius:4px">${avatarHTML({ name: nm, avatar: av })}</span></div></div>
+    <div class="fq-tx"><span>${esc(r.text || '')}</span><button class="fq-rep" data-fqrep="1">回复</button></div>
+    <div class="fq-row">朋友资料<i>›</i></div>
+    <div class="fq-row">来源<span>对方通过搜索账号添加</span></div>
+    <div class="fq-row">朋友权限<i>›</i></div>
+    <div class="fq-row">朋友圈<i>›</i></div>
+    ${(!mine && r.status === 'pending') ? `<div class="fq-acts"><button class="fq-no" data-fq="no">拒绝</button><button class="fq-ok" data-fq="ok">同意</button></div>` : `<div class="fq-acts"><button class="fq-no" data-fq="back">${r.status === 'pending' ? '撤回申请' : '返回'}</button></div>`}`;
+}
+function renderGroups() {
+  const box = $('#grpBody'); if (!box) return;
+  const s = state.settings, p = s.peer || {}, me = s.me || {};
+  const mem = state.members || [];
+  const rows = [{ name: me.name || '我', avatar: me.avatar, me: 1 }, { name: p.name || '他', avatar: p.avatar }]
+    .concat(mem.map(m => ({ name: m.name, avatar: m.avatar, mid: m.id })));
+  box.innerHTML = `<div class="wx-group">
+      <button class="wx-row" data-grp="open"><span class="wx-av" style="width:40px;height:40px;border-radius:6px;background:#2DBE7A;display:grid;place-items:center;color:#fff;font-size:.9rem">群</span><span class="wx-lb">我们的小群</span><i>›</i></button>
+    </div>
+    <div class="wx-group"><div class="wx-addh">群成员</div>
+      ${rows.map(m => `<div class="wx-row">${avatarHTML({ name: m.name, avatar: m.avatar })}<span class="wx-lb">${esc(m.name)}${m.me ? '（我）' : ''}</span>${m.mid ? `<button class="wx-addbtn" style="background:var(--surface2);color:var(--ink);font-weight:500" data-gdel="${m.mid}">移除</button>` : ''}</div>`).join('')}
+    </div>
+    <div class="wx-group">
+      <div class="wx-row"><span class="wx-lb">开启群聊模式</span><button class="sw ${s.groupOn ? 'on' : ''}" data-gsw="1"></button></div>
+      <button class="wx-row" data-gadd="1"><span class="wx-lb">＋ 添加群成员</span><i>›</i></button>
+    </div>`;
+}
 function syncTabDots() {
-  const dot = $('#wxTabDot'); if (dot) dot.classList.toggle('on', (state.unread || 0) > 0);
+  const dot = $('#wxTabDot'); if (dot) dot.classList.toggle('on', totalUnread() > 0);
   const d2 = $('#wxTabDotDis'); if (d2) d2.classList.toggle('on', !!state.moUnread);
   const row = $('#wxMomRowDot'); if (row) row.classList.toggle('on', !!state.moUnread);
 }
@@ -13450,6 +13793,65 @@ function wxSearchJump(id) {
     if (sc) { openWxTab('chats'); openApp('chat'); }
   });
 })();
+/* --------- 通讯录 / 新的朋友 / 申请详情 / 群聊 交互 --------- */
+$('#wxAddEntry').addEventListener('click', () => { try { openWxAdd(); } catch (e) {} });
+$('#nfBack').addEventListener('click', () => openWxTab('contacts'));
+$('#nfAdd').addEventListener('click', () => { try { openWxAdd(); } catch (e) {} });
+$('#fqBack').addEventListener('click', () => openWxTab('newfriends'));
+$('#grpBack').addEventListener('click', () => openWxTab('contacts'));
+$('#wxCtSearch').addEventListener('click', () => toast('通讯录搜索先照微信的样子放着'));
+$('#wxContacts').addEventListener('click', e => {
+  const cid = e.target.closest('[data-ccid]');
+  if (cid) { switchContact(cid.dataset.ccid, false); wxFrom = true; openApp('chat'); openChatProfile(); return; }
+  if (e.target.closest('#wxContactPeer')) { wxFrom = true; openApp('chat'); openChatProfile(); return; }
+  const row = e.target.closest('[data-ct]'); if (!row) return;
+  const k = row.dataset.ct;
+  if (k === 'newfriends') { renderNewFriends(); openWxTab('newfriends'); }
+  else if (k === 'groups') { renderGroups(); openWxTab('groups'); }
+  else if (k === 'addpeer') { openWxAdd(); }
+  else if (k === 'newone') {
+    promptDialog('添加联系人', '', v => {
+      v = String(v || '').trim(); if (!v) return;
+      newContact(v); toast('已添加联系人'); try { renderWxContacts(); } catch (e) {}
+    });
+  }
+  else if (k === 'black') {
+    state.settings.blockedByMe = false; state.settings.peerBlockApply = false; clearTimeout(peerApplyT);
+    save(); try { saveNow(); } catch (e) {}
+    toast('已把他移出黑名单'); renderWxContacts(); try { renderChat(); } catch (e) {}
+  } else toast('这一项先按微信的样子放着');
+});
+$('#nfBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-frv]'); if (!b) return;
+  openFriendReq(b.dataset.frv);
+});
+$('#fqBody').addEventListener('click', e => {
+  if (e.target.closest('[data-fqrep]')) { toast('回复先按微信的样子放着'); return; }
+  const b = e.target.closest('[data-fq]'); if (!b) return;
+  const r = frList().find(x => x.id === fqCur); if (!r) return;
+  const k = b.dataset.fq;
+  if (k === 'ok') { frAcceptPeer(r); openWxTab('contacts'); }
+  else if (k === 'no') { frRefusePeer(r); openWxTab('newfriends'); }
+  else if (k === 'back') { openWxTab('newfriends'); }
+});
+$('#grpBody').addEventListener('click', e => {
+  const s = state.settings;
+  const open = e.target.closest('[data-grp="open"]');
+  if (open) { s.groupOn = true; save(); try { renderChatHeader(); renderChat(); } catch (er) {} openApp('chat'); return; }
+  const sw = e.target.closest('[data-gsw]');
+  if (sw) { s.groupOn = !s.groupOn; save(); try { saveNow(); } catch (er) {} renderGroups(); try { renderChatHeader(); } catch (er) {} toast(s.groupOn ? '已开启群聊模式' : '已关闭群聊模式'); return; }
+  const del = e.target.closest('[data-gdel]');
+  if (del) { state.members = (state.members || []).filter(x => x.id !== del.dataset.gdel); save(); renderGroups(); toast('已移出群聊'); return; }
+  const add = e.target.closest('[data-gadd]');
+  if (add) {
+    promptDialog('添加群成员', '', v => {
+      v = String(v || '').trim(); if (!v) return;
+      state.members = state.members || [];
+      state.members.push({ id: uid(), name: v, avatar: null });
+      save(); renderGroups(); toast('已加入群聊');
+    });
+  }
+});
 $('#wxTabs').addEventListener('click', e => {
   const b = e.target.closest('[data-wxtab]'); if (!b) return;
   const t = b.dataset.wxtab;
@@ -13458,6 +13860,8 @@ $('#wxTabs').addEventListener('click', e => {
   openWxTab(t);
 });
 $('#app-wx').addEventListener('click', e => {
+  const cv = e.target.closest('[data-cid]');
+  if (cv) { switchContact(cv.dataset.cid, false); wxFrom = true; openApp('chat'); return; }
   if (e.target.closest('#wxConvPeer')) { wxFrom = true; openApp('chat'); return; }
   if (e.target.closest('#wxContactPeer')) { wxFrom = true; openApp('chat'); openChatProfile(); return; }
   const fdsg = e.target.closest('[data-fdsign]'); if (fdsg) { openSignEditor(fdsg.dataset.fdsign === 'peer' ? 'peer' : 'me'); return; }
@@ -13508,11 +13912,16 @@ function renderWxAdd() {
 }
 function addPeerFriend() {
   const s = state.settings;
-  if (s.blockedByPeer) { toast('他把你拉黑了，先申请解除拉黑吧'); return; }
-  if (s.blockedByMe) { s.blockedByMe = false; save(); try { saveNow(); } catch (e) {} toast('已把他加回通讯录'); renderWx(); renderWxAdd(); return; }
-  s.peerInContacts = true; save(); try { saveNow(); } catch (e) {}
-  toast('你们已经是好友了，直接聊吧');
-  openWxTab('contacts');
+  if (isPeerFriend()) { toast('你们已经是好友了，直接聊吧'); openWxTab('contacts'); return; }
+  if (s.blockedByMe) {
+    s.blockedByMe = false; s.peerBlockApply = false; clearTimeout(peerApplyT);
+    save(); try { saveNow(); } catch (e) {}
+    toast('已把他移出黑名单'); renderWx(); try { renderWxContacts(); renderWxAdd(); } catch (e) {}
+    return;
+  }
+  if (s.blockedByPeer) { toast('他把你拉黑了，得他先解除'); return; }
+  sendFriendReqToPeer();
+  try { renderWxAdd(); } catch (e) {}
 }
 
 /* ---------------- 朋友圈 ---------------- */
@@ -14078,13 +14487,15 @@ document.addEventListener('focusout', () => setTimeout(() => {
 function deliver(text, cardId) {
   keyUpWait(() => deliverNow(text, cardId));
 }
-function deliverNow(text, cardId) {
+function deliverNow(text, cardId, depth) {
   const s = state.settings;
   const msg = { id: uid(), from: 'peer', mid: null, text, t: Date.now(), read: true, quote: null };
   if (cardId) msg.cardId = cardId;
   if (s.groupOn && state.members.length) {
-    const m = state.members[Math.floor(Math.random() * state.members.length)];
-    msg.from = 'member'; msg.mid = m.id;
+    let cand = state.members.filter(m => m.id !== state.__lastMem);
+    if (!cand.length) cand = state.members;
+    const m = cand[Math.floor(Math.random() * cand.length)];
+    msg.from = 'member'; msg.mid = m.id; state.__lastMem = m.id;
   }
   if (s.quoteOn && Math.random() * 100 < s.quoteProb) {
     const own = state.messages.filter(x => x.from === 'me').slice(-10);
@@ -14097,6 +14508,20 @@ function deliverNow(text, cardId) {
   save();
   renderChat();
   try { if (call && $('#ccPanel') && $('#ccPanel').classList.contains('on')) ccRender(); } catch (e) {}
+  /* 群聊：另一位成员接着说一句，各说各的、不重复同一句 */
+  try {
+    if (!depth && s.groupOn && state.members.length && Math.random() < 0.4) {
+      setTimeout(() => {
+        try {
+          const pool = activeCards().filter(c => !c.blocked && String(c.text || '').trim() !== String(text || '').trim());
+          if (!pool.length) return;
+          const c2 = pool[Math.floor(Math.random() * pool.length)];
+          c2.uses = (c2.uses || 0) + 1;
+          deliverNow(c2.text, c2.id, 1);
+        } catch (e) {}
+      }, rndInt(1500, 4500));
+    }
+  } catch (e) {}
   updateBadge();
   notifyMsg(msg);
   /* 撤回改为随机定时发生，见 mediaTick */
@@ -15897,6 +16322,16 @@ async function init() {
       try { save(); } catch (e) {}
     }
   } else state = seedState();
+  /* 多联系人：初始化 + 后台照常发消息 */
+  try { ensureContacts(); syncActiveContact(); bgChatter(); } catch (e) {}
+  /* 好友申请：重开页面也继续（他删/我删之后他会来加，我拒绝了就一直发） */
+  try {
+    const st = state.settings;
+    if (!isPeerFriend()) {
+      if (frPendingPeer() > 0) { setTimeout(() => { try { scheduleReask(); } catch (e) {} }, 8000); }
+      else if (st.deletedByMe && !st.blockedByMe) { setTimeout(() => { try { peerAskFriend(); } catch (e) {} }, rndInt(15000, 40000)); }
+    }
+  } catch (e) {}
   /* 老版本把「强制查看」当过聊天消息，现在只做弹窗：启动时把这些残留清掉 */
   try {
     if (state.messages && state.messages.length) {
