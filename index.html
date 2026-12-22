@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="安叙">
 <meta name="format-detection" content="telephone=no">
 <title>安叙</title>
@@ -24,11 +24,6 @@
 </style>
 <style id="bubbleCSS"></style>
 <style>
-
-/* 全屏铺满：状态栏（时间/电量）浮在内容上，用一条很淡的渐隐当底 */
-#sbShade{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 4px);pointer-events:none;z-index:9;
-  background:linear-gradient(180deg,rgba(0,0,0,.46) 0%,rgba(0,0,0,.30) 55%,rgba(0,0,0,0) 100%)}
-[data-theme="dark"] #sbShade{background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.32) 55%,rgba(0,0,0,0) 100%)}
 /* ========== 基础与主题 ========== */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 :root{
@@ -2125,7 +2120,6 @@ html.cv-doc body{background:transparent}
 </style>
 </head>
 <body>
-<div id="sbShade" aria-hidden="true"></div>
 <div id="phone">
 
   <div id="wall" aria-hidden="true"><i></i></div>
@@ -4150,25 +4144,8 @@ function isDark() {
 function applyTheme() {
   const dark = isDark();
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  syncBarColor();
-}
-/* 顶部状态栏（时间/电量那条）颜色跟着页面走：微信、聊天页用微信栏的颜色，其它页面用白/黑，不再留白边 */
-function syncBarColor() {
-  try {
-    const dark = isDark();
-    let c = dark ? '#0D0E0F' : '#FFFFFF';
-    if (curApp === 'wx' || curApp === 'chat') {
-      /* 微信栏：浅色 #EDEDED，深色 #111111，和聊天头部完全同色，顶上那条不再是白边 */
-      c = dark ? '#111111' : '#EDEDED';
-      try {
-        const p = document.getElementById(curApp === 'chat' ? 'app-chat' : 'app-wx');
-        const v = p ? getComputedStyle(p).getPropertyValue('--wx-bar').trim() : '';
-        if (v) c = v;
-      } catch (e) {}
-    }
-    const meta = document.querySelector('meta[name=theme-color]');
-    if (meta && meta.getAttribute('content') !== c) meta.setAttribute('content', c);
-  } catch (e) {}
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.setAttribute('content', dark ? '#0D0E0F' : '#FFFFFF');
 }
 try {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (state && state.settings.theme === 'auto') { applyTheme(); syncControls(); } });
@@ -4621,7 +4598,6 @@ function openApp(id) {
   if (id === 'period') { pcalCursor = null; pdRender(); }
   syncControls();
   try { syncWall(); } catch (e) {}
-  try { syncBarColor(); } catch (e) {}
 }
 function closeApp() {
   curApp = null;
@@ -4634,7 +4610,6 @@ function closeApp() {
   closeSheet();
   updateBadge();
   try { syncWall(); } catch (e) {}
-  try { syncBarColor(); } catch (e) {}
 }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) { if (curApp === 'chat' && wxFrom) { openApp('wx'); } else { closeApp(); } return; }
@@ -15688,7 +15663,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k295';
+window.__BUILD = '20261227k293';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
