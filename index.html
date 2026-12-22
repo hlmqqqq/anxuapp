@@ -45,7 +45,7 @@
   --shadow:0 12px 30px -12px rgba(0,0,0,.75);
 }
 html{font-size:calc(16px * var(--fs,1));background:var(--backdrop)}
-html,body{height:100vh;min-height:100vh;overflow:hidden;overscroll-behavior:none}
+html,body{height:var(--screenh,100vh);min-height:var(--screenh,100vh);overflow:hidden;overscroll-behavior:none}
 html{position:fixed;inset:0;width:100%;height:100%;background:#0B0B0D}
 body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;touch-action:manipulation;-webkit-text-size-adjust:100%;background:#0B0B0D}
 body{font-family:var(--font);background:var(--bg);color:var(--ink);overflow:hidden;display:flex;align-items:center;justify-content:center;height:100vh;transition:background .4s}
@@ -12173,6 +12173,7 @@ function syncWall() {
   const de = document.documentElement;
   if (on) { de.style.setProperty('--wallUrl', 'url("' + s.wall + '")'); de.classList.add('wall-doc'); }
   else { de.classList.remove('wall-doc'); de.style.removeProperty('--wallUrl'); }
+  try { window.__sampleWallTone(s.wall); shellTone(); } catch (e) {}
 }
 
 /* ---------------- 我的钱包：可改数额 ---------------- */
@@ -15664,7 +15665,57 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k300';
+window.__BUILD = '20261227k301';
+/* ---- 底部那条由系统绘制，只能改底色：让它和页面最下面的颜色一致 ---- */
+window.__wallTone = window.__wallTone || null;
+window.__sampleWallTone = function (src) {
+  try {
+    if (!src) { window.__wallTone = null; return; }
+    if (window.__wallTone && window.__wallTone.src === src) return;
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var cv = document.createElement('canvas'); cv.width = 16; cv.height = 16;
+        var cx = cv.getContext('2d');
+        var hh = Math.max(1, Math.round(img.height * 0.15));
+        cx.drawImage(img, 0, img.height - hh, img.width, hh, 0, 0, 16, 16);
+        var d = cx.getImageData(0, 0, 16, 16).data, r = 0, g = 0, b = 0, n = 0;
+        for (var i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+        window.__wallTone = { src: src, color: 'rgb(' + Math.round(r / n) + ',' + Math.round(g / n) + ',' + Math.round(b / n) + ')' };
+        try { shellTone(); } catch (e) {}
+      } catch (e) {}
+    };
+    img.src = src;
+  } catch (e) {}
+};
+function shellTone() {
+  try {
+    var c = '#FFFFFF';
+    var st = (window.state && state.settings) || {};
+    if (curApp === 'chat' || curApp === 'wx') c = '#F7F7F7';
+    else if (!curApp) c = (st.wall && window.__wallTone) ? window.__wallTone.color : '#FFFFFF';
+    document.documentElement.style.backgroundColor = c;
+    document.body.style.backgroundColor = c;
+  } catch (e) {}
+}
+
+(function fitScreen(){
+  var apply = function(){
+    try{
+      var a = document.activeElement;
+      var typing = !!(a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable));
+      if (typing) return;
+      var h = Math.max(window.innerHeight||0, (window.screen && screen.height)||0);
+      if (!h) return;
+      document.documentElement.style.setProperty('--screenh', h + 'px');
+    }catch(e){}
+  };
+  apply();
+  setTimeout(apply,120); setTimeout(apply,600); setTimeout(apply,1600);
+  window.addEventListener('resize', apply);
+  window.addEventListener('orientationchange', function(){ setTimeout(apply,300); });
+})();
+
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
