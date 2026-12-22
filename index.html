@@ -15663,7 +15663,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k293';
+window.__BUILD = '20261227k297';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
@@ -15755,7 +15755,11 @@ try {
           return;
         }
       } catch (e) {}
-      if (on !== kbState) { kbState = on; phone.classList.toggle('kb', on); }
+      if (on !== kbState) {
+        kbState = on; phone.classList.toggle('kb', on);
+        /* 键盘收起后必须把临时高度清掉，否则页面会比屏幕矮一截，底下露出白边 */
+        if (!on) { phone.style.height = ''; phone.style.bottom = ''; phone.style.transform = ''; }
+      }
     } catch (e) {}
   }
   window.addEventListener('resize', function () { updateKb(); setTimeout(updateKb, 150); });
@@ -15769,6 +15773,16 @@ try {
     setTimeout(updateKb, 200);
   });
   setTimeout(updateKb, 300);
+  /* 兜底：没在打字时，页面永远铺满整屏，不给底部留白 */
+  setInterval(function () {
+    try {
+      if (kbState || !phone) return;
+      if (phone.style.height || phone.style.bottom || phone.style.transform) {
+        phone.style.height = ''; phone.style.bottom = ''; phone.style.transform = '';
+      }
+      if (phone.classList.contains('kb')) phone.classList.remove('kb');
+    } catch (e) {}
+  }, 900);
   document.addEventListener('focusin', function () { setTimeout(pin, 40); setTimeout(pin, 200); setTimeout(pin, 480); });
   document.addEventListener('focusout', function () { setTimeout(pin, 150); setTimeout(pin, 400); });
   pin();
