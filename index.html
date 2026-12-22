@@ -5297,7 +5297,7 @@ function maybePeerShot() {   /* 他偶尔截屏聊天记录：全随机，不给
               try {
                 state.moments = state.moments || [];
                 let stxt = '';
-          if (Math.random() < 0.5) { try { const pc = pickCards(1, ['日常', '吐槽', '撒娇', '他的理由', '状态']); if (pc && pc.length) stxt = pc[0].text || ''; } catch (e) {} }
+          if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态'])); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
           state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false });
                 save();
                 if ($('#feed').classList.contains('open')) renderFeed();
@@ -12174,9 +12174,14 @@ function refreshFeed() {
   const before = (state.moments || []).length;
   try { peerPostMoment(false); } catch (e) {}
   if ((state.moments || []).length === before) {
-    // 没有可用字卡时也给一条，保证下拉有更新
+    // 没有可用字卡时也给一条，保证下拉有更新（换着花样，不重复同一句）
     state.moments = state.moments || [];
-    state.moments.push({ id: uid(), mine: false, text: '刚刚想到你，忍不住发一条。', t: Date.now(), liked: false, comments: [] });
+    const lines = ['刚刚想到你，忍不住发一条。', '今天也一直在想同一件事。', '你不在的时候，时间过得特别慢。', '路过我们说过的那个地方，站了会儿。', '忽然很想听你叫我一声。'];
+    const used = moUsedTextMap();
+    const left = lines.filter(t => !used[t]);
+    const pool2 = left.length ? left : lines;
+    const line = pool2[rndInt(0, pool2.length - 1)];
+    state.moments.push({ id: uid(), mine: false, text: line, t: Date.now(), liked: false, comments: [] });
     try { save(); } catch (e) {}
   }
   try { renderFeed(); } catch (e) {}
@@ -12270,6 +12275,32 @@ function moImgs(imgs) {
     return `<img src="${u}" alt="">`;
   }).join('') + `</div>`;
 }
+function moUsedTextMap() {
+  const m = {};
+  (state.moments || []).forEach(p => { const t = String(p.text || '').trim(); if (t) m[t] = (m[t] || 0) + 1; });
+  return m;
+}
+function moPickPool(groups) {
+  const base = (state.cards || []).filter(c => !c.blocked && c.text);
+  if (!base.length) return [];
+  const gp = (groups || []).length ? base.filter(c => groups.indexOf(c.group) >= 0) : base;
+  const pool = gp.length ? gp : base;
+  const used = moUsedTextMap();
+  const fresh = pool.filter(c => !used[String(c.text).trim()]);
+  if (fresh.length) return fresh;
+  /* 字卡全发过了：优先用得少的，并避开最近 8 条用过的那几句 */
+  const recent = {};
+  (state.moments || []).slice(-8).forEach(p => { const t = String(p.text || '').trim(); if (t) recent[t] = 1; });
+  const notRecent = pool.filter(c => !recent[String(c.text).trim()]);
+  const arr = (notRecent.length ? notRecent : pool).slice();
+  arr.sort((a, b) => ((a.uses || 0) - (b.uses || 0)) || (Math.random() - 0.5));
+  return arr;
+}
+function moPickCard(pool) {
+  if (!pool || !pool.length) return null;
+  const n = Math.min(pool.length, 3);
+  return pool[rndInt(0, n - 1)];
+}
 function peerPostMoment(manual, photo) {
   const s = state.settings;
   if (!manual) {
@@ -12278,8 +12309,7 @@ function peerPostMoment(manual, photo) {
     const lastDel = Math.max(+(state.__momDelCool || 0), +(s.__cd && s.__cd.momDel || 0));
     if (gapMs && lastDel && Date.now() - lastDel < gapMs) return;
   }
-  let pool = state.cards.filter(c => ['日常', '吐槽', '撒娇', '他的理由', '状态'].indexOf(c.group) >= 0 && !c.blocked && c.text);
-  if (!pool.length) pool = (state.cards || []).filter(c => !c.blocked && c.text);
+  let pool = moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态']);
   state.moments = state.moments || [];
   let text = '', imgs = [];
   const usedKeys = {};
@@ -12292,16 +12322,17 @@ function peerPostMoment(manual, photo) {
     const picked = [];
     for (let i = 0; i < n; i++) { const k = rndInt(0, ph.length - 1); const it = ph[k]; picked.push(it.kind === 'video' ? { v: it.mid } : it.src); ph.splice(k, 1); }
     imgs = picked;
-    if (pool.length && Math.random() < 0.45) { const c0 = pool[rndInt(0, pool.length - 1)]; text = c0.text; c0.uses = (c0.uses || 0) + 1; }
+    if (pool.length && Math.random() < 0.45) { const c0 = moPickCard(pool); if (c0) { text = c0.text; c0.uses = (c0.uses || 0) + 1; } }
   } else if (!imgs.length) {
     const stks = (state.stickers || []).filter(x => x && x.src);
     if (stks.length && Math.random() < 0.35) {
       imgs = [{ src: stks[rndInt(0, stks.length - 1)].src, stk: 1 }];
-      if (pool.length && Math.random() < 0.5) { const c0 = pool[rndInt(0, pool.length - 1)]; text = c0.text; c0.uses = (c0.uses || 0) + 1; }
+      if (pool.length && Math.random() < 0.5) { const c0 = moPickCard(pool); if (c0) { text = c0.text; c0.uses = (c0.uses || 0) + 1; } }
     } else {
       if (!pool.length) { toast('字卡库是空的'); return; }
-      const c = pool[rndInt(0, pool.length - 1)];
-      text = c.text;
+      const c = moPickCard(pool);
+      if (!c) { toast('字卡库是空的'); return; }
+      text = c.text; c.uses = (c.uses || 0) + 1;
     }
   }
   if (!manual && Math.random() < 0.25) {
@@ -12313,7 +12344,7 @@ function peerPostMoment(manual, photo) {
           try { sysMsg(nm2 + ' 截了张聊天截图，发朋友圈了'); } catch (e) {}
           state.moments = state.moments || [];
           let stxt = '';
-          if (Math.random() < 0.5) { try { const pc = pickCards(1, ['日常', '吐槽', '撒娇', '他的理由', '状态']); if (pc && pc.length) stxt = pc[0].text || ''; } catch (e) {} }
+          if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态'])); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
           state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false });
           save(); try { syncMomViews(); } catch (e) {}
         });
@@ -15308,7 +15339,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k265';
+window.__BUILD = '20261227k266';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
