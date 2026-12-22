@@ -5445,6 +5445,33 @@ $('#btnSpeak').addEventListener('click', () => {
   try { if (typeof keepChatKb === 'function') setTimeout(keepChatKb, 30); } catch (e) {}
 });
 /* ---------------- 表情包 / 图片 ---------------- */
+function dataUrlBytes(src) {
+  try {
+    const i = src.indexOf(',');
+    const bin = atob(src.slice(i + 1));
+    const u8 = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+    return u8;
+  } catch (e) { return null; }
+}
+/* 粗略判断一个图片有没有多帧（gif 看图形控制块，webp 看 ANMF，png 看 acTL） */
+function guessFrameCount(src) {
+  try {
+    const u8 = dataUrlBytes(src); if (!u8) return 1;
+    const isGif = /^data:image\/gif/i.test(src);
+    const isWebp = /^data:image\/webp/i.test(src);
+    if (isGif) { let n = 0; for (let i = 0; i < u8.length - 2; i++) if (u8[i] === 0x21 && u8[i+1] === 0xf9 && u8[i+2] === 0x04) n++; return Math.max(1, n); }
+    if (isWebp) { let n = 0; for (let i = 0; i < u8.length - 3; i++) if (u8[i] === 0x41 && u8[i+1] === 0x4e && u8[i+2] === 0x4d && u8[i+3] === 0x46) n++; return Math.max(1, n); }
+    if (/^data:image\/png/i.test(src)) { let n = 0; for (let i = 0; i < u8.length - 3; i++) if (u8[i] === 0x61 && u8[i+1] === 0x63 && u8[i+2] === 0x54 && u8[i+3] === 0x4c) n++; return n ? 2 : 1; }
+    return 1;
+  } catch (e) { return 1; }
+}
+let __staticTipAt = 0;
+function staticStickerTip() {
+  if (Date.now() - __staticTipAt < 8000) return;
+  __staticTipAt = Date.now();
+  try { toast('这张图源文件只有一帧（静态图），发出去不会动'); } catch (e) {}
+}
 async function fileToSticker(f) {
   const t = f.type || '', nm2 = f.name || '';
   // 动图（gif / 动态 webp / apng）必须原样保存，过一遍 canvas 就只剩第一帧
@@ -5461,6 +5488,7 @@ async function fileToSticker(f) {
     src = await compressImage(f, 480, isPng ? 'image/png' : 'image/jpeg', 0.88);
   }
   if (src.length > 14 * 1024 * 1024) throw new Error('big');
+  try { if (isAni && guessFrameCount(src) <= 1) staticStickerTip(); } catch (e) {}
   return src;
 }
 function pushStickerMessage(src) {
@@ -15481,7 +15509,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k289';
+window.__BUILD = '20261227k290';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
