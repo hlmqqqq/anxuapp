@@ -12478,7 +12478,7 @@ function peerReactPost(id) {
   if (pool.length && Math.random() * 100 < (+st.momCmtProb || 0)) {
     const c = pool[rndInt(0, pool.length - 1)];
     p.comments = p.comments || [];
-    p.comments.push({ from: 'peer', text: c.text, t: Date.now() });
+    p.comments.push({ id: uid(), from: 'peer', text: c.text, t: Date.now() });
     c.uses = (c.uses || 0) + 1;
   }
   save();
@@ -12748,12 +12748,19 @@ function renderMoDetail() {
   const s = state.settings, p = moById(moCur);
   const body = $('#mdBody');
   if (!p) { body.innerHTML = ''; return; }
-  const nm = s.peer.name || '对方';
   const meNm = (s.me && s.me.name) || '我';
-  const av = s.peer.avatar ? `<img src="${s.peer.avatar}" alt="">` : esc(nm.trim().charAt(0) || '他');
+  const isMyPost = !!p.mine;
+  const nm = isMyPost ? meNm : (s.peer.name || '对方');
+  const avSrc = isMyPost ? (s.me && s.me.avatar) : s.peer.avatar;
+  const av = avSrc ? `<img src="${esc(avSrc)}" alt="">` : esc(nm.trim().charAt(0) || '他');
   const all = (p.comments || []).filter(Boolean).slice().sort((a, b) => a.t - b.t);
+  /* 老数据里的评论可能没有 id（点不动、删不掉），这里补上 */
+  let fixed = false;
+  all.forEach(c => { if (!c.id) { c.id = uid(); fixed = true; } if (!c.from) { c.from = 'peer'; fixed = true; } });
+  if (fixed) { try { save(); } catch (e) {} }
   moCmts = all;
-  const nmOf = c => (c.from === 'me' ? meNm : nm);
+  const peerNm = s.peer.name || '对方';
+  const nmOf = c => (c.from === 'me' ? meNm : (c.from === 'member' ? ((state.members.find(x => x.id === c.mid) || {}).name || '群员') : peerNm));
   const line = (c) => {
     const to = c.to ? all.find(x => x.id === c.to) : null;
     const extra = (c.imgs || []).map(o => `<img class="md-stkim" src="${esc(o.src)}" alt="">`).join('')
@@ -15301,7 +15308,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k264';
+window.__BUILD = '20261227k265';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
