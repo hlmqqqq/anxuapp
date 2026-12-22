@@ -15676,7 +15676,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k303';
+window.__BUILD = '20261227k304';
 /* 键盘开着期间：只要聊天区里出现了新的一条（不管从哪条路径渲染的），立刻把它顶到可见区 */
 (function(){
   var lastKey = '';
@@ -15820,80 +15820,57 @@ try {
   /* iOS/微信：键盘弹起时抵消可视区位移，页面永远贴住屏幕顶 */
   const phone = document.getElementById('phone');
   const vv = window.visualViewport;
-  const pin = function () {
-    try {
-      if (!phone || !vv) return;
-      const off = Math.max(0, Math.round(vv.offsetTop || 0));
-      const kh = Math.round((window.innerHeight || 0) - (vv.height || 0));
-      const kbOn = kh > 100 && vv.height > 200;
-      /* 视频通话中：画面完全冻结（不缩不位移），只把输入条抬到键盘上方 */
-      try {
-        const cs = document.getElementById('callScr');
-        if (cs && cs.classList.contains('on') && !cs.classList.contains('mini') && call && call.kind === 'video') {
-          cs.style.setProperty('--kbOff', (kbOn ? kh : 0) + 'px');
-          phone.style.height = '';
-          phone.style.bottom = '';
-          phone.style.transform = '';
-          return;
-        }
-      } catch (e) {}
-      /* 页面高度永远不动（动了就会在底部露出白边），只把输入栏顶到键盘上方 */
-      if (kbOn) {
-        phone.style.setProperty('--kbH', Math.max(0, kh) + 'px');
-        phone.style.setProperty('--vvh', Math.round(vv.height) + 'px');
-        phone.style.setProperty('--vvtop', off + 'px');
-        try { if (curApp === 'chat') { hardScrollBottom(1500); setTimeout(scrollBottom, 60); setTimeout(scrollBottom, 260); } } catch (e) {}
-        if (!phone.classList.contains('kb')) phone.classList.add('kb');
-      } else {
-        if (phone.classList.contains('kb')) phone.classList.remove('kb');
-        phone.style.removeProperty('--kbH');
-        phone.style.removeProperty('--vvh');
-        phone.style.removeProperty('--vvtop');
-      }
-      phone.style.height = '';
-      phone.style.bottom = '';
-      phone.style.transform = off > 0 ? '' : '';
-    } catch (e) {}
-  };
-  try {
-    if (vv) { vv.addEventListener('scroll', pin); vv.addEventListener('resize', function () { pin(); setTimeout(pin, 120); setTimeout(pin, 350); updateKb(); }); }
-  } catch (e) {}
-  /* 键盘检测兜底：内置浏览器里视觉视口不一定变化，改看 window.innerHeight */
-  var BASE_H = Math.round(window.innerHeight || 0);
+  var MAXH = Math.max(0, Math.round(window.innerHeight || 0));
   var kbState = false;
-  function updateKb() {
+  function applyKB() {
     try {
       if (!phone) return;
       var h = Math.round(window.innerHeight || 0);
       var vh = Math.round((vv && vv.height) || h);
+      var top = Math.max(0, Math.round((vv && vv.offsetTop) || 0));
+      var nowMax = Math.max(h, vh);
+      if (nowMax > MAXH) MAXH = nowMax;              /* 键盘收起时顺便记住真实全屏高度 */
       var shrunk = Math.min(h, vh);
-      var on = BASE_H - shrunk > 70 || (h < BASE_H - 70);
+      var gap = Math.round(MAXH - shrunk);
+      var on = gap > 90 && shrunk > 200;
+      if (!on && top > 90) { on = true; gap = Math.max(gap, MAXH - vh); }  /* 被系统整体上推，也算键盘 */
+      /* 视频通话中：画面冻结，只把输入条抬起来 */
       try {
-        var cs2 = document.getElementById('callScr');
-        if (cs2 && cs2.classList.contains('on') && !cs2.classList.contains('mini') && call && call.kind === 'video') {
-          cs2.style.setProperty('--kbOff', (on ? Math.max(0, BASE_H - shrunk) : 0) + 'px');
+        var cs = document.getElementById('callScr');
+        if (cs && cs.classList.contains('on') && !cs.classList.contains('mini') && call && call.kind === 'video') {
+          cs.style.setProperty('--kbOff', (on ? gap : 0) + 'px');
           phone.classList.remove('kb');
+          phone.style.removeProperty('--vvh');
+          phone.style.removeProperty('--vvtop');
           return;
         }
       } catch (e) {}
-      /* 不管走哪条路径检测到键盘，都把高度让出来：聊天区整体变矮，键盘留在页面下方 */
       if (on) {
-        phone.style.setProperty('--kbH', Math.max(0, BASE_H - shrunk) + 'px');
-        phone.style.setProperty('--vvh', shrunk + 'px');
-        phone.style.setProperty('--vvtop', Math.max(0, Math.round((vv && vv.offsetTop) || 0)) + 'px');
+        phone.style.setProperty('--kbH', gap + 'px');
+        phone.style.setProperty('--vvh', Math.max(200, Math.round(MAXH - gap)) + 'px');
+        phone.style.setProperty('--vvtop', top + 'px');
+      } else {
+        phone.style.removeProperty('--kbH');
+        phone.style.removeProperty('--vvh');
+        phone.style.removeProperty('--vvtop');
       }
-      else { phone.style.removeProperty('--kbH'); phone.style.removeProperty('--vvh'); phone.style.removeProperty('--vvtop'); }
       if (on !== kbState) {
         kbState = on;
         phone.classList.toggle('kb', on);
-        try { if (on && curApp === 'chat') { hardScrollBottom(1600); setTimeout(scrollBottom, 80); setTimeout(scrollBottom, 300); } } catch (e) {}
+        try { if (on && curApp === 'chat') { hardScrollBottom(1600); setTimeout(scrollBottom, 80); setTimeout(scrollBottom, 320); } } catch (e) {}
       }
     } catch (e) {}
   }
-  window.addEventListener('resize', function () { updateKb(); setTimeout(updateKb, 150); });
+  function pin() { applyKB(); }
+  try {
+    if (vv) { vv.addEventListener('scroll', pin); vv.addEventListener('resize', function () { pin(); setTimeout(pin, 120); setTimeout(pin, 350); updateKb(); }); }
+  } catch (e) {}
+  function updateKb() { applyKB(); }
+  window.addEventListener('resize', function () { updateKb(); setTimeout(updateKb, 150); setTimeout(updateKb, 400); });
+  window.addEventListener('orientationchange', function () { MAXH = 0; setTimeout(function(){ MAXH = Math.round(window.innerHeight || 0); applyKB(); }, 300); });
   document.addEventListener('focusin', function (e) {
     /* 点输入框就等于要打字：直接收掉底部留白 */
-    try { if (e.target && e.target.closest && e.target.closest('.composer') && phone) phone.classList.add('kb'); } catch (er) {}
+    try { if (e.target && e.target.closest && e.target.closest('.composer')) { setTimeout(applyKB, 80); setTimeout(applyKB, 260); } } catch (er) {}
     setTimeout(updateKb, 120);
   });
   document.addEventListener('focusout', function () {
