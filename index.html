@@ -1254,6 +1254,50 @@ body.ep-open #btnSend{display:none!important}
 .rpd-empty{padding:26px 0;color:#77777A;font-size:.82rem;text-align:center}
 .rpd-refund{display:block;margin:26px auto 0;font-size:.8rem;color:#8C8C8E;text-decoration:underline;text-underline-offset:3px;padding:8px 14px}
 
+/* ---- 微信风转账详情页（待收款 / 已收款） ---- */
+#trPage{position:absolute;inset:0;z-index:23;display:none;flex-direction:column;background:#fff;color:#191919;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#trPage.open{display:flex}
+#trPage::-webkit-scrollbar{display:none}
+.trp-back{position:absolute;left:8px;top:calc(8px + env(safe-area-inset-top));width:40px;height:40px;border:0;background:transparent;display:grid;place-items:center;z-index:3;-webkit-tap-highlight-color:transparent}
+.trp-back svg{width:22px;height:22px;fill:none;stroke:#191919;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.trp-wrap{flex:1;display:flex;flex-direction:column;align-items:center;padding:calc(56px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom))}
+.trp-ic{width:84px;height:84px;flex:none}
+.trp-t1{font-size:1.34rem;font-weight:600;color:#191919;letter-spacing:.06em;margin-top:22px}
+.trp-amt{display:flex;align-items:baseline;justify-content:center;margin-top:20px;color:#111;font-weight:700;letter-spacing:-.01em;line-height:1}
+.trp-amt i{font-style:normal;font-size:1.55rem;font-weight:600;margin-right:12px}
+.trp-amt b{font-size:2.7rem;font-weight:700}
+.trp-amt b em{font-style:normal;font-size:1.7rem}
+.trp-lab{width:100%;font-size:.86rem;color:#7A7A7A;letter-spacing:.03em;margin-top:30px}
+.trp-opts{width:100%;margin-top:10px;background:#F7F7F7;border-radius:10px;overflow:hidden}
+.trp-opt{display:flex;align-items:center;gap:12px;padding:15px 16px;position:relative}
+.trp-opt+.trp-opt{border-top:1px solid #EDEDED}
+.trp-oi{width:30px;height:30px;flex:none;display:grid;place-items:center}
+.trp-oi svg{width:30px;height:30px}
+.trp-om{flex:1;min-width:0}
+.trp-on{font-size:1.02rem;color:#191919;font-weight:500;display:flex;align-items:center;gap:8px}
+.trp-tag{font-size:.64rem;color:#B07A2E;background:#FBEFD9;border-radius:3px;padding:2px 5px;font-weight:400;letter-spacing:0}
+.trp-os{font-size:.8rem;color:#8A8A8A;margin-top:2px;display:flex;align-items:center;gap:4px}
+.trp-os svg{width:13px;height:13px;fill:none;stroke:#B5B5B5;stroke-width:1.6}
+.trp-ck{width:24px;height:24px;flex:none;display:none}
+.trp-ck.on{display:block}
+.trp-ck svg{width:24px;height:24px;fill:none;stroke:#07C160;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.trp-meta{width:100%;margin-top:26px;display:flex;flex-direction:column;gap:12px}
+.trp-mrow{display:flex;align-items:center;gap:16px;font-size:.88rem}
+.trp-mrow span{color:#8A8A8A;flex:none;min-width:64px}
+.trp-mrow b{color:#191919;font-weight:400}
+.trp-btn{width:64%;max-width:260px;height:52px;border:0;border-radius:9px;background:#07C160;color:#fff;font-size:1.12rem;font-weight:500;letter-spacing:.24em;margin-top:auto;margin-bottom:6px}
+.trp-btn:active{background:#06AD56}
+.trp-fn{font-size:.84rem;color:#8A8A8A;margin-top:16px;letter-spacing:.02em}
+.trp-fn u{color:#8A8A8A;text-decoration:underline;text-underline-offset:2px;margin-left:4px;padding:4px}
+.trp-ok{width:96px;height:96px;flex:none}
+.trp-t2{font-size:1.06rem;color:#191919;margin-top:26px;letter-spacing:.02em}
+.trp-bal{font-size:.84rem;color:#8A8A8A;margin-top:12px}
+.trp-metas{width:100%;margin-top:32px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.trp-mrow2{display:flex;align-items:baseline;gap:14px;font-size:.88rem}
+.trp-mrow2 span{color:#9A9A9A;min-width:64px;text-align:right}
+.trp-mrow2 b{color:#6A6A6A;font-weight:400}
+.trp-bill{margin-top:44px;color:#3A6EA5;font-size:.92rem;letter-spacing:.02em;padding:6px 12px}
+
 /* ---- 视频通话舞台 ---- */
 #callScr{overflow:hidden}
 #callScr .call-wrap,#callScr .call-acts{position:relative;z-index:2}
@@ -3450,6 +3494,11 @@ html.cv-doc body{background:transparent}
     </div>
   </section>
 
+  <section id="trPage">
+    <button class="trp-back" id="trpBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="trp-wrap" id="trpWrap"></div>
+  </section>
+
   <section id="wallet">
     <header class="wl-top"><button class="mo-back" id="wlBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>钱包</h2><span style="width:36px"></span></header>
     <div class="wl-body">
@@ -4597,7 +4646,7 @@ function closeApp() {
   curApp = null;
   wxFrom = false;
   activeMsg = null;
-  ['#moments', '#moDetail', '#feed', '#chatDetail', '#chatProfile', '#myProfile', '#wallet', '#rpDetail'].forEach(sel => { const el = $(sel); if (el) el.classList.remove('open'); });
+  ['#moments', '#moDetail', '#feed', '#chatDetail', '#chatProfile', '#myProfile', '#wallet', '#rpDetail', '#trPage'].forEach(sel => { const el = $(sel); if (el) el.classList.remove('open'); });
   const rpo = $('#rpOpen'); if (rpo) rpo.classList.remove('on');
   $$('.app-panel').forEach(p => p.classList.remove('open'));
   $('#home').classList.remove('tucked');
@@ -6507,10 +6556,82 @@ function openCkCam() {
   clearTimeout(el._t);
   el._t = setTimeout(() => { el.classList.remove('on'); toast('查看已结束'); }, 3200);
 }
+/* ---- 微信风转账详情页 ---- */
+let trCur = null, trStage = 'take', trGet = 'lingqiantong';
+function trStamp(ts) {
+  const d = new Date(ts || Date.now());
+  const p2 = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '年' + p2(d.getMonth() + 1) + '月' + p2(d.getDate()) + '日 ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+}
+function trAmtHTML(amount) {
+  const v = Number(amount || 0).toFixed(2).split('.');
+  return '<div class="trp-amt"><i>¥</i><b>' + v[0] + '<em>.' + v[1] + '</em></b></div>';
+}
+const TRP_CLOCK = '<svg class="trp-ic" viewBox="0 0 104 104"><circle cx="52" cy="52" r="45" fill="none" stroke="#14B4F0" stroke-width="7"/><path d="M52 27v26l16 13" fill="none" stroke="#14B4F0" stroke-width="7" stroke-linecap="round"/></svg>';
+const TRP_OK = '<svg class="trp-ok" viewBox="0 0 104 104"><circle cx="52" cy="52" r="46" fill="#5BB85F"/><path d="M30 53l15 16 29-32" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TRP_INFO = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8.2h.01M12 11v5.4"/></svg>';
+function renderTrPage() {
+  const m = state.messages.find(x => x.id === trCur);
+  if (!m) { closeTrPage(); return; }
+  const who = esc(state.settings.peer.name || '对方');
+  if (trStage === 'done') {
+    const claimedAt = m.claimedT || Date.now();
+    $('#trpWrap').innerHTML = TRP_OK +
+      '<div class="trp-t2">你已收款，资金已存入零钱</div>' +
+      trAmtHTML(m.amount) +
+      '<div class="trp-bal">零钱余额</div>' +
+      '<div class="trp-metas"><div class="trp-mrow2"><span>转账时间</span><b>' + trStamp(m.t) + '</b></div>' +
+      '<div class="trp-mrow2"><span>收款时间</span><b>' + trStamp(claimedAt) + '</b></div></div>' +
+      '<button class="trp-bill" data-trp="bill">账单详情</button>';
+    return;
+  }
+  $('#trpWrap').innerHTML = TRP_CLOCK +
+    '<div class="trp-t1">待你收款</div>' +
+    trAmtHTML(m.amount) +
+    (m.note ? '<div class="trp-bal" style="margin-top:14px;color:#8A8A8A">「' + esc(m.note) + '」</div>' : '') +
+    '<div class="trp-lab">选择收到</div>' +
+    '<div class="trp-opts">' +
+      '<div class="trp-opt" data-trp="lingqian"><div class="trp-oi"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#F9C000"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="-apple-system,sans-serif">¥</text></svg></div>' +
+        '<div class="trp-om"><div class="trp-on">零钱</div></div>' +
+        '<div class="trp-ck' + (trGet === 'lingqian' ? ' on' : '') + '"><svg viewBox="0 0 24 24"><path d="M4.5 12.6l5 5.2L20 6.4"/></svg></div></div>' +
+      '<div class="trp-opt" data-trp="lingqiantong"><div class="trp-oi"><svg viewBox="0 0 40 40"><path d="M20 6l15 13-15 17L5 19z" fill="#F7C33C"/><path d="M20 6l15 13H5z" fill="#FADB7E"/><path d="M20 6L13 19l7 17 7-17z" fill="#FCE9AE" opacity=".55"/></svg></div>' +
+        '<div class="trp-om"><div class="trp-on">零钱通<span class="trp-tag">收益率1.07%</span></div><div class="trp-os">可以继续花，还能赚收益' + TRP_INFO + '</div></div>' +
+        '<div class="trp-ck' + (trGet === 'lingqiantong' ? ' on' : '') + '"><svg viewBox="0 0 24 24"><path d="M4.5 12.6l5 5.2L20 6.4"/></svg></div></div>' +
+    '</div>' +
+    '<div class="trp-meta"><div class="trp-mrow"><span>转账时间</span><b>' + trStamp(m.t) + '</b></div></div>' +
+    '<button class="trp-btn" data-trp="take">收款</button>' +
+    '<div class="trp-fn">1天内未确认，将退还给对方。<u data-trp="refuse">退还</u></div>';
+}
+function openTrPage(id, stage) {
+  trCur = id; trStage = stage || 'take';
+  ['#moments', '#moDetail', '#feed', '#chatDetail', '#chatProfile', '#myProfile', '#wallet', '#rpDetail', '#trPage'].forEach(sel => { const el = $(sel); if (el) el.classList.remove('open'); });
+  renderTrPage();
+  $('#trPage').classList.add('open');
+}
+function closeTrPage() { $('#trPage').classList.remove('open'); trCur = null; }
+$('#trpBack').addEventListener('click', () => closeTrPage());
+$('#trpWrap').addEventListener('click', e => {
+  const b = e.target.closest('[data-trp]'); if (!b) return;
+  const act = b.dataset.trp;
+  const m = state.messages.find(x => x.id === trCur); if (!m) { closeTrPage(); return; }
+  if (act === 'lingqian' || act === 'lingqiantong') { trGet = act; renderTrPage(); return; }
+  if (act === 'bill') { closeTrPage(); openWallet(); return; }
+  if (act === 'refuse') {
+    setPayStatus(m, 'refunded'); closeTrPage();
+    toast('已退还转账'); try { maybeResendAfterRefund(); } catch (e) {}
+    return;
+  }
+  if (act === 'take') {
+    setPayStatus(m, 'claimed'); try { walletAdd(m.amount); } catch (e) {}
+    trStage = 'done'; renderTrPage();
+    toast('已收款 ¥' + Number(m.amount || 0).toFixed(2) + '，已存入零钱');
+  }
+});
 function openPayDetail(id) {
   const m = state.messages.find(x => x.id === id); if (!m) return;
   const ps = payState(m); const rp = ps.rp; const mine = ps.mine;
   const amt = '¥' + Number(m.amount || 0).toFixed(2);
+  if (!rp && !mine && ps.st !== 'refunded') { openTrPage(id, ps.st === 'claimed' ? 'done' : 'take'); return; }
   const who = esc(state.settings.peer.name || '对方');
   const noteLine = m.note ? `<div class="pay-nt">${esc(m.note)}</div>` : '';
   if (rp && ps.st === 'pending' && !mine) {
@@ -15642,7 +15763,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k315';
+window.__BUILD = '20261227k316';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
