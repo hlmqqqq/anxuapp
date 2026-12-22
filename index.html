@@ -3652,7 +3652,7 @@ const DEFAULTS = {
     typingOn: true, typingText: '对方正在输入…',
     delayMin: 1, delayMax: 5, countMin: 1, countMax: 3,
     proactiveOn: true, proactiveMin: 45, proactiveMax: 150,
-    applyTimes: 3, applyLoop: false, applyCount: 0, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 4, emoCount: 'rand', emoRand: 1, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
+    applyTimes: 3, applyLoop: false, applyCount: 0, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 2, emoCount: 'rand', emoRand: 1, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
     noReplyOn: false, noReplyProb: 30,
     quoteOn: false, quoteProb: 60,
     letterOn: true, letterProb: 6,
@@ -4263,7 +4263,8 @@ function syncControls() {
     if (S.patReplyProb == null) S.patReplyProb = 8;
     if (S.invMusProb == null) S.invMusProb = 3;
     if (S.invVidProb == null) S.invVidProb = 3;
-    if (S.emoProb == null) S.emoProb = 4;
+    if (S.emoProb == null) S.emoProb = 2;
+    if (!S.emoRare) { S.emoRare = 1; if ((+S.emoProb || 0) <= 5) S.emoProb = 2; }
     if (S.stkProb == null) S.stkProb = 5;
     if (S.emoCount == null) S.emoCount = 'rand';
     if (!S.emoRand) { S.emoRand = 1; if (S.emoCount === '1') S.emoCount = 'rand'; }
@@ -13146,7 +13147,7 @@ function triggerReply(source) {
   let delay = Math.max(300, rndInt(Math.max(0, s.delayMin), Math.max(1, s.delayMax)) * 1000);
 
   let emoSuffix = '';
-  if (source !== 'speak' && freqCd('emo', 30) && Math.random() * 100 < (s.emoProb == null ? 4 : +s.emoProb)) {
+  if (source !== 'speak' && freqCd('emo', 45) && Math.random() * 100 < (s.emoProb == null ? 2 : +s.emoProb)) {
     freqMark('emo');
     const ec = String(s.emoCount == null ? 'rand' : s.emoCount);
     // 随机时每次都不一样：1~3 个，偶尔就一个
@@ -13157,15 +13158,8 @@ function triggerReply(source) {
       do { em = EMOJI_ALL[rndInt(0, EMOJI_ALL.length - 1)]; k2++; } while (ei.indexOf(em) >= 0 && k2 < 12);
       ei.push(em); es += em;
     }
-    // 多数时候 emoji 跟着文字一起发（贴在正文末尾），偶尔单独一条
-    if (Math.random() < 0.7) { emoSuffix = es; }
-    else {
-      replyTimers.push(setTimeout(() => {
-        typing.on = false; typing.who = null; replying = false;
-        deliver(es); finishReply();
-      }, delay));
-      return true;
-    }
+    // emoji 不再单独发，只贴在正文末尾
+    emoSuffix = es;
   }
   const stks = allStickers();
   if (source !== 'speak' && stks.length && freqCd('stk', 30) && Math.random() * 100 < (s.stkProb == null ? 5 : +s.stkProb)) {
@@ -15362,7 +15356,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k271';
+window.__BUILD = '20261227k273';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
