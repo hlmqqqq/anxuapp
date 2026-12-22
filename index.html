@@ -551,7 +551,7 @@ body.ep-open #btnSend{display:none!important}
 #phone.kb .composer{padding-bottom:2px !important}
 #phone.kb #app-chat .composer{padding-bottom:2px !important}
 #phone.kb .chat-body{padding-bottom:0}
-#phone.kb #app-chat{padding-bottom:0 !important;top:0;bottom:0;height:auto}
+#phone.kb #app-chat{padding-bottom:52px !important;top:0;bottom:0;height:auto}
 #phone.kb{height:var(--vvh,100%);bottom:auto !important;transform:translateY(var(--vvtop,0px))}
 #phone.kb #app-chat .composer{transform:translateY(0)}
 #app-chat .icon-btn{width:38px;height:38px;background:transparent;border:0;border-radius:50%;color:var(--wx-bub-ink);margin-bottom:1px}
@@ -15676,7 +15676,27 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k307';
+window.__BUILD = '20261227k309';
+/* 只要聊天内容比刚才"变长"了（新消息或图片晚加载撑高），键盘开着就跟着翻到底 */
+try {
+  var __lastMax = -1;
+  setInterval(function () {
+    try {
+      var ph = document.getElementById('phone');
+      if (!ph || !ph.classList.contains('kb')) { __lastMax = -1; return; }
+      if (typeof curApp !== 'undefined' && curApp !== 'chat') { __lastMax = -1; return; }
+      var cb = document.getElementById('chatBody');
+      if (!cb) return;
+      var mx = cb.scrollHeight - cb.clientHeight;
+      if (mx > __lastMax + 2) {
+        cb.scrollTop = mx;
+        try { var all = cb.querySelectorAll('.msg'); if (all.length) { var lr = all[all.length-1].getBoundingClientRect(), cr = cb.getBoundingClientRect(); if (lr.bottom > cr.bottom) cb.scrollTop += (lr.bottom - cr.bottom); } } catch (e) {}
+      }
+      __lastMax = cb.scrollHeight - cb.clientHeight;
+    } catch (e) {}
+  }, 300);
+} catch (e) {}
+
 /* 兜底：只要聊天区里有任何新增内容（不管哪条路径渲染的），键盘开着就贴到底 */
 try {
   var __cb = document.getElementById('chatBody');
