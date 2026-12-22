@@ -2061,6 +2061,8 @@ html.cv-doc body{background:transparent}
 #callScr.vid .call-acts{padding-bottom:0}
 #callScr.vid{padding:0}
 #callScr.vid .call-vid{inset:0;width:100%;height:100%}
+/* 视频通话：画面按接起时的高度固定，键盘弹出时不缩放、人物不动 */
+#callScr:not(.mini) .call-vid{height:var(--cvH,100%)!important;bottom:auto!important}
 #callScr:not(.mini){inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important}
 #callScr.imgbg .cv-shade{background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 72%,rgba(0,0,0,.35))}
 @keyframes cvFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-9px)}}
@@ -4729,7 +4731,7 @@ function msgHTML(m) {
   } else if (m.kind === 'dice') {
     inner = m.rps ? rpsHTML(m.rps, m.id) : diceHTML(m.n || 1, m.id);
   } else if (m.kind === 'sticker') {
-    inner = `<img class="stkim" src="${animUrl(mediaSrc(m.img))}" alt="">`;
+    inner = `<img class="stkim" src="${esc(mediaSrc(m.img))}" alt="">`;
   } else if (m.vid) {
     inner = `<video class="mvid" src="${mediaSrc(m.vid)}" playsinline webkit-playsinline controls preload="metadata"></video>`;
   } else if (m.img) {
@@ -4855,7 +4857,25 @@ function renderChat(forceBottom) {
     html += msgHTML(m);
   }
   /* 打字状态只在顶部名字上显示，不再出现气泡 */
+  /* 动图保活：重绘时把已经存在的 <img> 原样搬回来，避免元素重建后动画从头开始 */
+  const keepImgs = new Map();
+  try {
+    Array.prototype.forEach.call(box.querySelectorAll('.msg[data-id]'), function (n) {
+      const im = n.querySelector('img.stkim, img.mimg');
+      if (im) keepImgs.set(n.getAttribute('data-id'), im);
+    });
+  } catch (e) {}
   box.innerHTML = html;
+  if (keepImgs.size) {
+    try {
+      keepImgs.forEach(function (im, id) {
+        const row = box.querySelector('.msg[data-id="' + id + '"]');
+        if (!row) return;
+        const cur = row.querySelector('img.stkim, img.mimg');
+        if (cur && cur.getAttribute('src') === im.getAttribute('src')) cur.parentNode.replaceChild(im, cur);
+      });
+    } catch (e) {}
+  }
   chatRenderedCount = list.length;
   if (nearBottom || forceBottom) scrollBottom();
   requestAnimationFrame(function(){ alignChatLayout(); });
@@ -5707,7 +5727,7 @@ function openPlusSheet() {
     if (act === 'photo') {
       pickFile('image/*', async f => {
         try {
-          const isGif = /gif/i.test(f.type || '');
+          const isGif = /gif|webp|apng/i.test(f.type || '') || /\.(gif|webp|apng)$/i.test(f.name || '');
           let src;
           if (isGif) src = await readAsDataURL(f); else src = await compressImage(f, 900, 'image/jpeg', 0.85);
           closeSheet(); pushImageMessage(src);
@@ -13481,6 +13501,12 @@ function renderCall() {
   try { const mb = $('#callMiniBtn'); if (mb) mb.classList.toggle('show', !!(call && call.state === 'active' && call.kind !== 'video')); } catch (e) {}
   scr.classList.toggle('vid', !!isVid);
   if (isVid) {
+    try {
+      const ph = document.getElementById('phone');
+      if (!(ph && ph.classList.contains('kb')) && scr.clientHeight > 200) scr.style.setProperty('--cvH', scr.clientHeight + 'px');
+    } catch (e) {}
+  }
+  if (isVid) {
     const bg = $('#cvBg');
     bg.style.backgroundImage = 'none';
     bg.style.filter = 'none';
@@ -15380,7 +15406,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k283';
+window.__BUILD = '20261227k284';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
