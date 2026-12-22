@@ -4934,7 +4934,7 @@ function scrollBottom() {
 }
 function renderChatHeader() {
   const s = state.settings;
-  const grp = s.groupOn && state.members.length > 0;
+  const grp = s.groupOn && (state.members || []).length > 0;
   /* 状态兜底：没人真在回复却还挂着打字，就收掉 */
   if (typing.on && !replying) { typing.on = false; typing.who = null; }
   const isTyping = !grp && s.typingOn && typing.on;
@@ -13318,8 +13318,11 @@ function renderGroups() {
       ${rows.map(m => `<div class="wx-row">${avatarHTML({ name: m.name, avatar: m.avatar })}<span class="wx-lb">${esc(m.name)}${m.me ? '（我）' : ''}</span>${m.mid ? `<button class="wx-addbtn" style="background:var(--surface2);color:var(--ink);font-weight:500" data-gdel="${m.mid}">移除</button>` : ''}</div>`).join('')}
     </div>
     <div class="wx-group">
-      <div class="wx-row"><span class="wx-lb">开启群聊模式</span><button class="sw ${s.groupOn ? 'on' : ''}" data-gsw="1"></button></div>
+      <div class="wx-row"><span class="wx-lb">开启群聊模式<i style="display:block;font-size:.72rem;color:var(--ink3);font-style:normal">${mem.length ? '群里共 ' + (mem.length + 2) + ' 人' : '两个人在单聊，加个成员才能开群'}</i></span><button class="sw ${(s.groupOn && mem.length) ? 'on' : ''}" data-gsw="1"></button></div>
       <button class="wx-row" data-gadd="1"><span class="wx-lb">＋ 添加群成员</span><i>›</i></button>
+    </div>
+    <div class="wx-group">
+      <button class="wx-row" data-gdiss="1"><span class="wx-lb" style="color:#E1504B;justify-content:center;display:flex">解散群聊</span></button>
     </div>`;
 }
 function openMemberPick(forGroup) {
@@ -13339,6 +13342,7 @@ function openMemberPick(forGroup) {
     ${forGroup ? '<button class="btn solid wide" data-shact="mkgroup">建群</button>' : ''}
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
     if (act === 'mkgroup') {
+      if (!((state.members || []).length)) { toast('至少再加一个好友，两个人在单聊'); return; }
       state.settings.groupOn = true; save(); try { saveNow(); } catch (e) {}
       closeSheet(); try { renderChatDetail(); renderChatHeader(); renderChat(); } catch (e) {}
       toast('群人够了，开始群聊');
@@ -13889,13 +13893,37 @@ $('#fqBody').addEventListener('click', e => {
 $('#grpBody').addEventListener('click', e => {
   const s = state.settings;
   const open = e.target.closest('[data-grp="open"]');
-  if (open) { s.groupOn = true; save(); try { renderChatHeader(); renderChat(); } catch (er) {} openApp('chat'); return; }
+  if (open) {
+    if (!((state.members || []).length)) { toast('群里只有你们两个人，先加个群成员'); }
+    else s.groupOn = true;
+    save(); try { renderChatHeader(); renderChat(); } catch (er) {} openApp('chat'); return;
+  }
   const sw = e.target.closest('[data-gsw]');
-  if (sw) { s.groupOn = !s.groupOn; save(); try { saveNow(); } catch (er) {} renderGroups(); try { renderChatHeader(); } catch (er) {} toast(s.groupOn ? '已开启群聊模式' : '已关闭群聊模式'); return; }
+  if (sw) {
+    if (!s.groupOn && !((state.members || []).length)) { toast('两个人在单聊，先加个群成员才能开群'); return; }
+    s.groupOn = !s.groupOn; save(); try { saveNow(); } catch (er) {} renderGroups(); try { renderChatHeader(); } catch (er) {} toast(s.groupOn ? '已开启群聊模式' : '已关闭群聊模式'); return;
+  }
   const del = e.target.closest('[data-gdel]');
-  if (del) { state.members = (state.members || []).filter(x => x.id !== del.dataset.gdel); save(); renderGroups(); toast('已移出群聊'); return; }
+  if (del) {
+    state.members = (state.members || []).filter(x => x.id !== del.dataset.gdel);
+    if (!state.members.length) state.settings.groupOn = false;
+    save(); renderGroups(); try { renderChatHeader(); } catch (er) {}
+    toast(state.members.length ? '已移出群聊' : '只剩两个人，回到单聊');
+    return;
+  }
   const add = e.target.closest('[data-gadd]');
   if (add) { openMemberPick(false); return; }
+  const dis = e.target.closest('[data-gdiss]');
+  if (dis) {
+    askConfirm('解散群聊', '解散后群成员、群名都会清空，聊天回到你们两个人的单聊，聊天记录还在。', '解散', () => {
+      state.members = []; s.groupOn = false; s.groupName = '';
+      save(); try { saveNow(); } catch (er) {}
+      renderGroups(); try { renderChatHeader(); renderChat(); } catch (er) {}
+      try { renderChatDetail(); } catch (er) {}
+      toast('群聊已解散');
+    });
+    return;
+  }
   const rn = e.target.closest('[data-grn]');
   if (rn) {
     promptDialog('群聊名称', state.settings.groupName || '我们的小群', v => {
