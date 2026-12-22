@@ -8151,7 +8151,6 @@ function openLetterWrite(quote, replyTo) {
       <textarea id="ltTa" class="lt-ta lf-${curFont}" placeholder="${quote ? '回他…' : '写给他…'}">${quote ? esc(quote) : ''}</textarea>
       <div class="lt-sign"><span>—— ${esc(s0.me.name || '我')}</span><div class="lt-signd">${letterDate(Date.now())}</div></div>
     </div>
-    <div class="md-hint" id="ltPgHint" style="margin:8px 0 4px">最多写 3 页</div>
     <div class="md-hint" style="margin:8px 0 4px">什么时候寄出去</div>
     <div class="st-chips" id="ltSendAt">
       <button class="st-chip on" data-shact="sd:now">现在就寄</button>
@@ -8210,26 +8209,12 @@ function openLetterWrite(quote, replyTo) {
     if (act === 'send') {
       const v = ($('#ltTa') && $('#ltTa').value || '').trim();
       if (!v) { toast('还没写内容'); return; }
-      const pgN = letterPageCount(v, curFont, cur, ((($('#ltCall') && $('#ltCall').value) || '').trim() || ((s0.peer.name || '对方') + '：')));
-      if (pgN > LETTER_MAX_PAGES) { toast('一封信最多写 ' + LETTER_MAX_PAGES + ' 页，删掉一点再寄'); return; }
+      
       const call = ((($('#ltCall') && $('#ltCall').value) || '').trim() || ((s0.peer.name || '对方') + '：'));
       sendLetter(v, cur, replyTo, call, curFont, { at: sendAt, replyDelay: replyDelay });
     }
   });
   setTimeout(() => { const t = $('#ltTa'); if (t) t.focus(); }, 200);
-  /* 实时显示写了多少页 */
-  setTimeout(() => {
-    const ta = $('#ltTa'), hint = $('#ltPgHint');
-    if (!ta || !hint) return;
-    let tmr = 0;
-    const paint = () => {
-      const pages = letterPageCount(ta.value || '', curFont, cur);
-      hint.textContent = '第 ' + Math.min(pages, LETTER_MAX_PAGES) + '/' + LETTER_MAX_PAGES + ' 页' + (pages > LETTER_MAX_PAGES ? ' · 超出 3 页了，删一点' : '');
-      hint.style.color = pages > LETTER_MAX_PAGES ? '#FA5151' : '';
-    };
-    ta.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(paint, 350); });
-    paint();
-  }, 260);
 }
 function sendLetter(text, paper, replyTo, call, font, opts) {
   ensureLetters();
@@ -8298,11 +8283,25 @@ function peerWriteLetter(manual) {
   if (!all.length) return;
   const pool = all;   /* 信的内容从全部字卡里抽，不再只挑某几组 */
   const picked = pool.slice().sort(() => Math.random() - 0.5).slice(0, Math.min(rndInt(3, Math.max(3, pool.length)), pool.length));
-  const body = picked.map(c => String(c.text).replace(/[。！？，、…\s]+$/, '')).join('。') + '。';
+  let body = picked.map(c => String(c.text).replace(/[。！？，、…\s]+$/, '')).join('。') + '。';
   const papers = ['plain', 'line', 'grid', 'cream', 'sakura', 'night', 'kraft'];
   const paper = papers[rndInt(0, papers.length - 1)];
   const fonts = ['kai', 'xing', 'cao', 'shou', 'fang', 'yuan', 'song'];
   const font = fonts[rndInt(0, fonts.length - 1)];
+  /* 他寄来的信最多三页：超了就掐掉后面几条字卡 */
+  const callNm = (s.me.name || '我') + '：';
+  let pgCnt = letterPageCount(body, font, paper, callNm);
+  let guard2 = 0;
+  while (pgCnt > LETTER_MAX_PAGES && picked.length > 3 && guard2++ < 40) {
+    picked.pop();
+    body = picked.map(c => String(c.text).replace(/[。！？，、…\s]+$/, '')).join('。') + '。';
+    pgCnt = letterPageCount(body, font, paper, callNm);
+  }
+  while (pgCnt > LETTER_MAX_PAGES && body.length > 40 && guard2++ < 400) {
+    body = body.slice(0, Math.max(40, body.length - Math.ceil(body.length / 12)));
+    if (!/[。！？…]$/.test(body)) body += '…';
+    pgCnt = letterPageCount(body, font, paper, callNm);
+  }
   let replyTo = null;
   try {
     const mineAll = state.letters.filter(x => x.from === 'me');
@@ -8314,7 +8313,7 @@ function peerWriteLetter(manual) {
       }
     }
   } catch (e) {}
-  state.letters.push({ id: uid(), from: 'peer', text: body, t: Date.now(), read: false, paper, font, call: (s.me.name || '我') + '：', replyTo });
+  state.letters.push({ id: uid(), from: 'peer', text: body, t: Date.now(), read: false, paper, font, call: callNm, replyTo });
   try { updateBadge(); } catch (e) {}
   picked.forEach(c => { c.uses = (c.uses || 0) + 1; });
   save();
@@ -16307,7 +16306,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k325';
+window.__BUILD = '20261227k326';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
