@@ -2640,20 +2640,10 @@ html.cv-doc body{background:transparent}
     </header>
     <div class="app-body">
       <section class="sec">
-        <h3 class="sec-h">对方</h3>
-        <div class="card">
-          <div class="row avrow">
-            <button class="avatar lg avatar-btn" id="peerAvBtn" aria-label="换头像"></button>
-            <input class="inp flex" id="peerName" placeholder="名字" maxlength="16">
-          </div>
-          <div class="row"><span class="lb">状态</span><button class="inp flex" id="peerStatusBtn" style="text-align:right">未设置</button></div>
-          <div class="row"><span class="lb">个性签名</span><button class="inp flex" id="peerSignBtn" style="text-align:right">未设置</button></div>
-        </div>
-      </section>
-      <section class="sec">
         <h3 class="sec-h">角色</h3>
-        <div class="card" id="roleContacts"></div>
-        <div class="row"><span class="lb" style="color:var(--ink3);font-size:.76rem;line-height:1.5">在这里抹去的角色，聊天、备注、头像、朋友圈、通话记录全部清掉，微信里也加不回来；微信里删好友只是删关系，还能再申请加回。</span></div>
+        <div id="roleContacts"></div>
+        <button class="btn ghost wide" data-rolenew style="margin-top:10px">＋ 新建角色</button>
+        <div class="row"><span class="lb" style="color:var(--ink3);font-size:.76rem;line-height:1.5">点卡片切换当前角色，卡片上的名字、状态、个性签名都能直接改，角色数量不限。在这里抹去的角色会全部清掉，微信里也加不回来；微信里删好友只是删关系，还能再申请加回。</span></div>
       </section>
       <section class="sec">
         <h3 class="sec-h">我</h3>
@@ -11893,10 +11883,10 @@ $('#cdBgSet').addEventListener('click', () => {
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
     if (act === 'pick') {
       pickFile('image/*', async f => {
-        try { state.settings.bg = await compressImage(f, 1000, 'image/jpeg', 0.8); save(); applyLook(); closeSheet(); toast('聊天背景已更换'); }
+        try { state.settings.bg = await compressImage(f, 1000, 'image/jpeg', 0.8); save(); try { const ac = activeContact(); if (ac) ac.bg = state.settings.bg; } catch (e) {} applyLook(); closeSheet(); toast('聊天背景已更换'); }
         catch (e) { toast('图片读取失败'); }
       });
-    } else if (act === 'clear') { state.settings.bg = null; save(); applyLook(); closeSheet(); toast('已恢复默认背景'); }
+    } else if (act === 'clear') { state.settings.bg = null; save(); try { const ac = activeContact(); if (ac) ac.bg = null; } catch (e) {} applyLook(); closeSheet(); toast('已恢复默认背景'); }
   });
 });
 $('#cdSearch').addEventListener('click', () => { try { openCdFind(); } catch (e) { toast('打不开'); } });
@@ -12996,7 +12986,7 @@ function renderWx() {
     const pre = last ? (last.from === 'me' ? (me.name || '我') + '：' : '') + preBody : '打个招呼吧';
     const un = state.unread || 0;
     try { ensureContacts(); } catch (e) {}
-    const rows = (state.contacts || []).map(c => {
+    const rows = (state.contacts || []).filter(c => c.id === activeContactId() ? (function(){ try { return isPeerFriend(); } catch (e) { return true; } })() : !!c.fr).map(c => {
       const cOn = c.id === activeContactId();
       const msgs = cOn ? (state.messages || []) : ((state.threadStore || {})[c.id] || []);
       let lastM = null;
@@ -13030,7 +13020,7 @@ function ensureContacts() {
   if (!state.threadStore || typeof state.threadStore !== 'object') state.threadStore = {};
   if (!state.contacts.length) {
     const p = state.settings.peer || {};
-    state.contacts.push({ id: 'c0', name: p.name || '梦角', avatar: p.avatar || null, wxid: p.wxid || '', region: p.region || '', unread: 0, peer: Object.assign({}, p) });
+    state.contacts.push({ id: 'c0', name: p.name || '梦角', avatar: p.avatar || null, wxid: p.wxid || '', region: p.region || '', status: state.settings.peerStatus || '', sign: state.settings.peerSign || '', fr: true, everAdded: true, unread: 0, peer: Object.assign({}, p) });
     state.activeCid = 'c0';
   }
   if (!state.activeCid || !state.contacts.some(c => c.id === state.activeCid)) state.activeCid = state.contacts[0].id;
@@ -13043,16 +13033,25 @@ function syncActiveContact() {
   c.peer = Object.assign({}, state.settings.peer);
   c.name = state.settings.peer.name || c.name;
   c.avatar = state.settings.peer.avatar || c.avatar;
+  c.status = state.settings.peerStatus || '';
+  c.sign = state.settings.peerSign || '';
   if (!state.threadStore) state.threadStore = {};
 }
 function switchContact(id, open) {
   ensureContacts();
   const t = contactById(id); if (!t) return;
   if (id !== activeContactId()) {
+    try {
+      syncActiveContact();
+      const cur = activeContact(); if (cur) cur.bg = state.settings.bg || null;
+    } catch (e) {}
     state.threadStore[activeContactId()] = state.messages || [];
     state.activeCid = id;
     state.messages = state.threadStore[id] || (state.threadStore[id] = []);
     state.settings.peer = t.peer ? Object.assign({}, t.peer) : { name: t.name, avatar: t.avatar, wxid: t.wxid };
+    state.settings.peerStatus = t.status || '';
+    state.settings.peerSign = t.sign || '';
+    state.settings.bg = t.bg || null;
     state.unread = 0; t.unread = 0;
     try { chatWin = 40; } catch (e) {}
   }
@@ -13063,7 +13062,7 @@ function switchContact(id, open) {
 function newContact(name) {
   ensureContacts();
   const nm = String(name || '').trim() || '新朋友';
-  const c = { id: uid(), name: nm, avatar: null, wxid: 'wxid_' + Math.random().toString(36).slice(2, 8), region: '中国大陆', unread: 0, peer: { name: nm, avatar: null } };
+  const c = { id: uid(), name: nm, avatar: null, wxid: 'wxid_' + Math.random().toString(36).slice(2, 8), region: '中国大陆', status: '', sign: '', fr: false, everAdded: false, unread: 0, peer: { name: nm, avatar: null } };
   state.contacts.push(c); save(); try { saveNow(); } catch (e) {}
   try { renderWx(); } catch (e) {}
   return c;
@@ -13146,6 +13145,7 @@ function scheduleReask() {
 function frAcceptPeer(r) {
   const s = state.settings;
   r.status = 'added';
+  try { const ac = activeContact(); if (ac) { ac.fr = true; ac.everAdded = true; } } catch (e) {}
   s.deletedByMe = false; s.deletedByPeer = false; s.blockedByMe = false; s.blockedByPeer = false;
   s.peerBlockUntil = 0; s.applyPending = false; s.peerBlockApply = false;
   clearTimeout(peerReaskT); clearTimeout(peerApplyT);
@@ -13192,6 +13192,7 @@ function sendFriendReqToPeer() {
 }
 function deletePeerByMe() {
   const s = state.settings;
+  try { const ac = activeContact(); if (ac) ac.fr = false; } catch (e) {}
   s.deletedByMe = true; s.blockedByMe = false; s.peerBlockApply = false;
   save(); try { saveNow(); } catch (e) {}
   updateFrDots();
@@ -13224,7 +13225,7 @@ function renderWxContacts() {
     <button class="wx-row" data-ct="wxwork">${ic('<path d="M5 7h14v10.4H5z"/><path d="M8.4 10.4h7.2M8.4 13.4h4.6"/>', '#3B9BF0')}<span class="wx-lb">企业微信联系人</span><i>›</i></button>
   </div>`;
   ensureContacts();
-  const list = state.contacts.map(c => {
+  const list = state.contacts.filter(c => c.id === activeContactId() ? fr : !!c.fr).map(c => {
     const on = c.id === activeContactId();
     const cNm = on ? (s.peer.name || c.name) : c.name;
     const cAv = on ? s.peer.avatar : c.avatar;
@@ -13858,6 +13859,42 @@ $('#grpBody').addEventListener('click', e => {
   }
 });
 document.addEventListener('click', e => {
+  const own = e.target.closest('.cown');
+  if (own) {
+    e.preventDefault(); e.stopPropagation();
+    const id = own.dataset.cown;
+    const c = state.cards.find(x => x.id === id); if (!c) return;
+    if (c.own) { c.own = null; toast('改成共用字卡了'); }
+    else {
+      const ac = activeContact(); c.own = activeContactId();
+      toast('只给「' + ((ac && ac.name) || '这个角色') + '用了');
+    }
+    save(); try { saveNow(); } catch (x) {}
+    try { renderCards(); } catch (x) {}
+    return;
+  }
+}, true);
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-rolenew]')) {
+    promptDialog('新建角色', '', v => {
+      const nm = String(v || '').trim(); if (!nm) { toast('先起个名字'); return; }
+      const c = newContact(nm);
+      switchContact(c.id, false);
+      save(); try { saveNow(); } catch (e) {}
+      try { renderRoles(); } catch (e) {}
+      try { renderWxContacts(); renderWxAdd(); renderWx(); } catch (e) {}
+      toast('已经新建了一个角色');
+    });
+    return;
+  }
+  const pick = e.target.closest('[data-rolepick]');
+  if (pick && !e.target.closest('[data-roleerase]')) {
+    switchContact(pick.dataset.rolepick, false);
+    try { renderRoles(); } catch (e) {}
+    try { renderChatHeader(); } catch (e) {}
+    if (typeof curApp !== 'undefined' && curApp === 'chat') { try { renderChat(); } catch (e) {} }
+    return;
+  }
   const b = e.target.closest('[data-roleerase]'); if (!b) return;
   const id = b.dataset.roleerase;
   askConfirm('抹去这个角色', '抹去后他的聊天记录、备注、头像、朋友圈都不会再出现，微信里也加不回来。', '抹去', () => {
@@ -13906,24 +13943,55 @@ $('#wxPlus').addEventListener('click', () => { try { openWxAdd(); } catch (e) {}
 $('#wxAddBack').addEventListener('click', () => openWxTab('chats'));
 $('#wxAddInp').addEventListener('input', () => renderWxAdd());
 $('#wxAddRes').addEventListener('click', e => {
-  const b = e.target.closest('#wxAddPeer'); if (!b) return;
+  const b = e.target.closest('[data-addcid]'); if (!b) return;
+  const id = b.dataset.addcid;
+  if (id && id !== activeContactId()) {
+    switchContact(id, false);
+    try { renderRoles(); } catch (e) {}
+  }
   addPeerFriend();
 });
 function openWxAdd() { openWxTab('add'); const i = $('#wxAddInp'); if (i) i.value = ''; renderWxAdd(); }
 function renderWxAdd() {
-  const s = state.settings, p = s.peer || {}, me = s.me || {};
-  const nm = p.name || '梦角', pw = p.wxid || 'wxid_pe0921';
+  const s = state.settings, me = s.me || {};
+  ensureContacts();
   const box = $('#wxAddMineBox');
   if (box) box.innerHTML = `<button class="wx-row" id="wxAddMine"><span class="wx-lb">我的微信号</span><i style="font-size:.78rem;color:var(--ink3)">${esc(me.wxid || 'wxid_wo0921')}</i></button>`;
-  const q = (($('#wxAddInp') || {}).value || '').trim();
-  const hit = !q || nm.indexOf(q) >= 0 || pw.toLowerCase().indexOf(q.toLowerCase()) >= 0 || '梦角'.indexOf(q) >= 0 && q.length > 0;
+  const q = (($('#wxAddInp') || {}).value || '').trim().toLowerCase();
+  const act = activeContactId();
+  const rows = state.contacts.map(c => {
+    const on = c.id === act;
+    const nm = on ? (s.peer.name || c.name) : c.name;
+    const av = on ? s.peer.avatar : c.avatar;
+    const wid = (on ? (s.peer.wxid || c.wxid) : c.wxid) || 'wxid_' + c.id.slice(-4);
+    const st = on ? (s.peerStatus || '') : (c.status || '');
+    const added = on ? isPeerFriend() : !!c.fr;
+    return { c, nm, av, wid, st, added };
+  }).filter(r => !q || (r.nm || '').toLowerCase().indexOf(q) >= 0 || (r.wid || '').toLowerCase().indexOf(q) >= 0);
   const res = $('#wxAddRes'); if (!res) return;
   res.innerHTML = `<div class="wx-addh">${q ? '搜索结果' : '可能认识的人'}</div>` +
-    (hit ? `<button class="wx-row" id="wxAddPeer"><span class="wx-av" style="width:40px;height:40px">${avatarHTML({ name: nm, avatar: p.avatar })}</span><span class="wx-lb" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px">${esc(nm)}<i style="font-size:.72rem;color:var(--ink3);font-style:normal">微信号：${esc(pw)}</i></span><span class="wx-addbtn">添加</span></button>`
+    (rows.length ? rows.map(r => `<button class="wx-row" ${r.added ? 'disabled' : `data-addcid="${r.c.id}"`}>
+      <span class="wx-av" style="width:40px;height:40px">${avatarHTML({ name: r.nm, avatar: r.av })}</span>
+      <span class="wx-lb" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px">${esc(r.nm)}<i style="font-size:.72rem;color:var(--ink3);font-style:normal">微信号：${esc(r.wid)}${r.st ? ' · ' + esc(r.st) : ''}</i></span>
+      ${r.added ? '<span style="font-size:.78rem;color:var(--ink3)">已添加</span>' : '<span class="wx-addbtn">添加</span>'}
+    </button>`).join('')
       : `<div class="wx-sr-empty" style="padding:26px 0;text-align:center;color:var(--ink3)">没有找到这个人</div>`);
 }
 function addPeerFriend() {
   const s = state.settings;
+  let ac = null; try { ac = activeContact(); } catch (e) {}
+  if (ac && ac.fr === false && !ac.everAdded && isPeerFriend()) {
+    toast('已发送好友申请');
+    setTimeout(() => {
+      try {
+        ac.fr = true; ac.everAdded = true; save(); try { saveNow(); } catch (e) {}
+        sysMsg('你们已经是好友了，可以开始聊天了。');
+        try { renderWxContacts(); renderWxAdd(); renderWx(); } catch (e) {}
+        toast('对方通过了你的朋友验证');
+      } catch (e) {}
+    }, 2500);
+    return;
+  }
   if (isPeerFriend()) { toast('你们已经是好友了，直接聊吧'); openWxTab('contacts'); return; }
   if (s.blockedByMe) {
     s.blockedByMe = false; s.peerBlockApply = false; clearTimeout(peerApplyT);
@@ -14285,7 +14353,11 @@ function exportChatTxt() {
 
 /* ---------------- 回复引擎 ---------------- */
 function activeCards() {
-  return state.cards.filter(c => !c.blocked && !((state.groups.find(g => g.name === c.group) || {}).blocked));
+  let acId = null;
+  try { acId = activeContactId(); } catch (e) {}
+  return state.cards.filter(c => !c.blocked
+    && !((state.groups.find(g => g.name === c.group) || {}).blocked)
+    && (!c.own || c.own === acId));
 }
 function isSleepyLine(t) { return /睡|晚安|闭眼|困|熬夜|躺下|歇着|床上|被子|晚安/.test(String(t || '')); }
 function inSleepWindow() {
@@ -15322,7 +15394,7 @@ function fileToDataURL(f) {
 }
 async function preloadMedia() {
   const ids = [];
-  (state.messages || []).forEach(m => {
+  ((state && state.messages) || []).forEach(m => {
     ['img', 'vid'].forEach(k => { const v = m[k]; if (typeof v === 'string' && v.indexOf('idb:') === 0 && !MEDIA_CACHE.has(v)) ids.push(v); });
   });
   for (let i = 0; i < ids.length; i++) {
@@ -15472,7 +15544,7 @@ function renderCards() {
     <div class="crow ${cardView.select ? 'sel' : ''} ${c.blocked ? 'blk' : ''}" data-cid="${c.id}">
       ${cardView.select ? `<span class="ck ${cardView.sel.has(c.id) ? 'on' : ''}">${checkSvg}</span>` : ''}
       <div class="ctext">${esc(c.text)}</div>
-      <div class="cmeta">${(() => { const u = c.uses || 0; const lv = u >= 15 ? '精通' : u >= 5 ? '熟练' : u > 0 ? '初学' : '未用'; return `<span class="cfam ${u >= 15 ? 'm' : u >= 5 ? 's' : ''}">${lv} ${u}</span>`; })()}${c.blocked ? muteSvg : ''}</div>
+      <div class="cmeta"><button class="cown" data-cown="${c.id}" style="font-size:.62rem;border-radius:5px;padding:0 4px;border:1px solid ${c.own ? 'rgba(7,193,96,.45)' : 'var(--line)'};color:${c.own ? '#07C160' : 'var(--ink3)'}">${c.own ? '专属' : '共用'}</button>${(() => { const u = c.uses || 0; const lv = u >= 15 ? '精通' : u >= 5 ? '熟练' : u > 0 ? '初学' : '未用'; return `<span class="cfam ${u >= 15 ? 'm' : u >= 5 ? 's' : ''}">${lv} ${u}</span>`; })()}${c.blocked ? muteSvg : ''}</div>
     </div>`).join('') + (list.length > 300 ? `<div class="empty">还有 ${list.length - 300} 张，搜索或切分组查看</div>` : '') : emptyHint;
 
   const selbar = $('#selbar');
@@ -15877,13 +15949,33 @@ function renderRoleContacts() {
   const box = $('#roleContacts'); if (!box) return;
   ensureContacts();
   const act = activeContactId();
+  const key = state.contacts.map(c => [c.id, c.name, c.status || '', c.sign || '', c.fr ? 1 : 0].join('~')).join('|') + '#' + act;
+  if (window.__rcKey === key && box.dataset.k === key) return;
+  window.__rcKey = key; box.dataset.k = key;
   box.innerHTML = state.contacts.map(c => {
     const on = c.id === act;
     const cNm = on ? (state.settings.peer.name || c.name) : c.name;
     const cAv = on ? state.settings.peer.avatar : c.avatar;
-    return `<div class="row mrow"><span class="avatar md">${cAv ? `<img src="${cAv}" alt="">` : esc((cNm || '他').trim().charAt(0))}</span>
-      <span class="flex" style="font-size:.92rem">${esc(cNm)}${on ? ' <span style="color:var(--ink3);font-size:.74rem">当前</span>' : ''}</span>
-      <button class="role-erase" data-roleerase="${c.id}" style="color:#E1504B;font-size:.82rem;padding:6px 10px">抹去</button></div>`;
+    const cSt = on ? (state.settings.peerStatus || '') : (c.status || '');
+    const cSg = on ? (state.settings.peerSign || '') : (c.sign || '');
+    const av = on
+      ? `<button class="avatar lg avatar-btn" id="peerAvBtn" aria-label="换头像">${cAv ? `<img src="${cAv}" alt="">` : PLUS_SVG}</button>`
+      : `<span class="avatar lg" style="display:block">${cAv ? `<img src="${cAv}" alt="">` : esc((cNm || '他').trim().charAt(0))}</span>`;
+    const nm = on
+      ? `<input class="inp flex" id="peerName" placeholder="名字" maxlength="16" value="` + (cNm || '').replace(/"/g, '&quot;') + `">`
+      : `<span class="flex" style="font-size:.95rem;font-weight:500">${esc(cNm)}</span>`;
+    const st = on
+      ? `<button class="inp flex" id="peerStatusBtn" style="text-align:right">${esc(cSt || '未设置')}</button>`
+      : `<span class="flex" style="text-align:right;font-size:.86rem;color:${cSt ? 'var(--ink2)' : 'var(--ink3)'}">${esc(cSt || '未设置')}</span>`;
+    const sg = on
+      ? `<button class="inp flex" id="peerSignBtn" style="text-align:right">${esc(cSg || '未设置')}</button>`
+      : `<span class="flex" style="text-align:right;font-size:.86rem;color:${cSg ? 'var(--ink2)' : 'var(--ink3)'}">${esc(cSg || '未设置')}</span>`;
+    return `<div class="card role-card" ${on ? '' : 'data-rolepick="' + c.id + '"'} style="margin-bottom:10px">
+      <div class="row avrow">${av}${nm}<button class="role-erase" data-roleerase="${c.id}" style="color:#E1504B;font-size:.82rem;padding:6px 10px">抹去</button></div>
+      <div class="row"><span class="lb">状态</span>${st}</div>
+      <div class="row"><span class="lb">个性签名</span>${sg}</div>
+      ${on ? '' : '<div class="row"><span class="lb" style="color:var(--ink3);font-size:.74rem">点这张卡片切到这个角色</span></div>'}
+    </div>`;
   }).join('');
 }
 function eraseContact(id) {
@@ -15908,8 +16000,9 @@ function eraseContact(id) {
 function renderRoles() {
   if (!state) return;
   const s = state.settings;
-  $('#peerAvBtn').innerHTML = s.peer.avatar ? `<img src="${s.peer.avatar}" alt="">` : PLUS_SVG;
-  $('#meAvBtn').innerHTML = s.me.avatar ? `<img src="${s.me.avatar}" alt="">` : PLUS_SVG;
+  try { renderRoleContacts(); } catch (e) {}
+  const pab = $('#peerAvBtn'); if (pab) pab.innerHTML = s.peer.avatar ? `<img src="${s.peer.avatar}" alt="">` : PLUS_SVG;
+  const mab = $('#meAvBtn'); if (mab) mab.innerHTML = s.me.avatar ? `<img src="${s.me.avatar}" alt="">` : PLUS_SVG;
   if ($('#peerName') !== document.activeElement) $('#peerName').value = s.peer.name || '';
   if ($('#meName') !== document.activeElement) $('#meName').value = s.me.name || '';
   const pb = $('#peerStatusBtn'), mb = $('#meStatusBtn');
@@ -15919,7 +16012,6 @@ function renderRoles() {
   if (psg) psg.textContent = s.peerSign || '未设置';
   if (msg) msg.textContent = s.mySign || '未设置';
   try { renderMomentSign(); } catch (e) {}
-  try { renderRoleContacts(); } catch (e) {}
   $('#memberList').innerHTML = state.members.map(m => `
     <div class="row mrow" data-mid="${m.id}">
       <button class="avatar md avatar-btn" data-mav="${m.id}">${m.avatar ? `<img src="${m.avatar}" alt="">` : PLUS_SVG}</button>
@@ -16016,7 +16108,8 @@ function openAvatarSheet(title, getName, getCur, setCur) {
     setCur(u); refresh(u); toast('已更换');
   };
 }
-$('#peerAvBtn').addEventListener('click', () => {
+document.addEventListener('click', e => {
+  if (!e.target.closest('#peerAvBtn')) return;
   openAvatarSheet('对方头像',
     () => state.settings.peer.name,
     () => state.settings.peer.avatar,
@@ -16028,7 +16121,13 @@ $('#meAvBtn').addEventListener('click', () => {
     () => state.settings.me.avatar,
     v => { state.settings.me.avatar = v; save(); renderRoles(); if (curApp === 'chat') renderChat(); });
 });
-$('#peerName').addEventListener('input', e => { state.settings.peer.name = e.target.value; save(); renderChatHeader(); if (curApp === 'chat') renderChat(); });
+document.addEventListener('input', e => {
+  if (!e.target || e.target.id !== 'peerName') return;
+  state.settings.peer.name = e.target.value;
+  try { const ac = activeContact(); if (ac) ac.name = e.target.value; } catch (_) {}
+  save(); renderChatHeader();
+  try { renderChat(); } catch (_) {}
+});
 
 $('#meName').addEventListener('input', e => { state.settings.me.name = e.target.value; save(); if (curApp === 'chat') renderChat(); });
 $('#memberList').addEventListener('click', e => {
@@ -16138,10 +16237,10 @@ $('#plBgUp').addEventListener('click', () => {
 $('#plBgRm').addEventListener('click', () => { state.settings.mus.bg = ''; save(); applyLook(); });
 $('#bgUp').addEventListener('click', () => {
   pickFile('image/*', async f => {
-    try { state.settings.bg = await compressImage(f, 1000, 'image/jpeg', 0.8); save(); applyLook(); } catch (e) { toast('图片读取失败'); }
+    try { state.settings.bg = await compressImage(f, 1000, 'image/jpeg', 0.8); save(); try { const ac = activeContact(); if (ac) ac.bg = state.settings.bg; } catch (e) {} applyLook(); } catch (e) { toast('图片读取失败'); }
   });
 });
-$('#bgRm').addEventListener('click', () => { state.settings.bg = null; save(); applyLook(); });
+$('#bgRm').addEventListener('click', () => { state.settings.bg = null; save(); try { const ac = activeContact(); if (ac) ac.bg = null; } catch (e) {} applyLook(); });
 
 /* ---------------- 数据 ---------------- */
 $('#btnExportAll').addEventListener('click', () => {
