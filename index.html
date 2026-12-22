@@ -2606,6 +2606,15 @@ html.cv-doc body{background:transparent}
             <div class="rowtop"><span class="lb">他也会发 emoji 的概率</span><span class="out" data-out="emoProb" data-unit="%"></span></div>
             <input type="range" min="0" max="100" step="1" data-bind="emoProb">
           </div>
+          <div class="row col">
+            <div class="rowtop"><span class="lb">他发 emoji 一次发几个</span></div>
+            <div class="seg flex" data-radio="emoCount">
+              <button class="flex" data-v="1">1 个</button>
+              <button class="flex" data-v="2">2 个</button>
+              <button class="flex" data-v="3">3 个</button>
+              <button class="flex" data-v="rand">随机</button>
+            </div>
+          </div>
           <button class="btn ghost wide" id="stkShot">让他现在发个表情包</button>
         </div>
       </section>
@@ -3641,7 +3650,7 @@ const DEFAULTS = {
     typingOn: true, typingText: '对方正在输入…',
     delayMin: 1, delayMax: 5, countMin: 1, countMax: 3,
     proactiveOn: true, proactiveMin: 45, proactiveMax: 150,
-    applyTimes: 3, applyLoop: false, applyCount: 0, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 4, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
+    applyTimes: 3, applyLoop: false, applyCount: 0, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 4, emoCount: '1', myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
     noReplyOn: false, noReplyProb: 30,
     quoteOn: false, quoteProb: 60,
     letterOn: true, letterProb: 6,
@@ -4254,6 +4263,7 @@ function syncControls() {
     if (S.invVidProb == null) S.invVidProb = 3;
     if (S.emoProb == null) S.emoProb = 4;
     if (S.stkProb == null) S.stkProb = 5;
+    if (S.emoCount == null) S.emoCount = '1';
   } catch (e) {}
   try { if ($('#stPoolList')) renderStPool(); } catch (e) {}
   $$('[data-sw]').forEach(b => b.classList.toggle('on', !!getVal(b.dataset.sw)));
@@ -13095,9 +13105,14 @@ function triggerReply(source) {
 
   if (source !== 'speak' && freqCd('emo', 30) && Math.random() * 100 < (s.emoProb == null ? 4 : +s.emoProb)) {
     freqMark('emo');
-    const n2 = rndInt(1, 3);
-    let es = '';
-    for (let i = 0; i < n2; i++) es += EMOJI_ALL[rndInt(0, EMOJI_ALL.length - 1)];
+    const ec = String(s.emoCount == null ? '1' : s.emoCount);
+    const n2 = ec === 'rand' ? rndInt(1, 3) : Math.max(1, Math.min(3, parseInt(ec, 10) || 1));
+    let es = '', ei = [];
+    for (let i = 0; i < n2; i++) {
+      let k2 = 0, em = '';
+      do { em = EMOJI_ALL[rndInt(0, EMOJI_ALL.length - 1)]; k2++; } while (ei.indexOf(em) >= 0 && k2 < 12);
+      ei.push(em); es += em;
+    }
     replyTimers.push(setTimeout(() => {
       typing.on = false; typing.who = null; replying = false;
       deliver(es); finishReply();
@@ -15256,12 +15271,16 @@ document.addEventListener('click', e => {
 [data-theme="dark"] .pm-go{color:#9A9A9F}
 .pm-b:active{opacity:.5}
 /* ---- 位置卡片（随主题：浅色白卡 / 深色黑卡） ---- */
-.locb{display:block;width:236px;max-width:100%;border-radius:6px;overflow:hidden;background:var(--wx-bub,#fff);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.locb{display:block;width:236px;max-width:100%;border-radius:6px;overflow:hidden;background:#FFFFFF;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .locb-hd{padding:11px 12px 10px}
-.locb-t{font-size:15px;line-height:1.35;font-weight:500;color:var(--wx-bub-ink,#191919);word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.locb-a{font-size:12px;line-height:1.4;color:var(--wx-nm,#8C8C8C);margin-top:3px;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.locb-map{position:relative;height:118px;background:#DDE3E8;overflow:hidden}
-[data-theme="dark"] .locb-map{background:#1B1E22}
+.locb-t{font-size:15px;line-height:1.35;font-weight:500;color:#191919;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.locb-a{font-size:12px;line-height:1.4;color:#8C8C8C;margin-top:3px;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.locb-map{position:relative;height:118px;background:#DDE3E8;overflow:hidden;border-top:1px solid rgba(0,0,0,.05)}
+[data-theme="dark"] .locb-map{background:#1B1E22;border-top-color:rgba(255,255,255,.06)}
+[data-theme="dark"] .locb{background:#2C2C2C}
+[data-theme="dark"] .locb-t{color:#EDEDED}
+[data-theme="dark"] .locb-a{color:#9A9A9A}
+[data-theme="dark"] .locb-src{background:rgba(58,58,58,.92);color:#DADADA}
 .locb-map img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-drag:none}
 [data-theme="dark"] .locb-map img{filter:invert(1) hue-rotate(180deg) brightness(.86) contrast(.92)}
 .locb-pin{position:absolute;left:50%;top:46%;width:19px;height:19px;margin:-10px 0 0 -9.5px;border-radius:50%;background:#2BB35F;box-shadow:0 0 0 3px rgba(43,179,95,.25),0 2px 5px rgba(0,0,0,.35)}
@@ -15279,7 +15298,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k261';
+window.__BUILD = '20261227k262';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
