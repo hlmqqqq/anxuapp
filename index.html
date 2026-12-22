@@ -1193,6 +1193,9 @@ body.ep-open #btnSend{display:none!important}
 .call-btn.green i{background:#07C160}
 .call-btn.gray i{background:rgba(255,255,255,.18)}
 .call-btn.gray.on i{background:#fff;color:#16181C}
+.call-btn.gray.muted i{background:rgba(255,255,255,.18);color:#fff}
+.call-btn i{position:relative}
+.call-btn .slash{position:absolute;left:50%;top:50%;width:34px;height:2.6px;margin:-1.3px 0 0 -17px;background:#FA4141;border-radius:2px;transform:rotate(-45deg);box-shadow:0 0 0 1.5px rgba(0,0,0,.45)}
 .callrec{display:inline-flex;align-items:center;gap:5px}
 .callrec svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
@@ -1926,7 +1929,9 @@ body.ep-open #btnSend{display:none!important}
 html.cv-doc{background-image:var(--cvUrl);background-size:cover;background-position:center center;background-repeat:no-repeat;background-color:#000}
 html.cv-doc body{background:transparent}
 .cv-scene.on{opacity:1}
-.cv-fig{position:absolute;inset:0;height:100%!important;width:100%!important;transform:none;background-size:contain;background-repeat:no-repeat;background-position:center center;pointer-events:none;image-rendering:-webkit-optimize-contrast}
+.cv-fig{position:absolute;inset:0;height:100%!important;width:100%!important;transform:none;background-size:contain;background-repeat:no-repeat;background-position:center center;pointer-events:none;image-rendering:-webkit-optimize-contrast;touch-action:none;transform-origin:50% 62%}
+#callScr.vid .cv-fig{pointer-events:auto;animation:cvBreath 13s ease-in-out infinite}
+@keyframes cvBreath{0%{transform:scale(1)}50%{transform:scale(1.022)}100%{transform:scale(1)}}
 .cfam{display:inline-block;padding:1px 6px;border-radius:7px;font-size:.62rem;background:rgba(120,130,145,.16);color:var(--muted);letter-spacing:.02em}
 .cfam.s{background:rgba(90,170,255,.16);color:#5AAEFF}
 .cfam.m{background:rgba(232,181,74,.18);color:#D8A63C}
@@ -13429,6 +13434,44 @@ function renderCvScene() {
   } else { fg.style.display = 'none'; }
 
 }
+/* 视频里的人物可以双指缩放、单指拖动、双击缩小看全身 */
+(function cvFigGestures(){
+  const area = document.getElementById('callScr'), fg = document.getElementById('cvFig');
+  if (!area || !fg) return;
+  let sc = 1, tx = 0, ty = 0, mode = 0, d0 = 1, s0 = 1, px = 0, py = 0, x0 = 0, y0 = 0, lastT = 0;
+  const apply = () => { fg.style.scale = sc; fg.style.translate = tx + 'px ' + ty + 'px'; };
+  const near = t => !!(t && t.closest && t.closest('.call-acts, .call-wrap, .cv-chat, .cc-panel, .cv-top, #callMiniBtn'));
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  area.addEventListener('touchstart', e => {
+    if (!call || call.kind !== 'video' || near(e.target)) return;
+    if (e.touches.length === 2) { mode = 2; d0 = dist(e.touches) || 1; s0 = sc; }
+    else if (e.touches.length === 1) { mode = 1; px = e.touches[0].clientX; py = e.touches[0].clientY; x0 = tx; y0 = ty; }
+  }, { passive: true });
+  area.addEventListener('touchmove', e => {
+    if (!mode) return;
+    if (mode === 2 && e.touches.length === 2) {
+      sc = Math.min(1.9, Math.max(0.5, s0 * (dist(e.touches) / d0))); apply();
+    } else if (mode === 1 && e.touches.length === 1 && sc > 1.02) {
+      const mx = Math.min(140, Math.max(-140, x0 + (e.touches[0].clientX - px)));
+      const my = Math.min(180, Math.max(-180, y0 + (e.touches[0].clientY - py)));
+      tx = mx; ty = my; apply();
+    }
+  }, { passive: true });
+  const settle = e => {
+    if (e.touches && e.touches.length === 1) { mode = 1; px = e.touches[0].clientX; py = e.touches[0].clientY; x0 = tx; y0 = ty; }
+    else if (!e.touches || !e.touches.length) mode = 0;
+  };
+  area.addEventListener('touchend', e => {
+    if (!call || call.kind !== 'video' || near(e.target)) { settle(e); return; }
+    if (!e.touches.length) {
+      const now = Date.now();
+      if (now - lastT < 320) { sc = sc > 0.86 ? 0.68 : 1; tx = 0; ty = 0; apply(); lastT = 0; }
+      else lastT = now;
+    }
+    settle(e);
+  }, { passive: true });
+  area.addEventListener('touchcancel', settle, { passive: true });
+})();
 function renderCall() {
   const scr = $('#callScr'); if (!scr || !scr.classList.contains('on')) return;
   const p = callPeerInfo();
@@ -13478,8 +13521,8 @@ function renderCall() {
   } else if (call.state === 'active') {
     const a0 = call.activeAt || call.t0; st.textContent = callDurText((Date.now() - a0) / 1000);
     if (isVid) { const tt = $('#cvTitle'); if (tt) tt.textContent = '视频通话 · ' + callDurText((Date.now() - a0) / 1000); }
-    if (isVid) acts.innerHTML = btn('flip', 'gray' + (call.flip ? ' on' : ''), svg.cam, '翻转') + btn('hang', 'red', svg.hang, '挂断') + btn('mute', 'gray' + (call.muted ? ' on' : ''), svg.mic, call.muted ? '已静音' : '静音') + btn('chat', 'gray' + (ccUnread ? ' on' : ''), svg.msg, '聊天' + (ccUnread ? `<span class="cc-dot">${ccUnread}</span>` : ''));
-    else acts.innerHTML = btn('mute', 'gray' + (call.muted ? ' on' : ''), svg.mic, call.muted ? '已静音' : '静音') + btn('hang', 'red', svg.hang, '挂断');
+    if (isVid) acts.innerHTML = btn('flip', 'gray' + (call.flip ? ' on' : ''), svg.cam, '翻转') + btn('hang', 'red', svg.hang, '挂断') + btn('mute', 'gray' + (call.muted ? ' muted' : ''), svg.mic + (call.muted ? '<b class="slash"></b>' : ''), call.muted ? '已静音' : '静音') + btn('chat', 'gray' + (ccUnread ? ' on' : ''), svg.msg, '聊天' + (ccUnread ? `<span class="cc-dot">${ccUnread}</span>` : ''));
+    else acts.innerHTML = btn('mute', 'gray' + (call.muted ? ' muted' : ''), svg.mic + (call.muted ? '<b class="slash"></b>' : ''), call.muted ? '已静音' : '静音') + btn('hang', 'red', svg.hang, '挂断');
   }
 }
 /* ---- 通话中打字聊天：他也只说字卡 ---- */
@@ -13658,6 +13701,7 @@ function startCall(dir, ckind) {
   try { closeMsgMenu(); } catch (e) {}
   try { closeSheet(); } catch (e) {}
   call = { dir, kind: ckind === 'video' ? 'video' : 'voice', state: dir === 'in' ? 'ringing' : 'calling', t0: Date.now(), activeAt: 0, muted: false, speaker: false, flip: false };
+  try { const fg0 = document.getElementById('cvFig'); if (fg0) { fg0.style.scale = ''; fg0.style.translate = ''; } } catch (e) {}
   $('#callScr').classList.add('on');
   try { $('#callScr').classList.remove('mini'); $('#callScr').style.left = ''; $('#callScr').style.top = ''; $('#callScr').style.right = ''; $('#callScr').style.bottom = ''; } catch (e) {}
   renderCall();
@@ -15318,7 +15362,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k276';
+window.__BUILD = '20261227k278';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
