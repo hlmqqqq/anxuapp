@@ -2509,6 +2509,10 @@ html.cv-doc body{background:transparent}
           </div>
           <div class="row"><span class="lb">他很少会主动挂；调到 0 就是一直打下去，只能你手动挂</span></div>
           <div class="row col">
+            <div class="rowtop"><span class="lb">你打过去、他接通后直接挂断的概率</span><span class="out" data-out="dialHangProb" data-unit="%"></span></div>
+            <input type="range" min="0" max="100" step="1" data-bind="dialHangProb">
+          </div>
+          <div class="row col">
             <div class="rowtop"><span class="lb">他主动约我一起看的概率</span><span class="out" data-out="invVidProb" data-unit="%"></span></div>
             <input type="range" min="0" max="100" step="1" data-bind="invVidProb">
           </div>
@@ -3662,7 +3666,7 @@ const DEFAULTS = {
     typingOn: true, typingText: '对方正在输入…',
     delayMin: 1, delayMax: 5, countMin: 1, countMax: 3,
     proactiveOn: true, proactiveMin: 45, proactiveMax: 150,
-    applyTimes: 3, applyLoop: false, applyCount: 0, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 2, emoCount: 'rand', emoRand: 1, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
+    applyTimes: 3, applyLoop: false, applyCount: 0, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, dialHangProb: 25, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 2, emoCount: 'rand', emoRand: 1, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
     noReplyOn: false, noReplyProb: 30,
     quoteOn: false, quoteProb: 60,
     letterOn: true, letterProb: 6,
@@ -4215,7 +4219,7 @@ function applyLook() {
 }
 
 /* ---------------- 设置读写 ---------------- */
-const LIMITS = { delayMin: [0, 120], delayMax: [0, 120], countMin: [1, 5], countMax: [1, 5], proactiveMin: [1, 240], proactiveMax: [1, 240], callMin: [5, 240], patProb: [0, 100], patBackProb: [0, 100], rmProb: [0, 100], rmMin: [10, 240], stMin: [1, 1440], stMax: [1, 1440], lockProb: [0, 100], lockIgnoreProb: [0, 100], payProb: [0, 100], callProb: [0, 100], hangMin: [1, 240], hangMax: [1, 240], hangProb: [0, 100], roomReqSec: [5, 120], roomAgreeProb: [0, 100], videoProb: [0, 100], answerProb: [0, 100], checkProb: [0, 100], checkShotProb: [0, 100], forceProb: [0, 100], keepLockProb: [0, 100], angryProb: [0, 100], ckIgnoreProb: [0, 100], applyMin: [1, 180], applyMax: [1, 60], applyProb: [0, 100], applyTimes: [0, 9], invVidProb: [0, 100], invMusProb: [0, 100], patReplyProb: [0, 100], emoProb: [0, 100], stkProb: [0, 100], momProb: [0, 100], momImgProb: [0, 100], momGap: [0, 1440], momLikeProb: [0, 100], momCmtProb: [0, 100], momReplyProb: [0, 100] };
+const LIMITS = { delayMin: [0, 120], delayMax: [0, 120], countMin: [1, 5], countMax: [1, 5], proactiveMin: [1, 240], proactiveMax: [1, 240], callMin: [5, 240], patProb: [0, 100], patBackProb: [0, 100], rmProb: [0, 100], rmMin: [10, 240], stMin: [1, 1440], stMax: [1, 1440], lockProb: [0, 100], lockIgnoreProb: [0, 100], payProb: [0, 100], callProb: [0, 100], hangMin: [1, 240], hangMax: [1, 240], hangProb: [0, 100], dialHangProb: [0, 100], roomReqSec: [5, 120], roomAgreeProb: [0, 100], videoProb: [0, 100], answerProb: [0, 100], checkProb: [0, 100], checkShotProb: [0, 100], forceProb: [0, 100], keepLockProb: [0, 100], angryProb: [0, 100], ckIgnoreProb: [0, 100], applyMin: [1, 180], applyMax: [1, 60], applyProb: [0, 100], applyTimes: [0, 9], invVidProb: [0, 100], invMusProb: [0, 100], patReplyProb: [0, 100], emoProb: [0, 100], stkProb: [0, 100], momProb: [0, 100], momImgProb: [0, 100], momGap: [0, 1440], momLikeProb: [0, 100], momCmtProb: [0, 100], momReplyProb: [0, 100] };
 function getVal(k) { return state.settings[k]; }
 function setSetting(key, val) {
   const s = state.settings;
@@ -13697,6 +13701,20 @@ function answerCall() {
     renderCall();
   }, 500);
   scheduleCallHang();
+  /* 你打过去：按概率他接起来之后很快就挂掉 */
+  try {
+    if (call && call.dir === 'out') {
+      const dp = state.settings.dialHangProb == null ? 25 : +state.settings.dialHangProb;
+      if (Math.random() * 100 < dp) {
+        clearTimeout(callDropTimer);
+        callDropTimer = setTimeout(() => {
+          if (!call || call.state !== 'active') return;
+          try { toast('对方已挂断'); } catch (e) {}
+          try { endCall('peer_end'); } catch (e) {}
+        }, rndInt(3, 14) * 1000);
+      }
+    }
+  } catch (e) {}
 }
 /* 他会不会先挂断、多久后挂：可以调，概率 0 就一直打下去 */
 function scheduleCallHang() {
@@ -13716,8 +13734,10 @@ function scheduleCallHang() {
     scheduleCallHang();
   }, rndInt(1500, 3600) * 1000);
 }
+let callDropTimer = null;
 function endCall(reason) {
   if (!call) return;
+  clearTimeout(callDropTimer); callDropTimer = null;
   const c = call; call = null;
   clearTimeout(callRingTimer); clearTimeout(callActTimer); clearInterval(callTick);
   callRingTimer = null; callActTimer = null; callTick = null;
@@ -15461,7 +15481,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k288';
+window.__BUILD = '20261227k289';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
