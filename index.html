@@ -13048,13 +13048,44 @@ function syncActiveContact() {
               blockedByMe: !!state.settings.blockedByMe, blockedByPeer: !!state.settings.blockedByPeer };
   if (!state.threadStore) state.threadStore = {};
 }
+/* 每个角色自己的一整套：朋友圈、信、他的收藏、塔罗、收藏夹、名字池、状态池… */
+const ROLE_ST_KEYS = ['moments', 'letters', 'peerPhotos', 'tarots', 'favs', 'sounds'];
+const ROLE_SET_KEYS = ['peerNamePool', 'peerPrevName', 'peerCover', 'peerLikeName', 'statusPool', 'peerFav', 'peerFavs', 'peerSignText'];
+function roleDefault(k) {
+  if (k === 'moments' || k === 'letters' || k === 'peerPhotos' || k === 'tarots' || k === 'peerFavs') return [];
+  if (k === 'favs') return {};
+  if (k === 'sounds') return {};
+  if (k === 'statusPool' || k === 'peerNamePool') return [];
+  if (k === 'peerCover' || k === 'peerLikeName' || k === 'peerPrevName' || k === 'peerFav') return '';
+  return undefined;
+}
+function roleSnapshot() {
+  const st = {}, se = {};
+  ROLE_ST_KEYS.forEach(k => { st[k] = state[k]; });
+  ROLE_SET_KEYS.forEach(k => { se[k] = state.settings[k]; });
+  st.moUnread = !!state.moUnread;
+  return { st, se };
+}
+function roleRestore(c) {
+  const pack = (c && c.pack) || {};
+  const st = pack.st || {}, se = pack.se || {};
+  ROLE_ST_KEYS.forEach(k => {
+    const v = st[k];
+    state[k] = (v === undefined || v === null) ? roleDefault(k) : v;
+  });
+  state.moUnread = !!st.moUnread;
+  ROLE_SET_KEYS.forEach(k => {
+    const v = se[k];
+    state.settings[k] = (v === undefined) ? roleDefault(k) : v;
+  });
+}
 function switchContact(id, open) {
   ensureContacts();
   const t = contactById(id); if (!t) return;
   if (id !== activeContactId()) {
     try {
       syncActiveContact();
-      const cur = activeContact(); if (cur) cur.bg = state.settings.bg || null;
+      const cur = activeContact(); if (cur) { cur.bg = state.settings.bg || null; cur.pack = roleSnapshot(); }
     } catch (e) {}
     state.threadStore[activeContactId()] = state.messages || [];
     state.activeCid = id;
@@ -13063,6 +13094,7 @@ function switchContact(id, open) {
     state.settings.peerStatus = t.status || '';
     state.settings.peerSign = t.sign || '';
     state.settings.bg = t.bg || null;
+    try { roleRestore(t); } catch (e) {}
     const _f = t.flags || {};
     state.settings.deletedByMe = !!_f.deletedByMe; state.settings.deletedByPeer = !!_f.deletedByPeer;
     state.settings.blockedByMe = !!_f.blockedByMe; state.settings.blockedByPeer = !!_f.blockedByPeer;
