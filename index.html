@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="安叙">
 <meta name="format-detection" content="telephone=no">
 <title>安叙</title>
@@ -24,6 +24,11 @@
 </style>
 <style id="bubbleCSS"></style>
 <style>
+
+/* 全屏铺满：状态栏（时间/电量）浮在内容上，用一条很淡的渐隐当底 */
+#sbShade{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 4px);pointer-events:none;z-index:9;
+  background:linear-gradient(180deg,rgba(0,0,0,.46) 0%,rgba(0,0,0,.30) 55%,rgba(0,0,0,0) 100%)}
+[data-theme="dark"] #sbShade{background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.32) 55%,rgba(0,0,0,0) 100%)}
 /* ========== 基础与主题 ========== */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 :root{
@@ -2120,6 +2125,7 @@ html.cv-doc body{background:transparent}
 </style>
 </head>
 <body>
+<div id="sbShade" aria-hidden="true"></div>
 <div id="phone">
 
   <div id="wall" aria-hidden="true"><i></i></div>
@@ -15682,7 +15688,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k294';
+window.__BUILD = '20261227k295';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
