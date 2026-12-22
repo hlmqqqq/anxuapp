@@ -7517,7 +7517,6 @@ function renderChatDetail() {
   const me = s.me || {};
   const box = $('#cdMembers');
   if (box) box.innerHTML = `
-    <button class="cd-m"><span class="cd-av">${avatarHTML({ name: me.name || '我', avatar: me.avatar })}</span><span class="cd-nm">${esc(me.name || '我')}</span></button>
     <button class="cd-m" id="cdPeer"><span class="cd-av">${avatarHTML({ name: nm, avatar: s.peer.avatar })}</span><span class="cd-nm">${esc(nm)}</span></button>` +
     mem.map(m => `<button class="cd-m" data-cdmem="${m.id}"><span class="cd-av">${avatarHTML({ name: m.name, avatar: m.avatar })}</span><span class="cd-nm">${esc(m.name)}</span></button>`).join('') +
     `<button class="cd-add" id="cdAdd" aria-label="添加"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>`;
