@@ -13145,6 +13145,7 @@ function triggerReply(source) {
 
   let delay = Math.max(300, rndInt(Math.max(0, s.delayMin), Math.max(1, s.delayMax)) * 1000);
 
+  let emoSuffix = '';
   if (source !== 'speak' && freqCd('emo', 30) && Math.random() * 100 < (s.emoProb == null ? 4 : +s.emoProb)) {
     freqMark('emo');
     const ec = String(s.emoCount == null ? 'rand' : s.emoCount);
@@ -13156,11 +13157,15 @@ function triggerReply(source) {
       do { em = EMOJI_ALL[rndInt(0, EMOJI_ALL.length - 1)]; k2++; } while (ei.indexOf(em) >= 0 && k2 < 12);
       ei.push(em); es += em;
     }
-    replyTimers.push(setTimeout(() => {
-      typing.on = false; typing.who = null; replying = false;
-      deliver(es); finishReply();
-    }, delay));
-    return true;
+    // 多数时候 emoji 跟着文字一起发（贴在正文末尾），偶尔单独一条
+    if (Math.random() < 0.7) { emoSuffix = es; }
+    else {
+      replyTimers.push(setTimeout(() => {
+        typing.on = false; typing.who = null; replying = false;
+        deliver(es); finishReply();
+      }, delay));
+      return true;
+    }
   }
   const stks = allStickers();
   if (source !== 'speak' && stks.length && freqCd('stk', 30) && Math.random() * 100 < (s.stkProb == null ? 5 : +s.stkProb)) {
@@ -13188,7 +13193,7 @@ function triggerReply(source) {
         const cs = pickCards(rndInt(2, 3));
         cs.forEach(c => { c.uses = (c.uses || 0) + 1; });
         const joined = cs.map(c => String(c.text || '').replace(/[。，、！？…～；;,.!?\s]+$/g, '')).filter(Boolean).join('，') + '。';
-        deliver(joined, cs[0] && cs[0].id);
+        deliver(joined + (i === rounds - 1 ? emoSuffix : ''), cs[0] && cs[0].id);
         if (i === rounds - 1) {
           replying = false;
           replyTimers.push(setTimeout(() => { typing.on = false; typing.who = null; renderChat(); finishReply(); }, 500));
@@ -13202,7 +13207,7 @@ function triggerReply(source) {
   if (s.chainOn) {
     replyTimers.push(setTimeout(() => {
       typing.on = false; typing.who = null; replying = false;
-      deliver(picked.map(c => c.text).join(randSep()), picked[0] && picked[0].id);
+      deliver(picked.map(c => c.text).join(randSep()) + emoSuffix, picked[0] && picked[0].id);
       finishReply();
     }, delay));
   } else {
@@ -13211,7 +13216,7 @@ function triggerReply(source) {
       const last = i === picked.length - 1;
       replyTimers.push(setTimeout(() => {
         if (s.typingOn && !typing.on) { typing.on = true; typing.who = pickTypingWho(); }
-        deliver(c.text, c.id);
+        deliver(c.text + (last ? emoSuffix : ''), c.id);
         if (last) {
           replying = false;
           replyTimers.push(setTimeout(() => { typing.on = false; typing.who = null; renderChat(); finishReply(); }, 500));
@@ -15349,7 +15354,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k268';
+window.__BUILD = '20261227k269';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
