@@ -15676,7 +15676,26 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k306';
+window.__BUILD = '20261227k307';
+/* 兜底：只要聊天区里有任何新增内容（不管哪条路径渲染的），键盘开着就贴到底 */
+try {
+  var __cb = document.getElementById('chatBody');
+  if (__cb && window.MutationObserver && window.hardScrollBottom) {
+    var __t = 0;
+    new MutationObserver(function () {
+      try {
+        var ph = document.getElementById('phone');
+        if (!ph || !ph.classList.contains('kb')) return;
+        if (typeof curApp !== 'undefined' && curApp !== 'chat') return;
+        var now = Date.now();
+        if (now - __t < 40) return;
+        __t = now;
+        hardScrollBottom(1500);
+      } catch (e) {}
+    }).observe(__cb, { childList: true, subtree: true, characterData: true });
+  }
+} catch (e) {}
+
 /* 临时诊断条：看键盘状态下各项数值（问题解决后删除） */
 try {
   var hud = document.createElement('div');
