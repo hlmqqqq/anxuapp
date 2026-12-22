@@ -4889,7 +4889,10 @@ function appendChatMsg(m) {
     else if (m.t - prev.t > TM_GAP) head = tmSepHTML(m.t);
   } catch (e) {}
   try { box.insertAdjacentHTML('beforeend', head + msgHTML(m)); } catch (e) { try { renderChat(true); } catch (e2) {} return; }
-  if (nearBottom) scrollBottom();
+  var kbOpen = false;
+  try { kbOpen = !!(document.getElementById('phone') && document.getElementById('phone').classList.contains('kb')); } catch (e) {}
+  if (nearBottom || kbOpen) scrollBottom();
+  if (kbOpen) { setTimeout(scrollBottom, 130); setTimeout(scrollBottom, 330); }
   requestAnimationFrame(alignChatLayout);
 }
 function renderChat(forceBottom) {
@@ -15666,7 +15669,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k296';
+window.__BUILD = '20261227k297';
 /* 窗口给的可视高度若比屏幕矮，最底下那条由浏览器按页面底色绘制——把它染成壁纸底部的颜色，接缝就看不出来 */
 window.__wallTone = null;
 window.__sampleWallTone = function (src) {
@@ -15765,6 +15768,7 @@ try {
       /* 页面高度永远不动（动了就会在底部露出白边），只把输入栏顶到键盘上方 */
       if (kbOn) {
         phone.style.setProperty('--kbH', Math.max(0, kh) + 'px');
+        try { if (curApp === 'chat') { setTimeout(scrollBottom, 60); setTimeout(scrollBottom, 260); } } catch (e) {}
         if (!phone.classList.contains('kb')) phone.classList.add('kb');
       } else {
         if (phone.classList.contains('kb')) phone.classList.remove('kb');
