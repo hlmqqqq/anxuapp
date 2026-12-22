@@ -4908,7 +4908,10 @@ function renderChat(forceBottom) {
   if (anyPlayerOn() && chatRenderedCount && list.length > chatRenderedCount && list.length - chatRenderedCount <= 6) {
     for (let i = chatRenderedCount; i < list.length; i++) appendChatMsg(list[i]);
     chatRenderedCount = list.length;
-    if (nearBottom || forceBottom) scrollBottom();
+    var kbNow2 = false;
+    try { kbNow2 = !!(document.getElementById('phone') && document.getElementById('phone').classList.contains('kb')); } catch (e) {}
+    if (nearBottom || forceBottom || kbNow2) scrollBottom();
+    if (kbNow2) setTimeout(scrollBottom, 200);
     return;
   }
   const startIdx = Math.max(0, list.length - chatWin);
@@ -4945,7 +4948,10 @@ function renderChat(forceBottom) {
     } catch (e) {}
   }
   chatRenderedCount = list.length;
-  if (nearBottom || forceBottom) scrollBottom();
+  var kbNow = false;
+  try { kbNow = !!(document.getElementById('phone') && document.getElementById('phone').classList.contains('kb')); } catch (e) {}
+  if (nearBottom || forceBottom || kbNow) scrollBottom();
+  if (kbNow) { setTimeout(scrollBottom, 150); setTimeout(scrollBottom, 400); }
   requestAnimationFrame(function(){ alignChatLayout(); });
   setTimeout(alignChatLayout, 220);
 }
@@ -15669,7 +15675,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k297';
+window.__BUILD = '20261227k298';
 /* 窗口给的可视高度若比屏幕矮，最底下那条由浏览器按页面底色绘制——把它染成壁纸底部的颜色，接缝就看不出来 */
 window.__wallTone = null;
 window.__sampleWallTone = function (src) {
