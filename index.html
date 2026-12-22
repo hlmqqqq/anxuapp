@@ -16122,19 +16122,50 @@ function eraseContact(id) {
   ensureContacts();
   if (state.contacts.length <= 1) { toast('至少留一个角色'); return; }
   const c = state.contacts.find(x => x.id === id); if (!c) return;
+  const wasActive = id === state.activeCid;
+  const goneName = (c.name || '').trim();
+
+  /* 1. 人本身和他的所有数据一起清掉（聊天、朋友圈、信、收藏、塔罗、备注、状态池…都在 c 里） */
   state.contacts = state.contacts.filter(x => x.id !== id);
   try { delete state.threadStore[id]; } catch (e) {}
-  if (id === state.activeCid) {
+
+  /* 2. 群成员里也不能留着他 */
+  try { state.members = (state.members || []).filter(m => !(m && m.cid === id)) ; if (!state.members.length) state.settings.groupOn = false; } catch (e) {}
+
+  /* 3. 他的好友申请痕迹也清掉，添加朋友页不再出现他 */
+  try {
+    if (wasActive) {
+      state.friendReqs = (state.friendReqs || []).map(r => (r && r.status === 'pending') ? Object.assign({}, r, { status: 'expired' }) : r);
+      state.settings.applyPending = false; state.settings.peerBlockApply = false;
+      clearTimeout(peerReaskT); clearTimeout(peerApplyT);
+    } else {
+      state.friendReqs = (state.friendReqs || []).filter(r => !(r && goneName && String(r.text || '').indexOf(goneName) >= 0));
+    }
+  } catch (e) {}
+
+  /* 4. 如果抹的是当前这位，切到剩下第一个 */
+  if (wasActive) {
     const next = state.contacts[0];
     state.activeCid = next.id;
     state.messages = state.threadStore[next.id] || (state.threadStore[next.id] = []);
     state.settings.peer = next.peer ? Object.assign({}, next.peer) : { name: next.name, avatar: next.avatar };
+    state.settings.peerStatus = next.status || '';
+    state.settings.peerSign = next.sign || '';
+    const f = next.flags || {};
+    state.settings.deletedByMe = !!f.deletedByMe; state.settings.deletedByPeer = !!f.deletedByPeer;
+    state.settings.blockedByMe = !!f.blockedByMe; state.settings.blockedByPeer = !!f.blockedByPeer;
+    state.settings.bg = next.bg || null;
+    try { roleRestore(next); } catch (e) {}
     state.unread = next.unread || 0; next.unread = 0;
   }
   save(); try { saveNow(); } catch (e) {}
+
+  /* 5. 所有可能显示他的界面全部重画 */
   try { renderRoleContacts(); } catch (e) {}
-  try { renderWx(); } catch (e) {}
+  try { renderRoles(); } catch (e) {}
+  try { renderWx(); renderWxContacts(); renderWxAdd(); renderNewFriends(); updateFrDots(); } catch (e) {}
   try { renderChat(); renderChatHeader(); } catch (e) {}
+  try { renderGroups(); renderChatDetail(); } catch (e) {}
   toast('已抹去这个角色');
 }
 function renderRoles() {
