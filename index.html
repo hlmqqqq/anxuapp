@@ -4924,47 +4924,6 @@ function selDelete() {
   selExit(); renderChat(true);
   toast('已删除 ' + n + ' 条消息');
 }
-/* 长按进入多选 */
-(function selLongPress() {
-  const box = document.getElementById('msgs');
-  if (!box) return;
-  let tm = null, sx = 0, sy = 0, moved = false, target = null;
-  const clear = () => { if (tm) { clearTimeout(tm); tm = null; } target = null; };
-  document.addEventListener('touchstart', function (e) {
-    if (selMode) return;
-    if (!e.target || !e.target.closest || !e.target.closest('#msgs')) return;
-    const row = e.target.closest && e.target.closest('.msg');
-    if (!row) return;
-    const t = e.touches && e.touches[0]; if (!t) return;
-    sx = t.clientX; sy = t.clientY; moved = false; target = row;
-    clearTimeout(tm);
-    tm = setTimeout(function () {
-      if (moved || !target) return;
-      const id = target.getAttribute('data-id');
-      if (!id) return;
-      try { if (navigator.vibrate) navigator.vibrate(12); } catch (er) {}
-      selEnter(id); target = null;
-    }, 520);
-  }, { capture: true, passive: true });
-  document.addEventListener('touchmove', function (e) {
-    if (!target) return;
-    const t = e.touches && e.touches[0]; if (!t) return;
-    if (Math.abs(t.clientX - sx) > 12 || Math.abs(t.clientY - sy) > 12) { moved = true; clear(); }
-  }, { capture: true, passive: true });
-  document.addEventListener('touchend', clear, true);
-  document.addEventListener('touchcancel', clear, true);
-  /* 鼠标（桌面调试用） */
-  let mTm = null;
-  document.addEventListener('mousedown', function (e) {
-    if (selMode) return;
-    if (!e.target || !e.target.closest || !e.target.closest('#msgs')) return;
-    const row = e.target.closest('.msg');
-    if (!row) return;
-    clearTimeout(mTm);
-    mTm = setTimeout(function () { const id = row.getAttribute('data-id'); if (id) selEnter(id); }, 550);
-  }, true);
-  document.addEventListener('mouseup', function () { if (mTm) { clearTimeout(mTm); mTm = null; } }, true);
-})();
 /* 多选态下的点击：勾选 / 工具栏 / 取消 */
 document.addEventListener('click', function (e) {
   if (!selMode) return;
@@ -11937,7 +11896,7 @@ $('#msgMenu').addEventListener('click', e => {
   }
   else if (a === 'remind') { toast('已设为提醒'); }
   else if (a === 'fwd') { toast('单聊模式，没有其他人可以转发'); }
-  else if (a === 'multi') { toast('多选暂时用不上'); }
+  else if (a === 'multi') { const mid = m.id; closeMsgMenu(); setTimeout(() => { try { selEnter(mid); } catch (e) {} }, 60); return; }
   else if (a === 'trans') { toast('翻译：' + String(m.text || '').slice(0, 30)); }
   else if (a === 'search') { toast('搜一搜：暂无结果'); }
   closeMsgMenu();
@@ -15356,7 +15315,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k273';
+window.__BUILD = '20261227k274';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
