@@ -696,6 +696,12 @@ body.ep-open #btnSend{display:none!important}
 .rm-fav{flex:none;padding:5px 10px;border-radius:10px;background:var(--surface2);font-size:.8rem;color:var(--ink3)}
 .rm-fav.on{background:#FFE3EA;color:#FF4D7A}
 #moments{z-index:9}
+/* 添加朋友页 */
+.wx-addsr{margin:10px 12px 0}
+.wx-addsr svg{width:15px;height:15px;flex:0 0 15px}
+.wx-addh{padding:12px 16px 4px;font-size:.72rem;color:var(--ink3)}
+.wx-addbtn{flex:0 0 auto;padding:5px 14px;border-radius:6px;background:#07C160;color:#fff;font-size:.76rem;font-weight:600}
+
 .cd-top{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 8px 12px;flex:none}
 .cd-top h2{font-size:1.06rem;font-weight:600;letter-spacing:.02em;color:var(--cd-ink)}
 .cd-back{width:40px;height:40px;display:grid;place-items:center;color:var(--cd-ink);flex:none}
@@ -2500,6 +2506,14 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-contacts">
       <header class="wx-top"><h2>通讯录</h2><span class="wx-topsp"></span></header>
       <div class="wx-scroll" id="wxContacts"></div>
+    </div>
+    <div class="wx-page" id="wxPage-add">
+      <header class="wx-top"><button class="wx-back" id="wxAddBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>添加朋友</h2><span class="wx-topsp"></span></header>
+      <div class="wx-scroll">
+        <div class="wx-srbar wx-addsr"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="wxAddInp" placeholder="微信号 / 手机号" autocomplete="off"></div>
+        <div class="wx-group" id="wxAddMineBox"></div>
+        <div class="wx-group" id="wxAddRes"></div>
+      </div>
     </div>
     <div class="wx-page" id="wxPage-discover">
       <header class="wx-top"><h2>发现</h2><span class="wx-topsp"></span></header>
@@ -7440,7 +7454,7 @@ document.addEventListener('click', e => {
     return;
   }
 });
-{ const wx2 = $('#wxPlus'); if (wx2) wx2.addEventListener('click', () => { try { openPlusSheet(); } catch (e) { } }); }
+{ const wx2 = $('#wxPlus'); if (wx2) wx2.addEventListener('click', () => { try { openWxAdd(); } catch (e) { } }); }
 $('#btnEmoji').addEventListener('click', toggleEpane);
 { const inpEl = $('#input'); if (inpEl) inpEl.addEventListener('pointerdown', () => { const pe = $('#epane'); if (pe && pe.classList.contains('on')) { closeEpane(); try { inpEl.focus(); } catch (e) {} } }); }
 { const del = $('#epDel'); if (del) del.addEventListener('click', () => { inputEl.value = (inputEl.value || '').slice(0, -1); syncSendBtn(); const b = $('#epSend'); if (b) b.disabled = !inputEl.value.trim(); }); }
@@ -8103,7 +8117,7 @@ function renderLetters() {
   }).join('') + '</div>' : '<div class="md-empty">还没有信</div>';
 }
 /* 一封信最多三页：复用它真实的分页排版来数页数 */
-var LETTER_MAX_PAGES = 3;
+var LETTER_MAX_PAGES = 5;
 function letterPageCount(text, font, paper, call, nm) {
   try {
     var el = letterReader(); if (!el) return 1;
@@ -8288,7 +8302,16 @@ function peerWriteLetter(manual) {
   if (!all.length) return;
   const pool = all;   /* 信的内容从全部字卡里抽，不再只挑某几组 */
   const picked = pool.slice().sort(() => Math.random() - 0.5).slice(0, Math.min(rndInt(3, Math.max(3, pool.length)), pool.length));
-  let body = picked.map(c => String(c.text).replace(/[。！？，、…\s]+$/, '')).join('。') + '。';
+  const mkBody = arr => arr.map(c => String(c.text).replace(/[。！？，、…\s]+$/, '')).join('。') + '。';
+  let body = mkBody(picked);
+  /* 烧掉过的信不许原样再来一遍 */
+  let btries = 0;
+  while (btries++ < 8) {
+    const bl = burnedTexts();
+    if (!bl.length || bl.indexOf(letterNorm(body)) < 0) break;
+    const alt = pool.slice().sort(() => Math.random() - 0.5).slice(0, Math.min(Math.max(3, picked.length), pool.length));
+    body = mkBody(alt);
+  }
   const papers = ['plain', 'line', 'grid', 'cream', 'sakura', 'night', 'kraft'];
   const paper = papers[rndInt(0, papers.length - 1)];
   const fonts = ['kai', 'xing', 'cao', 'shou', 'fang', 'yuan', 'song'];
@@ -8306,6 +8329,10 @@ function peerWriteLetter(manual) {
     body = body.slice(0, Math.max(40, body.length - Math.ceil(body.length / 12)));
     if (!/[。！？…]$/.test(body)) body += '…';
     pgCnt = letterPageCount(body, font, paper, callNm);
+  }
+  if (burnedTexts().indexOf(letterNorm(body)) >= 0) {
+    const extra = pool[Math.floor(Math.random() * pool.length)];
+    if (extra) body = String(extra.text).replace(/[。！？，、…\s]+$/, '') + '。' + body;
   }
   let replyTo = null;
   try {
@@ -8326,6 +8353,28 @@ function peerWriteLetter(manual) {
   try { updateBadge(); } catch (e) { }
   if (curApp === 'letter') renderLetters();
   toast('他寄来了一封信');
+}
+/* 把（他寄来的）超长信压到 LETTER_MAX_PAGES 页内，并记住烧掉的信，避免同内容又冒出来 */
+function letterNorm(t) { return String(t || '').replace(/[\s。！？，、…]+/g, '').slice(0, 60); }
+function burnedTexts() { try { if (!Array.isArray(state.settings.burnedTexts)) state.settings.burnedTexts = []; return state.settings.burnedTexts; } catch (e) { return []; } }
+function markBurned(t) {
+  const b = burnedTexts(); const k = letterNorm(t);
+  if (k && b.indexOf(k) < 0) { b.push(k); if (b.length > 40) b.splice(0, b.length - 40); }
+}
+function letterTrim(l) {
+  if (!l || l.from !== 'peer') return false;
+  const call = letterCall(l), paperL = l.paper, fontL = l.font;
+  let txt = String(l.text || '');
+  let pg = letterPageCount(txt, fontL, paperL, call);
+  let guard = 0, changed = false;
+  while (pg > LETTER_MAX_PAGES && txt.length > 40 && guard++ < 300) {
+    txt = txt.slice(0, Math.max(40, txt.length - Math.ceil(txt.length / 10)));
+    if (!/[。！？…]$/.test(txt)) txt += '…';
+    pg = letterPageCount(txt, fontL, paperL, call);
+    changed = true;
+  }
+  if (changed) l.text = txt;
+  return changed;
 }
 function letterReader() {
   let el = document.getElementById('ltRead');
@@ -8370,7 +8419,11 @@ function letterReader() {
     const lid = el._letterId;
     el.classList.remove('on');
     askConfirm('烧掉这封信', '烧了就找不回来了。', '烧掉', () => {
-      state.letters = state.letters.filter(x => x.id !== lid);
+      const gone = state.letters.find(x => x.id === lid);
+      const k = gone ? letterNorm(gone.text) : '';
+      state.letters = state.letters.filter(x => x.id !== lid && !(k && x.from === (gone && gone.from) && letterNorm(x.text) === k));
+      if (gone && gone.from === 'peer') { try { markBurned(gone.text); } catch (e) {} }
+      try { freqMark('letter'); } catch (e) {}
       save(); renderLetters(); toast('已烧掉');
     }, true, () => { try { openLetterView(lid); } catch (e) {} });
   });
@@ -8483,7 +8536,7 @@ function openLetterView(id) {
   const s = state.settings;
   const mine = l.from === 'me';
   const nm = mine ? (s.me.name || '我') : (s.peer.name || '对方');
-  if (!mine) { l.read = true; save(); renderLetters(); }
+  if (!mine) { l.read = true; try { letterTrim(l); } catch (e) {} save(); renderLetters(); }
   const paper = letterPaper(l.paper);
   const call = letterCall(l);
   const paras = String(l.text || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
@@ -13301,7 +13354,7 @@ $('#fdBody').addEventListener('click', e => {
     const wrap = fd.closest('.fd-post[data-mo]'); if (!wrap) return;
     const p = moById(wrap.dataset.mo); if (!p) return;
     if (fd.dataset.fd === 'like') {
-      p.liked = !p.liked; save(); renderFeed(); renderMoments();
+      p.liked = !p.liked; save(); try { saveNow(); } catch (e) {} renderFeed(); renderMoments();
       toast(p.liked ? '已点赞 ❤' : '已取消赞');
       if (p.liked && Math.random() < 0.5) {
         const t = p.id;
@@ -13433,7 +13486,34 @@ $('#app-wx').addEventListener('click', e => {
     else toast('这是展示用的入口');
   }
 });
-$('#wxPlus').addEventListener('click', () => toast('单聊模式，没有别的会话'));
+$('#wxPlus').addEventListener('click', () => { try { openWxAdd(); } catch (e) {} });
+$('#wxAddBack').addEventListener('click', () => openWxTab('chats'));
+$('#wxAddInp').addEventListener('input', () => renderWxAdd());
+$('#wxAddRes').addEventListener('click', e => {
+  const b = e.target.closest('#wxAddPeer'); if (!b) return;
+  addPeerFriend();
+});
+function openWxAdd() { openWxTab('add'); const i = $('#wxAddInp'); if (i) i.value = ''; renderWxAdd(); }
+function renderWxAdd() {
+  const s = state.settings, p = s.peer || {}, me = s.me || {};
+  const nm = p.name || '梦角', pw = p.wxid || 'wxid_pe0921';
+  const box = $('#wxAddMineBox');
+  if (box) box.innerHTML = `<button class="wx-row" id="wxAddMine"><span class="wx-lb">我的微信号</span><i style="font-size:.78rem;color:var(--ink3)">${esc(me.wxid || 'wxid_wo0921')}</i></button>`;
+  const q = (($('#wxAddInp') || {}).value || '').trim();
+  const hit = !q || nm.indexOf(q) >= 0 || pw.toLowerCase().indexOf(q.toLowerCase()) >= 0 || '梦角'.indexOf(q) >= 0 && q.length > 0;
+  const res = $('#wxAddRes'); if (!res) return;
+  res.innerHTML = `<div class="wx-addh">${q ? '搜索结果' : '可能认识的人'}</div>` +
+    (hit ? `<button class="wx-row" id="wxAddPeer"><span class="wx-av" style="width:40px;height:40px">${avatarHTML({ name: nm, avatar: p.avatar })}</span><span class="wx-lb" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px">${esc(nm)}<i style="font-size:.72rem;color:var(--ink3);font-style:normal">微信号：${esc(pw)}</i></span><span class="wx-addbtn">添加</span></button>`
+      : `<div class="wx-sr-empty" style="padding:26px 0;text-align:center;color:var(--ink3)">没有找到这个人</div>`);
+}
+function addPeerFriend() {
+  const s = state.settings;
+  if (s.blockedByPeer) { toast('他把你拉黑了，先申请解除拉黑吧'); return; }
+  if (s.blockedByMe) { s.blockedByMe = false; save(); try { saveNow(); } catch (e) {} toast('已把他加回通讯录'); renderWx(); renderWxAdd(); return; }
+  s.peerInContacts = true; save(); try { saveNow(); } catch (e) {}
+  toast('你们已经是好友了，直接聊吧');
+  openWxTab('contacts');
+}
 
 /* ---------------- 朋友圈 ---------------- */
 let moSel = new Set();
@@ -13568,7 +13648,7 @@ function mdDelComment(id) {
     (p.comments || []).forEach(x => { if (x.to && drop.has(x.to) && !drop.has(x.id)) { drop.add(x.id); changed = true; } });
   }
   p.comments = (p.comments || []).filter(x => !drop.has(x.id));
-  save(); renderMoDetail(); renderMoments(); try { renderFeed(); } catch (e) {}
+  save(); try { saveNow(); } catch (e) {} renderMoDetail(); renderMoments(); try { renderFeed(); } catch (e) {}
   toast(c.from === 'peer' ? '已删掉他的评论' : '已删掉这条评论');
 }
 function openMoDetail(id) {
@@ -13608,7 +13688,7 @@ $('#mdBody').addEventListener('click', e => {
   if (!md) { const pop = $('#mdPop'); if (pop) pop.classList.remove('on'); return; }
   const p = moById(moCur); if (!p) return;
   if (md.dataset.md === 'like') {
-    p.liked = !p.liked; save();
+    p.liked = !p.liked; save(); try { saveNow(); } catch (e) {}
     renderMoDetail(); renderMoments(); try { renderFeed(); } catch (e) {}
     toast(p.liked ? '已点赞 ❤' : '已取消赞');
     if (p.liked && Math.random() < 0.5) {
@@ -15802,7 +15882,13 @@ async function init() {
   try { pushC('上一次快照', await kvGet('snap')); } catch (e) {}
   try { pushC('更早的快照', await kvGet('snap_prev')); } catch (e) {}
   let raw = null, rawSrc = '';
-  cands.forEach(c => { if (!raw || stateWeight(c.v) > stateWeight(raw)) { raw = c.v; rawSrc = c.src; } });
+  const tsOf = o => { try { return +(o && o.__ts) || 0; } catch (e) { return 0; } };
+  cands.forEach(c => {
+    if (!raw) { raw = c.v; rawSrc = c.src; return; }
+    const dt = tsOf(c.v) - tsOf(raw);
+    if (dt > 60000) { raw = c.v; rawSrc = c.src; return; }   /* 明显更新的直接要 */
+    if (Math.abs(dt) <= 60000 && stateWeight(c.v) > stateWeight(raw)) { raw = c.v; rawSrc = c.src; }
+  });
   if (raw && raw.settings) {
     state = mergeDeep(clone(DEFAULTS), raw);
     if (rawSrc !== '本机') {
