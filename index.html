@@ -14495,6 +14495,11 @@ function afterImport() {
 /* ---------------- 整体渲染 ---------------- */
 function renderAll() {
   applyTheme(); applyLook();
+  try {
+    if (window.__dwRender) window.__dwRender();
+    if (window.__dbRender) { window.__dbRender(); if (window.__dbThread) window.__dbThread(); }
+    if (window.__artRender) window.__artRender();
+  } catch (e) {}
   renderHomeDate(); updateBadge();
   renderChatHeader(); renderChat(true);
   renderCards(); renderRoles(); renderSfx(); renderNotifyStatus(); renderDataInfo();
@@ -15096,7 +15101,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k258';
+window.__BUILD = '20261227k259';
 try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
@@ -15302,13 +15307,15 @@ document.addEventListener('click', function (e) {
       dwNow();
     }catch(e){}
   }
+  window.__dwRender = dwRender;
   function dwBind(){
     var tx=document.getElementById('dwTx'), av=document.getElementById('dwAv'), fi=document.getElementById('dwFile');
     if(!tx||!av||!fi) return false;
     if(!tx.__b){
       tx.__b=1; var tm=null;
       tx.addEventListener('input', function(){
-        clearTimeout(tm); tm=setTimeout(function(){ try{ state.settings.diaryText=tx.textContent; save(); }catch(e){} }, 500);
+        try{ state.settings.diaryText=tx.textContent; }catch(e){}
+        clearTimeout(tm); tm=setTimeout(function(){ try{ save(); }catch(e){} }, 400);
       });
       av.addEventListener('click', function(e){ e.stopPropagation(); fi.click(); });
       fi.addEventListener('change', function(){
@@ -15339,8 +15346,8 @@ document.addEventListener('click', function (e) {
       }catch(e){}
     }
     var tm=null;
-    b1.addEventListener('input', function(){ clearTimeout(tm); tm=setTimeout(function(){ try{ state.settings.dbTex1=b1.textContent; save(); }catch(e){} }, 500); });
-    b2.addEventListener('input', function(){ clearTimeout(tm); tm=setTimeout(function(){ try{ state.settings.dbTex2=b2.textContent; save(); }catch(e){} }, 500); });
+    b1.addEventListener('input', function(){ try{ state.settings.dbTex1=b1.textContent; }catch(e){} clearTimeout(tm); tm=setTimeout(function(){ try{ save(); }catch(e){} }, 400); });
+    b2.addEventListener('input', function(){ try{ state.settings.dbTex2=b2.textContent; }catch(e){} clearTimeout(tm); tm=setTimeout(function(){ try{ save(); }catch(e){} }, 400); });
     a1.addEventListener('click', function(e){ e.stopPropagation(); dbSlot=1; fi.click(); });
     a2.addEventListener('click', function(e){ e.stopPropagation(); dbSlot=2; fi.click(); });
     fi.addEventListener('change', function(){
@@ -15366,6 +15373,7 @@ document.addEventListener('click', function (e) {
         img.style.top=((r1.top-wr.top)+r1.height/2)+'px';
       }catch(e){}
     }
+    window.__dbRender = rd; window.__dbThread = thread;
     rd(); try{ setTimeout(rd, 1200); }catch(e){}
     try{ thread(); setTimeout(thread, 600); setTimeout(thread, 1500); addEventListener('resize', thread); }catch(e){}
     return true;
@@ -15399,11 +15407,11 @@ document.addEventListener('click', function (e) {
     var tm=null;
     box.querySelectorAll('[data-k]').forEach(function(el){
       el.addEventListener('input', function(){
-        clearTimeout(tm); tm=setTimeout(function(){
-          try{ state.settings[el.getAttribute('data-k')]=el.textContent; save(); }catch(e){}
-        }, 500);
+        try{ state.settings[el.getAttribute('data-k')]=el.textContent; }catch(e){}
+        clearTimeout(tm); tm=setTimeout(function(){ try{ save(); }catch(e){} }, 400);
       });
     });
+    window.__artRender = rd;
     rd(); try{ setTimeout(rd, 1500); }catch(e){}
     return true;
   }
