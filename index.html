@@ -2637,7 +2637,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223m</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223n</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -13910,8 +13910,8 @@ function openFeed(mode, from) {
   try { ensureMoments(); } catch (e) {} state.moUnread = false; try { save(); } catch (e) {} try { syncTabDots(); } catch (e) {} renderFeed(); $('#feed').classList.add('open'); }
 function refreshFeed() {
   const others = (state.contacts || []).filter(c => c && !c.isGroup && c.id !== activeContactId());
-  if (others.length && Math.random() < 0.65) {
-    if (otherRolePost(false)) { try { renderFeed(); } catch (e) {} return; }
+  if (others.length) {
+    if (otherRolePost('rotate')) { try { renderFeed(); } catch (e) {} return; }
   }
   const before = (state.moments || []).length;
   try { peerPostMoment(false); } catch (e) {}
@@ -14830,24 +14830,43 @@ function moById(id) {
   return null;
 }
 /* 其他梦角也会自己发朋友圈：这样朋友圈里能看到好几个人，而不是只有当前在聊的那个 */
+function usedMomentTexts() {
+  const out = {};
+  try { feedAllMoments().forEach(x => { if (x && x.post && x.post.text) out[String(x.post.text).trim()] = 1; }); } catch (e) {}
+  return out;
+}
 function otherMomentLine() {
+  const used = usedMomentTexts();
   try {
-    const c = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态']));
-    if (c && c.text) { c.uses = (c.uses || 0) + 1; return c.text; }
+    const pool = moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态']) || [];
+    const free = pool.filter(c => c && c.text && !used[String(c.text).trim()]);
+    if (free.length) { const c = free[rndInt(0, free.length - 1)]; c.uses = (c.uses || 0) + 1; return c.text; }
   } catch (e) {}
-  const lines = ['在的。', '今天想到你很多次。', '刚忙完，想跟你说句话。', '你那边下雨了吗', '早点睡。', '路过我们说过的那个地方。'];
-  return lines[rndInt(0, lines.length - 1)];
+  const lines = ['在的。', '今天想到你很多次。', '刚忙完，想跟你说句话。', '你那边下雨了吗', '早点睡。', '路过我们说过的那个地方。', '刚洗完澡，头发还在滴水。', '今天风很大，你那边冷吗', '忽然很想听你叫我一声。', '我在。', '别忙太晚，记得吃东西。', '刚才看着手机发呆了一会儿。', '想跟你一起走一段路。'];
+  const free2 = lines.filter(t => !used[t]);
+  if (free2.length) return free2[rndInt(0, free2.length - 1)];
+  return '在的，' + fmtTime(Date.now()) + ' 也想你。';
 }
 function otherRolePost(seed) {
   try {
-    const others = (state.contacts || []).filter(c => c && !c.isGroup && c.id !== activeContactId() && c.id !== state.settings.groupId);
+    const others = (state.contacts || []).filter(c => c && !c.isGroup && c.id !== activeContactId() && c.id !== (state.settings && state.settings.groupId));
     if (!others.length) return false;
     let pick = null;
-    if (seed) {
+    if (seed === 'rotate') {
+      /* 轮流：每次换下一个人，保证刷出来不是同一个 */
+      const last = state.__lastMomAuthor || '';
+      const at = others.findIndex(c => c.id === last);
+      pick = others[(at + 1) % others.length];
+    } else if (seed) {
       const lens = others.map(c => ({ c, n: ((c.pack && c.pack.st && c.pack.st.moments) || []).length }));
       lens.sort((a, b) => a.n - b.n);
       pick = lens[0].c;
-    } else pick = others[rndInt(0, others.length - 1)];
+    } else {
+      const last = state.__lastMomAuthor || '';
+      const cand = others.filter(c => c.id !== last);
+      pick = (cand.length ? cand : others)[rndInt(0, (cand.length ? cand.length : others.length) - 1)];
+    }
+    try { state.__lastMomAuthor = pick.id; } catch (e) {}
     const c = pick;
     c.pack = c.pack || { st: {}, se: {} };
     c.pack.st = c.pack.st || {};
