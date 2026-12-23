@@ -2853,7 +2853,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232g</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232h</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -19963,7 +19963,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1232g';
+window.__BUILD = '1232h';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -20184,7 +20184,10 @@ try {
       var gap = Math.round(MAXH - shrunk);
       var on = gap > 90 && shrunk > 200;
       if (!on && top > 90) { on = true; gap = Math.max(gap, MAXH - vh); }  /* 被系统整体上推，也算键盘 */
-      if (kbForced) { on = true; gap = Math.max(gap, kbForced); }          /* 点过输入框，无条件让位 */
+      /* 强制让位只用来兜住测量滞后：过了一小会儿还没有键盘的迹象就作废，
+         否则「键盘收起了、焦点还留在输入框」会让整页永远停在小高度 */
+      if (kbForced && Date.now() - (window.__kbForceAt || 0) > 1200) kbForced = 0;
+      if (kbForced) { on = true; gap = Math.max(gap, kbForced); }
       if (kbClosed && !kbForced) on = false;                              /* 键盘已收起：按全屏算，不留底部空白 */
       /* 视频通话中：画面冻结，只把输入条抬起来 */
       try {
@@ -20230,6 +20233,7 @@ try {
         kbClosed = false;
         window.__kbT = Date.now();
         kbForced = 336;
+        window.__kbForceAt = Date.now();
         applyKB();
         setTimeout(applyKB, 80); setTimeout(applyKB, 260); setTimeout(applyKB, 600);
       }
@@ -20283,9 +20287,24 @@ try {
     try {
       if (!phone) return;
       if (!kbState && !kbForced && !phone.classList.contains('kb')) return;
-      var ae = document.activeElement;
-      if (isTypingEl(ae) || (ae && ae.closest && ae.closest('.composer'))) return;
       if (Date.now() - (window.__kbT || 0) < 700) return;
+      var ae = document.activeElement;
+      if (isTypingEl(ae) || (ae && ae.closest && ae.closest('.composer'))) {
+        /* 焦点还在输入框里，但可视区已经回到全屏高度、窗口也没被压：键盘其实收了（iOS 常见）。
+           这时候必须恢复全屏，否则整页停在缩小态、面板只剩一小截 */
+        try {
+          var fullVv = !!(vv && vv.height >= (window.innerHeight - 90));
+          var fullWin = Math.round(window.innerHeight || 0) >= (MAXH - 90);
+          if (fullVv && fullWin) {
+            kbClosed = true; kbForced = 0; kbState = false;
+            phone.classList.remove('kb');
+            phone.style.removeProperty('--kbH');
+            phone.style.removeProperty('--vvh');
+            phone.style.removeProperty('--vvtop');
+          }
+        } catch (e) {}
+        return;
+      }
       kbClosed = true; kbForced = 0; kbState = false;
       MAXH = Math.max(MAXH, Math.round(window.innerHeight || 0));
       phone.classList.remove('kb');
