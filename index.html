@@ -1492,6 +1492,31 @@ body.ep-open #btnSend{display:none!important}
 .pp-hr{height:1px;background:var(--pp-line);margin:6px 0 12px}
 .pp-note{width:100%;border:0;background:transparent;font-size:.88rem;color:var(--pp-ink);padding:3px 0;outline:none;-webkit-appearance:none}
 .pp-note::placeholder{color:var(--pp-sub)}
+.pp-notewrap{display:flex;align-items:center;gap:8px}
+.pp-emobtn{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:transparent;color:var(--pp-sub);display:grid;place-items:center;padding:0}
+.pp-emobtn svg{width:20px;height:20px}
+.pp-coverrow{flex:none;margin:10px 16px 0;border-radius:10px;background:var(--pp-card);padding:14px 16px;display:flex;align-items:center;gap:12px;border:0;width:calc(100% - 32px);text-align:left}
+.pc-l{flex:1;min-width:0}
+.pc-l b{display:block;font-size:.88rem;font-weight:600;color:var(--pp-ink)}
+.pc-l span{display:block;margin-top:3px;font-size:.72rem;color:var(--pp-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-thumb{flex:none;width:40px;height:52px;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#F0563C,#E14032 60%,#C7332A);display:grid;place-items:center;color:#F7D9A8;font-size:.7rem;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.pc-thumb img{width:100%;height:100%;object-fit:cover}
+.pc-arrow{flex:none;color:var(--pp-sub);font-size:.9rem}
+.pp-cv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 4px}
+.pp-cv-cell{position:relative;border:0;padding:0;background:transparent;aspect-ratio:5/6;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.pp-cv-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.pp-cv-cell .def{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(160deg,#F0563C,#E14032 60%,#C7332A);color:#F7D9A8;font-size:.74rem;font-weight:600}
+.pp-cv-cell.on{outline:2px solid #07C160;outline-offset:-2px}
+.pp-cv-cell em{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:.7rem;font-style:normal;display:grid;place-items:center}
+.paycard.rp.rpcover{background-size:cover;background-position:center;position:relative;overflow:hidden}
+.paycard.rp.rpcover:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.42))}
+#app-chat .paycard.rpcv{display:block;width:232px;min-height:118px;padding:12px 13px 10px;border-radius:5px;color:#fff;background-size:cover;background-position:center;background-repeat:no-repeat;position:relative;box-shadow:0 6px 16px -10px rgba(0,0,0,.5);overflow:hidden}
+#app-chat .paycard.rpcv:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.30),rgba(0,0,0,.58))}
+#app-chat .paycard.rpcv>*{position:relative;z-index:1}
+#app-chat .paycard.rpcv.done{filter:saturate(.9)}
+.rpcv-note{font-size:1rem;font-weight:600;line-height:1.45;text-shadow:0 1px 3px rgba(0,0,0,.55);word-break:break-word;max-width:100%}
+.rpcv-sub{margin-top:3px;font-size:.76rem;color:rgba(255,255,255,.88);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.rpcv-ft{margin-top:16px;font-size:.7rem;color:rgba(255,255,255,.78)}
 .pp-kb{margin-top:auto;flex:none;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,56px);gap:1px;background:var(--pp-line);padding-bottom:env(safe-area-inset-bottom)}
 .pp-key{border:0;background:var(--pp-key);color:var(--pp-ink);font-size:1.42rem;font-weight:500;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .pp-key:active{background:var(--pp-keyact)}
@@ -1500,6 +1525,11 @@ body.ep-open #btnSend{display:none!important}
 .pp-go{border:0;background:var(--pp-green);color:#fff;font-size:1rem;font-weight:600;grid-column:3/5;grid-row:4;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .pp-go:active{opacity:.86}
 .pp-go.red{background:var(--pp-red)}
+#payPage.note .pp-kb{display:block;padding:0}
+#payPage.note .pp-key{display:none}
+#payPage.note .pp-go{grid-column:auto;grid-row:auto;display:grid;height:52px;width:100%}
+#payPage.note{padding-bottom:0}
+#payPage.note #ppMain{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 /* 确认付款 */
 .pp-cf{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;background:var(--pp-bg);color:var(--pp-ink)}
 .pp-cf.open{display:flex}
@@ -2699,7 +2729,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230a</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230b</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5111,7 +5141,13 @@ function msgHTML(m) {
       ? '<svg viewBox="0 0 24 24"><path d="M6 3.5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M4.4 6.4c2.2 3 4.7 4.5 7.6 4.5s5.4-1.5 7.6-4.5"/><circle cx="12" cy="13.6" r="2.1"/></svg>'
       : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16.2 16.6h-3.6a4.6 4.6 0 0 1-1-9.1"/><path d="M14.4 4.9l-2.6 2.6 2.6 2.6"/></svg>';
     const cls = ps.st === 'refunded' ? 'ref' : ps.st === 'claimed' ? 'done' : 'open';
+    if (rp && m.rpCover) {
+      inner = `<div class="paycard rpcv ${cls}" data-pay="${m.id}" style="background-image:url('${esc(m.rpCover)}')">`
+        + ((ps.st === 'pending' && !mine) ? `<span class="pay-dot">${m.grpRp ? '抢' : '待领取'}</span>` : '')
+        + `<div class="rpcv-note">${note}</div><div class="rpcv-sub">${esc(ps.sub)}</div><div class="rpcv-ft">红包</div></div>`;
+    } else {
     inner = `<div class="paycard ${rp ? 'rp' : 'tr'} ${cls}" data-pay="${m.id}">${(ps.st === 'pending' && !mine) ? `<span class="pay-dot">${m.grpRp ? '抢' : '待领取'}</span>` : ''}<div class="pay-top"><span class="pay-ic">${icon}</span><div class="pay-tx"><div class="pay-note">${rp ? note : fmtMoney(m.amount)}</div><div class="pay-sub">${esc(ps.sub)}</div></div></div><div class="pay-ft">${rp ? '红包' : '转账' + (m.note ? ' · ' + note : '')}</div></div>`;
+    }
   } else if (m.kind === 'relcard') {
     const claimed = (m.status || 'pending') === 'claimed';
     const amt = '¥' + Number(m.amount || 0).toFixed(2);
@@ -6727,7 +6763,7 @@ function openPayPage(kind) {
   try {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   } catch (e) {}
-  ppSt = { kind: kind || 'transfer', amt: '', src: 'cash', stage: 'edit' };
+  ppSt = { kind: kind || 'transfer', amt: '', src: 'cash', stage: 'edit', cover: state.settings.rpCover || null, coverName: state.settings.rpCoverName || '默认封面' };
   var rp = ppSt.kind === 'redpacket';
   var pv = state.settings.peer || {};
   var nm = ppPeerName();
@@ -6741,15 +6777,18 @@ function openPayPage(kind) {
     + '<div class="pp-amt"><span class="c">¥</span><span class="v empty" id="ppAmtV">0.00</span></div>'
     + (ppSt.isGrp ? ('<div class="pp-cntrow"><span class="l">红包个数</span><button class="pp-st" data-pp="cnt:-1">−</button><input class="pp-cnt" id="ppCount" inputmode="numeric" value="' + gCnt + '" maxlength="2"><span class="u">个</span><button class="pp-st" data-pp="cnt:1">+</button><span class="pp-cntip">群里 ' + gCnt + ' 人，抢完为止</span></div>') : '')
     + '<div class="pp-hr"></div>'
-    + '<input class="pp-note" id="ppNote" maxlength="30" placeholder="' + (rp ? '恭喜发财，大吉大利' : '添加转账说明') + '" autocomplete="off"></div>';
+    + '<div class="pp-notewrap"><input class="pp-note" id="ppNote" maxlength="30" placeholder="' + (rp ? '恭喜发财，大吉大利' : '添加转账说明') + '" autocomplete="off">'
+    + '<button class="pp-emobtn" data-pp="emo" aria-label="插入表情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.6" cy="10.6" r="7.2"/><circle cx="8.2" cy="9" r=".85" fill="currentColor" stroke="none"/><circle cx="13" cy="9" r=".85" fill="currentColor" stroke="none"/><path d="M7.9 12.8c.8 1.1 1.7 1.6 2.7 1.6s2-.5 2.7-1.6"/><path d="M18.6 6.2v4.6M16.3 8.5h4.6"/></svg></button></div></div>'
+    + (rp ? '<div class="pp-coverrow" data-pp="cover"><div class="pc-l"><b>红包封面</b><span id="ppCvName">默认封面</span></div><div class="pc-thumb" id="ppCvThumb">封面</div><span class="pc-arrow">›</span></div>' : '');
   var go = $('#ppGo'); if (go) { go.textContent = rp ? '塞钱进红包' : '转账'; go.classList.toggle('red', rp); }
   var cfo = $('#ppCfGo'); if (cfo) { cfo.textContent = rp ? '塞钱进红包' : '转账'; cfo.classList.toggle('red', rp); }
-  ppSt.amt = ''; ppPaintAmt(); ppPaintSel();
+  ppSt.amt = ''; ppPaintAmt(); ppPaintSel(); try { ppPaintCover(); } catch (e) {}
   $('#ppCf').classList.remove('open'); $('#ppPick').classList.remove('open');
+  $('#payPage').classList.remove('note');
   $('#payPage').classList.add('open');
   setTimeout(function () { try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {} }, 60);
 }
-function closePayPage() { $('#payPage').classList.remove('open'); }
+function closePayPage() { $('#payPage').classList.remove('open'); $('#payPage').classList.remove('note'); }
 function ppPaintAmt() {
   var v = $('#ppAmtV'); if (!v) return;
   var a = ppSt.amt || '';
@@ -6780,6 +6819,82 @@ function ppPaintSel() {
     l.innerHTML = html;
     var foot = $('#ppPick .pp-foot'); if (foot) { }
   }
+}
+/* ---- 红包封面 / 祝福语表情 ---- */
+function rpCovers() { if (!Array.isArray(state.settings.rpCovers)) state.settings.rpCovers = []; return state.settings.rpCovers; }
+function ppPaintCover() {
+  var nm = $('#ppCvName'), th = $('#ppCvThumb'); if (!nm || !th) return;
+  var cv = ppSt.cover;
+  nm.textContent = ppSt.coverName || (cv ? '我的封面' : '默认封面');
+  th.innerHTML = cv ? '<img src="' + esc(cv) + '" alt="">' : '封面';
+}
+function ppInsertNote(ch) {
+  var inp = $('#ppNote'); if (!inp) return;
+  var v = inp.value || '';
+  if (v.length >= 28) { toast('祝福语放不下更多表情了'); return; }
+  inp.value = v + ch;
+  state.emojiRecent = [ch].concat((state.emojiRecent || []).filter(function (x) { return x !== ch; })).slice(0, 24);
+  try { save(); } catch (e) {}
+}
+function ppOpenEmoji() {
+  var rec = (state.emojiRecent || []).slice(0, 16);
+  openSheet('<div class="sh-h">插入表情</div>'
+    + (rec.length ? '<div class="ep-h">最近使用</div><div class="ep-grid">' + rec.map(function (e) { return '<button class="ep-em" data-shact="pe:' + e + '">' + e + '</button>'; }).join('') + '</div>' : '')
+    + '<div class="ep-h">所有表情</div><div class="ep-grid">' + EMOJI_ALL.map(function (e) { return '<button class="ep-em" data-shact="pe:' + e + '">' + e + '</button>'; }).join('') + '</div>'
+    + '<button class="btn solid wide" data-shclose>完成</button>', function (act) {
+    if (!act || act.slice(0, 3) !== 'pe:') return;
+    ppInsertNote(act.slice(3));
+  });
+}
+function ppOpenCover() {
+  var cvs = rpCovers();
+  var cells = '<div class="pp-cv-grid">'
+    + '<button class="pp-cv-cell' + (!ppSt.cover ? ' on' : '') + '" data-shact="pc:none"><span class="def">默认</span></button>'
+    + '<button class="pp-cv-cell" data-shact="pc:pick"><span class="def" style="background:var(--surface2);color:var(--ink3);font-weight:400;font-size:.72rem;line-height:1.5">＋<br>相册选</span></button>'
+    + cvs.map(function (c, i) { return '<button class="pp-cv-cell' + (ppSt.cover === c ? ' on' : '') + '" data-shact="pc:' + i + '"><img src="' + esc(c) + '" alt=""><em data-shact="pd:' + i + '">×</em></button>'; }).join('')
+    + '</div>';
+  openSheet('<div class="sh-h">红包封面</div><div class="sh-h" style="font-size:.74rem;color:var(--ink3);font-weight:400;margin:-6px 4px 10px">选一张自己的图当封面，发出去对方也能看到</div>'
+    + cells + '<button class="btn ghost wide" data-shclose>取消</button>', function (act) {
+    if (!act) return;
+    if (act.slice(0, 3) === 'pd:') {
+      var di = Number(act.slice(3));
+      var removed = rpCovers()[di];
+      rpCovers().splice(di, 1);
+      if (removed && ppSt.cover === removed) { ppSt.cover = null; ppSt.coverName = '默认封面'; }
+      state.settings.rpCover = ppSt.cover || null; state.settings.rpCoverName = ppSt.coverName || '默认封面';
+      save(); ppPaintCover(); closeSheet(); return;
+    }
+    if (act.slice(0, 3) !== 'pc:') return;
+    var v = act.slice(3);
+    if (v === 'none') {
+      ppSt.cover = null; ppSt.coverName = '默认封面';
+      state.settings.rpCover = null; state.settings.rpCoverName = '默认封面';
+      save(); ppPaintCover(); closeSheet(); return;
+    }
+    if (v === 'pick') {
+      closeSheet();
+      setTimeout(function () {
+        pickFile('image/*', function (f) {
+          compressImage(f, 640, 'image/jpeg', 0.82).then(function (src) {
+            var arr = rpCovers();
+            if (arr.indexOf(src) < 0) arr.unshift(src);
+            if (arr.length > 6) arr.length = 6;
+            ppSt.cover = src; ppSt.coverName = '我的封面';
+            state.settings.rpCover = src; state.settings.rpCoverName = '我的封面';
+            save(); try { saveNow(); } catch (e) {}
+            ppPaintCover(); toast('封面已设置');
+          }).catch(function () { toast('这张图没读出来，换一张试试'); });
+        });
+      }, 260);
+      return;
+    }
+    var idx = Number(v);
+    var cv = rpCovers()[idx];
+    if (!cv) return;
+    ppSt.cover = cv; ppSt.coverName = '我的封面';
+    state.settings.rpCover = cv; state.settings.rpCoverName = '我的封面';
+    save(); ppPaintCover(); closeSheet();
+  });
 }
 function ppKey(k) {
   var a = ppSt.amt;
@@ -6816,13 +6931,32 @@ function ppFinish() {
   if (!note && ppSt.kind === 'redpacket') note = '恭喜发财，大吉大利';
   var kind = ppSt.kind, amt = ppSt.amount, src = ppSt.src, cnt = ppSt.isGrp ? ppSt.count : 0;
   closePayPage();
-  sendPay('me', kind, amt, note, src, cnt);
+  sendPay('me', kind, amt, note, src, cnt, kind === 'redpacket' ? (ppSt.cover || null) : null);
 }
+(function () {
+  var pp = $('#payPage'); if (!pp) return;
+  pp.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'INPUT') return;
+    if (t.id === 'ppNote') pp.classList.add('note');
+  });
+  pp.addEventListener('focusout', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'INPUT') return;
+    setTimeout(function () {
+      var ae = document.activeElement;
+      if (ae && ae.tagName === 'INPUT' && ae.closest && ae.closest('#payPage')) return;
+      pp.classList.remove('note');
+    }, 90);
+  });
+})();
 $('#payPage').addEventListener('click', function (e) {
   var b = e.target.closest('[data-pp]'); if (!b) return;
   var a = b.dataset.pp;
   if (a === 'back' || a === 'x') { if (a === 'x') { $('#ppCf').classList.remove('open'); $('#ppPick').classList.remove('open'); return; } closePayPage(); return; }
   if (a === 'face') { toast('这里不用面容，点下面按钮就好'); return; }
+  if (a === 'emo') { ppOpenEmoji(); return; }
+  if (a === 'cover') { ppOpenCover(); return; }
   if (a && a.indexOf('cnt:') === 0) {
     var inp = $('#ppCount'); if (!inp) return;
     var dv = Number(a.slice(4)) || 0;
@@ -6845,9 +6979,10 @@ $('#payPage').addEventListener('click', function (e) {
 });
 
 function setPayStatus(m, st) { m.status = st; m.claimed = st === 'claimed'; if (st === 'claimed') m.claimedT = Date.now(); if (st === 'refunded') m.refundT = Date.now(); save(); renderChat(); }
-function sendPay(from, kind, amount, note, src, cnt) {
+function sendPay(from, kind, amount, note, src, cnt, cover) {
   const s = state.settings;
   const m = { id: uid(), from, mid: null, text: '', kind, amount, note: note || '', t: Date.now(), read: from === 'me' ? false : true, quote: null, status: 'pending', claimed: false, viaCard: src === 'card' };
+  if (kind === 'redpacket' && cover) m.rpCover = cover;
   if (kind === 'redpacket' && state.settings.groupOn && (state.members || []).filter(x => x && x.cid).length) {
     m.grpRp = true;
     m.rpCount = Math.max(1, Number(cnt) || (state.members || []).filter(x => x && x.cid).length);
@@ -6920,7 +7055,14 @@ function peerSendPay() {
   const rpNotes = ['恭喜发财，大吉大利', '爱你哟', '请你喝奶茶', '拿去买好吃的', '想你了', '开心每一天', '给你买糖吃'];
   const trNotes = ['零花钱', '拿去随便花', '爱你', '给你买礼物', '想你了', '我的小宝贝', '想买什么买什么'];
   const notes = rp ? rpNotes : trNotes;
-  const note = notes[Math.floor(Math.random() * notes.length)];
+  let note = notes[Math.floor(Math.random() * notes.length)];
+  /* 他的祝福语里也会带表情，偶尔一次塞两三个 */
+  if (Math.random() < 0.42) {
+    const n = Math.random() < 0.3 ? 2 + Math.floor(Math.random() * 2) : 1;
+    const pick = [];
+    for (let i = 0; i < n; i++) pick.push(EMOJI_ALL[Math.floor(Math.random() * EMOJI_ALL.length)]);
+    note = note + pick.join('');
+  }
   sendPay('peer', rp ? 'redpacket' : 'transfer', amount, note);
 }
 /* 我退还之后：他可能再发一个，也可能就不再发了 —— 全随机，且不说话 */
@@ -13268,6 +13410,13 @@ function renderRpDetail() {
   $('#rpdAv').innerHTML = avatarHTML(p, '');
   $('#rpdOwner').innerHTML = esc(sendTxt) + ' 发出的红包';
   $('#rpdNote').textContent = m.note || '恭喜发财，大吉大利';
+  try {
+    const rpdEl = $('#rpDetail');
+    if (m.kind === 'redpacket' && m.rpCover) {
+      rpdEl.style.backgroundImage = "linear-gradient(180deg,rgba(6,7,9,.62),rgba(17,18,20,.94) 48%),url('" + m.rpCover + "')";
+      rpdEl.style.backgroundSize = 'cover'; rpdEl.style.backgroundPosition = 'center top'; rpdEl.style.backgroundRepeat = 'no-repeat';
+    } else { rpdEl.style.backgroundImage = ''; rpdEl.style.backgroundSize = ''; rpdEl.style.backgroundPosition = ''; }
+  } catch (e) {}
   $('#rpdAmt').innerHTML = fmtMoney(m.amount).replace('¥', '') + '<em>元</em>';
   const sub = $('#rpdSub'), listH = $('#rpdListH'), list = $('#rpdList'), rf = $('#rpdRefund');
   let rows = '';
@@ -18781,7 +18930,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230a';
+window.__BUILD = '1230b';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -19031,6 +19180,9 @@ try {
       }
     } catch (e) {}
   }
+  function isTypingEl(el) {
+    try { return !!(el && el.matches && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)); } catch (e) { return false; }
+  }
   function pin() { applyKB(); }
   try {
     if (vv) { vv.addEventListener('scroll', pin); vv.addEventListener('resize', function () { window.__kbT = Date.now(); pin(); setTimeout(pin, 120); setTimeout(pin, 350); updateKb(); }); }
@@ -19041,7 +19193,7 @@ try {
   document.addEventListener('focusin', function (e) {
     /* 点输入框就等于要打字：直接收掉底部留白 */
     try {
-      if (e.target && e.target.closest && e.target.closest('.composer')) {
+      if (e.target && (isTypingEl(e.target) || (e.target.closest && e.target.closest('.composer')))) {
         kbClosed = false;
         window.__kbT = Date.now();
         kbForced = 336;
@@ -19060,7 +19212,7 @@ try {
   document.addEventListener('pointerdown', function (e) {
     try {
       var t = e.target;
-      if (t && t.closest && t.closest('.composer')) return;
+      if (isTypingEl(t) || (t && t.closest && (t.closest('.composer') || t.closest('#payPage') || t.closest('#sheet') || t.closest('#dialogWrap')))) return;
       if (kbClosed) return;
       kbClosed = true; kbForced = 0; kbState = false;
       MAXH = Math.max(MAXH, Math.round(window.innerHeight || 0));
@@ -19078,7 +19230,7 @@ try {
     window.__kbCloseT = setTimeout(function () {
       try {
         var ae = document.activeElement;
-        if (ae && ae.closest && ae.closest('.composer')) return;
+        if (isTypingEl(ae) || (ae && ae.closest && ae.closest('.composer'))) return;
         kbClosed = true; kbForced = 0; kbState = false;
         MAXH = Math.max(MAXH, Math.round(window.innerHeight || 0));
         if (phone) {
@@ -19099,7 +19251,7 @@ try {
       if (!phone) return;
       if (!kbState && !kbForced && !phone.classList.contains('kb')) return;
       var ae = document.activeElement;
-      if (ae && ae.closest && ae.closest('.composer')) return;
+      if (isTypingEl(ae) || (ae && ae.closest && ae.closest('.composer'))) return;
       if (Date.now() - (window.__kbT || 0) < 700) return;
       kbClosed = true; kbForced = 0; kbState = false;
       MAXH = Math.max(MAXH, Math.round(window.innerHeight || 0));
