@@ -2805,7 +2805,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230u</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230w</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -14745,8 +14745,10 @@ let feedMode = 'me';
 let feedFrom = '';
 let feedPeerCid = null;
 /* 打开某个人自己的朋友圈页（封面/名字/签名/只有他的动态） */
+let feedPrevMode = '';
 function openFeedPeer(cid) {
   if (!cid) return;
+  try { feedPrevMode = feedMode; } catch (e) {}
   feedPeerCid = cid;
   try { openFeed('peer', 'role'); } catch (e) {}
   try { renderFeed(); } catch (e) {}
@@ -14985,9 +14987,8 @@ function renderFeed() {
   const covSrc = vc ? (vSe.peerCover || vc.cover || null) : (peer ? s.peerCover : s.myCover);
   try {
     const cb = document.getElementById('fdCoverBtn'), cam = document.getElementById('fdCam');
-    const hideChrome = !!vc || feedMode === 'browse';
-    if (cb) cb.style.display = hideChrome ? 'none' : '';
-    if (cam) cam.style.display = hideChrome ? 'none' : '';
+    if (cb) cb.style.display = vc ? 'none' : '';
+    if (cam) cam.style.display = vc ? 'none' : '';
   } catch (e) {}
   const cv = $('#fdCover'); if (cv) cv.style.backgroundImage = covSrc ? `url("${covSrc}")` : '';
   const who = $('#fdWho');
@@ -15019,7 +15020,8 @@ function renderFeed() {
   const todayBar = `<div class="fd-todaybar"><button class="tb" data-fdnew="1"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6"><path d="M4 8.6h3.4l1.4-2.2h6.4l1.4 2.2H20v9.8H4z"/><circle cx="12" cy="13" r="3.1"/></svg>发表</button><button class="tb" data-fdnew="priv"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6"><rect x="5" y="10" width="14" height="9" rx="1.6"/><path d="M8.4 10V7.6a3.6 3.6 0 0 1 7.2 0v2.4"/></svg>私密发表</button></div>`;
   const fgroups = moDayGroups(ftimeline);
   const pinRow = browse || !fpins.length ? '' : moPinStrip(fpins, 'data-mopin', '置顶', vc ? 'peer' : 'mine');
-  body.innerHTML = pinRow + todayBar + (fgroups.length ? fgroups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(post => {
+  const barRow = (vc || browse) ? '' : todayBar;
+  body.innerHTML = pinRow + barRow + (fgroups.length ? fgroups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(post => {
     const mine = !!post.__mine;
     const nm2 = post.__nm || (mine ? meNm : nm);
     const avSrc = post.__av;
@@ -15550,8 +15552,12 @@ function addStPoolBatch(raw) {
 { const sa = $('#stPoolAdd'); if (sa) sa.addEventListener('click', () => { const i = $('#stPoolInp'); const v = (i && i.value) || ''; if (i) i.value = ''; addStPoolBatch(v); }); }
 { const sl = $('#stPoolList'); if (sl) sl.addEventListener('click', e => { const d = e.target.closest('[data-stdel]'); if (!d) return; const pool = normStatusPool(); pool.splice(+d.dataset.stdel, 1); save(); renderStPool(); }); }
 $('#fdBack').addEventListener('click', () => {
-  if (feedPeerCid) { feedPeerCid = null; try { openFeed('me'); renderFeed(); } catch (e) {} return; }
-  if (feedMode === 'peer' && feedFrom === 'list') { openFeed('me'); return; }
+  /* 他的朋友圈：点返回直接退出，不跳到我的朋友圈；从浏览页点进去的回到浏览页 */
+  if (feedPeerCid || feedMode === 'peer') {
+    const prev = feedPrevMode; feedPeerCid = null; feedPrevMode = '';
+    if (prev === 'browse') { openFeed('browse'); return; }
+    closeFeed(); return;
+  }
   closeFeed();
 });
 $('#fdCam').addEventListener('click', openPostComposer);
@@ -19658,7 +19664,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230u';
+window.__BUILD = '1230w';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
