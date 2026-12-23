@@ -2803,7 +2803,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230p</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230q</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -14976,7 +14976,9 @@ function renderFeed() {
   const ftimeline = list.filter(p => !(p.pin && pinIsMine(p)));
   const todayBar = `<div class="fd-todaybar"><button class="tb" data-fdnew="1"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6"><path d="M4 8.6h3.4l1.4-2.2h6.4l1.4 2.2H20v9.8H4z"/><circle cx="12" cy="13" r="3.1"/></svg>发表</button><button class="tb" data-fdnew="priv"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6"><rect x="5" y="10" width="14" height="9" rx="1.6"/><path d="M8.4 10V7.6a3.6 3.6 0 0 1 7.2 0v2.4"/></svg>私密发表</button></div>`;
   const fgroups = moDayGroups(ftimeline);
-  body.innerHTML = moPinStrip(fpins, 'data-mopin', '置顶', 'mine') + todayBar + (fgroups.length ? fgroups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(post => {
+  body.innerHTML = moPinStrip(fpins, 'data-mopin', '置顶', 'mine') + todayBar
+  /* 硬保险：我的朋友圈里绝不出现他的置顶行 */
+  try { body.querySelectorAll('.mo-pinrow').forEach(r => { const lb = r.querySelector('.mo-pinlab'); if (lb && lb.classList.contains('peer')) r.remove(); }); } catch (e) {} + (fgroups.length ? fgroups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(post => {
     const mine = !!post.__mine;
     const nm2 = post.__nm || (mine ? meNm : nm);
     const avSrc = post.__av;
@@ -19560,7 +19562,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230p';
+window.__BUILD = '1230q';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
