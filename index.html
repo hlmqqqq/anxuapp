@@ -2803,7 +2803,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230o</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230p</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -15988,9 +15988,17 @@ function renderMoments() {
   }
   const ch = (nm.trim().charAt(0) || '他');
   /* 置顶（可以好几条）统一放进顶部横条，下面的时间线不再重复 */
-  const pinsH = list.filter(p => p.pin);
+  /* 他的置顶可能落在合并数据里（多角色/分享），这里统一从 feedAllMoments 里取他自己置顶的 */
+  let pinsH = [];
+  try {
+    const cid0 = activeContactId();
+    pinsH = feedAllMoments().filter(x => x.post && x.post.pin && !x.mine && (x.cid === cid0 || !x.cid)).map(x => Object.assign({}, x.post, { __cid: x.cid }));
+  } catch (e) { pinsH = list.filter(p => p.pin); }
+  if (!pinsH.length) pinsH = list.filter(p => p.pin);
+  const pinIds = {};
+  pinsH.forEach(p => { pinIds[p.id] = 1; });
   const pinHtml = moPinStrip(pinsH, 'data-mo', '置顶', 'peer');
-  const timeline = list.filter(p => !p.pin);
+  const timeline = list.filter(p => !pinIds[p.id]);
   const groups = moDayGroups(timeline);
   body.innerHTML = pinHtml + (groups.length ? groups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(p => {
     const nc = (p.comments || []).length;
@@ -19552,7 +19560,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230o';
+window.__BUILD = '1230p';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
