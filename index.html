@@ -2691,7 +2691,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1228a</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1228c</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -16118,6 +16118,15 @@ function catchUpOffline() {
   let pool = []; try { pool = activeCards(); } catch (e) {}
   const lo = Math.max(1, +s.proactiveMin || 4), hi = Math.max(lo, +s.proactiveMax || Math.max(lo, 12));
   let at = (state.proNext && state.proNext > last) ? state.proNext : last + rndInt(lo, hi) * 60000;
+  /* 这次补多少：完全随机——有时候只补一两条，有时候一下补一大串 */
+  let capAdd = 0;
+  try {
+    const r = Math.random();
+    if (r < 0.30) capAdd = rndInt(1, 3);          /* 少：一两句 */
+    else if (r < 0.75) capAdd = rndInt(4, 8);     /* 适中：几条 */
+    else if (r < 0.95) capAdd = rndInt(9, 14);    /* 多：一小串 */
+    else capAdd = rndInt(15, 22);                 /* 偶尔：一大串 */
+  } catch (e) { capAdd = 6; }
   let added = 0, guard = 0, tt = at;
   const m0 = state.messages.length, un0 = state.unread || 0;
   const _dn = Date.now, _sfx = window.sfxPlay, _noti = window.notifyMsg;
@@ -16125,7 +16134,7 @@ function catchUpOffline() {
   try { window.sfxPlay = function () {}; } catch (e) {}
   try { window.notifyMsg = function () {}; } catch (e) {}
   const atTime = function (stamp, fn) { try { Date.now = function () { return stamp; }; fn(); } finally { Date.now = _dn; } };
-  while (at <= now && added < 12 && guard++ < 60) {
+  while (at <= now && added < capAdd && guard++ < 60) {
     tt = at;
     /* 先按概率掷：红包/转账、问卷、拍一拍 */
     const hits = [];
@@ -16156,7 +16165,9 @@ function catchUpOffline() {
       } catch (e) {}
       added += Math.max(0, state.messages.length - before);
     } else if (pool.length) {
-      const cnt = Math.min(3, Math.max(1, rndInt(Math.max(1, +s.countMin || 1), Math.max(1, +s.countMax || 3))));
+      let cnt = Math.min(3, Math.max(1, rndInt(Math.max(1, +s.countMin || 1), Math.max(1, +s.countMax || 3))));
+      /* 这次要补得多：一口气多连几条 */
+      if (capAdd >= 9) cnt = Math.min(4, Math.max(2, rndInt(2, 4)));
       const picked = pickCards(cnt);
       if (!picked.length) break;
       if (s.chainOn) {
@@ -16175,6 +16186,14 @@ function catchUpOffline() {
       }
     } else break;
     at = tt + rndInt(lo, hi) * 60000;
+  }
+  /* 想补一大串、但时间槽不够：紧贴着最后一段再多发几条，像他连着发 */
+  let extraGuard = 0;
+  while (added < capAdd && pool.length && extraGuard++ < 20) {
+    const picked2 = pickCards(1);
+    if (!picked2.length) break;
+    tt = Math.max(tt, Date.now() - rndInt(20, 900) * 1000);
+    picked2.forEach(c => { c.uses = (c.uses || 0) + 1; state.messages.push({ id: uid(), from: 'peer', mid: null, text: c.text, t: tt, read: true, quote: null }); added++; tt += rndInt(6, 60) * 1000; });
   }
   try { window.sfxPlay = _sfx; window.notifyMsg = _noti; } catch (e) {}
   state.lastLive = now;
