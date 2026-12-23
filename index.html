@@ -2637,7 +2637,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223u</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223w</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -13928,6 +13928,34 @@ function refreshFeed() {
   try { renderFeed(); } catch (e) {}
 }
 /* 梦角自己会发朋友圈：隔几分钟随机一条，不开页面也会涨，回来能看到红点 */
+/* 他截一张聊天截图，拿去发朋友圈（附聊天提示） */
+function autoChatShotPost(storeOnly) {
+  return Promise.resolve().then(function () { return snapChatToPhoto(); }).then(function (shot) {
+    if (!shot) return false;
+    const nm2 = (state.settings.peer && state.settings.peer.name) || '梦角';
+    /* 一半只存进他的收藏，不发朋友圈 */
+    if (storeOnly || Math.random() < 0.5) {
+      try { sysMsg(nm2 + ' 截了张聊天截图，存进他的收藏了'); } catch (e) {}
+      try { save(); } catch (e) {}
+      return true;
+    }
+    try { sysMsg(nm2 + ' 截了张聊天截图，发朋友圈了'); } catch (e) {}
+    state.moments = state.moments || [];
+    state.moments.push({ id: uid(), mine: false, text: '', imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId() });
+    try { save(); } catch (e) {}
+    try { if (typeof syncMomViews === 'function') syncMomViews(); } catch (e) {}
+    const fsec = document.getElementById('feed');
+    if (fsec && fsec.classList.contains('open')) {
+      const sc = fsec.querySelector('.mo-body') || fsec;
+      const top = sc.scrollTop;
+      try { renderFeed(); } catch (e) {}
+      try { sc.scrollTop = top; } catch (e) {}
+    } else {
+      try { state.moUnread = true; syncTabDots(); updateBadge(); } catch (e) {}
+    }
+    return true;
+  }).catch(function () { return false; });
+}
 function autoMomTick() {
   try {
     if (!state || !state.settings) return;
@@ -13936,6 +13964,16 @@ function autoMomTick() {
     if (now - (+state.__lastMomAuto || 0) < state.__momGapNext) return;
     state.__lastMomAuto = now;
     state.__momGapNext = rndInt(150000, 420000);
+    if (Math.random() < 0.32) {
+      autoChatShotPost().then(function (done) { if (!done) autoMomTickRandom(); });
+      return;
+    }
+    autoMomTickRandom();
+  } catch (e) {}
+}
+/* 常规自动发：文字 / 图 / 表情包 / 轮换作者 */
+function autoMomTickRandom() {
+  try {
     let ok = false;
     if (feedAuthorPool().length && Math.random() < 0.72) ok = otherRolePost(false);
     if (!ok) {
