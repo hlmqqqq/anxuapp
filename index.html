@@ -2655,7 +2655,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225m</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225n</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -13405,6 +13405,27 @@ function spendOutCard(amt) {
   save(); try { renderRelCards(); } catch (e) {}
 }
 /* 他送你亲属卡 */
+/* 他自己也会清收藏：偶尔删掉一张照片或一句收藏的话 */
+function peerCleanFav() {
+  try {
+    const txts = peerFavs().filter(f => f && f.text);
+    const photos = (state.peerPhotos || []).filter(x => x && x.src);
+    if (!txts.length && !photos.length) return false;
+    const pickPhoto = photos.length && (!txts.length || Math.random() < 0.6);
+    if (pickPhoto) {
+      const i = rndInt(0, photos.length - 1);
+      const victim = photos[i];
+      state.peerPhotos = (state.peerPhotos || []).filter(x => x !== victim && x.id !== victim.id);
+    } else {
+      const i = rndInt(0, txts.length - 1);
+      const victim = txts[i];
+      state.settings.peerFavs = peerFavs().filter(f => f.id !== victim.id);
+    }
+    try { save(); } catch (e) {}
+    try { const sh = document.getElementById('sheet'); if (sh && sh.classList.contains('open') && (document.querySelector('.pf-row') || document.querySelector('.ph-grid'))) { closeSheet(); openPeerFavSheet(); } } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
 function peerSendCard() {
   const c = cardsState();
   const nm = state.settings.peer.name || '他';
@@ -15950,6 +15971,7 @@ function catchUpOffline() {
     if (s.patOn && freqCd('pat', 30) && Math.random() * 100 < (s.patProb == null ? 15 : +s.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (s.cardProb == null ? 3 : +s.cardProb)) hits.push('card');
     if (freqCd('burn', 240) && Math.random() * 100 < 4) hits.push('burn');
+    if (freqCd('favclean', 600) && Math.random() * 100 < 8) { freqMark('favclean'); try { peerCleanFav(); } catch (e) {} }
     if (hits.length && pool.length) {
       const pick2 = hits[Math.floor(Math.random() * hits.length)];
       freqMark(pick2);
@@ -16034,6 +16056,7 @@ function scheduleProactive() {
     if (ss.patOn && freqCd('pat', 30) && Math.random() * 100 < (ss.patProb == null ? 15 : +ss.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (ss.cardProb == null ? 3 : +ss.cardProb)) hits.push('card');
     if (freqCd('burn', 240) && Math.random() * 100 < 4) hits.push('burn');
+    if (freqCd('favclean', 600) && Math.random() * 100 < 8) { freqMark('favclean'); try { peerCleanFav(); } catch (e) {} }
     if (freqCd('delme', 720) && Math.random() * 100 < (ss.peerDelMeProb == null ? 3 : +ss.peerDelMeProb)) {
       freqMark('delme');
       try { peerDeleteMe(); } catch (e) {}
