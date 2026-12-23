@@ -2637,7 +2637,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223p</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223q</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -13940,11 +13940,12 @@ function autoMomTick() {
     if (feedAuthorPool().length && Math.random() < 0.72) ok = otherRolePost(false);
     if (!ok) {
       const before = (state.moments || []).length;
-      try { peerPostMoment(false); } catch (e) {}
+      try { peerPostMoment(false, Math.random() < 0.45); } catch (e) {}
       ok = (state.moments || []).length > before;
       if (!ok) {
         state.moments = state.moments || [];
-        state.moments.push({ id: uid(), mine: false, text: otherMomentLine(), t: Date.now(), liked: false, peerLiked: false, comments: [], own: activeContactId() });
+        const fbImgs = pickMomMedia(activeContactId());
+        state.moments.push({ id: uid(), mine: false, text: (fbImgs.length && Math.random() < 0.5) ? '' : otherMomentLine(), imgs: fbImgs, t: Date.now(), liked: false, peerLiked: false, comments: [], own: activeContactId() });
         try { save(); } catch (e) {}
         ok = true;
       }
@@ -14891,6 +14892,18 @@ function feedAuthorPool() {
   });
   return out;
 }
+function pickMomMedia(ownerCid) {
+  /* 角色自动发朋友圈时可用的图：优先他自己相册里的照片，再退到表情包 */
+  try {
+    let photos = [];
+    try { const c = ownerCid ? contactById(ownerCid) : null; const st = c && c.pack && c.pack.st; if (st && Array.isArray(st.peerPhotos)) photos = st.peerPhotos.filter(x => x && x.kind !== 'video' && x.src); } catch (e) {}
+    if (!photos.length) { try { photos = (state.peerPhotos || []).filter(x => x && x.kind !== 'video' && x.src); } catch (e) {} }
+    if (photos.length && Math.random() < 0.55) return [photos[rndInt(0, photos.length - 1)].src];
+    const stks = allStickers();
+    if (stks && stks.length && Math.random() < 0.45) return [{ src: stks[rndInt(0, stks.length - 1)].src, stk: 1 }];
+  } catch (e) {}
+  return [];
+}
 function otherRolePost(seed) {
   try {
     const pool = feedAuthorPool();
@@ -14909,7 +14922,10 @@ function otherRolePost(seed) {
     }
     try { state.__lastMomAuthor = pick.key; } catch (e) {}
     state.fx = Array.isArray(state.fx) ? state.fx : [];
-    state.fx.push({ id: uid(), cid: pick.cid, nm: pick.nm, av: pick.av, post: { id: uid(), mine: false, text: otherMomentLine(), t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false } });
+    const mimgs = pickMomMedia(pick.cid);
+    let mtext = otherMomentLine();
+    if (mimgs.length && Math.random() < 0.5) mtext = '';
+    state.fx.push({ id: uid(), cid: pick.cid, nm: pick.nm, av: pick.av, post: { id: uid(), mine: false, text: mtext, imgs: mimgs, t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false } });
     if (state.fx.length > 400) state.fx = state.fx.slice(-400);
     try { save(); } catch (e) {}
     try { if (curApp === 'feed' || (document.getElementById('feed') && document.getElementById('feed').classList.contains('open'))) renderFeed(); } catch (e) {}
