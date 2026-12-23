@@ -2691,7 +2691,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1229a</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1229c</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -15867,6 +15867,18 @@ function triggerReply(source) {
     return true;
   }
 
+  /* 正常聊天里也会偶尔发一条阅后即焚：13%，且距上一条至少 4 小时 */
+  if (source !== 'speak' && freqCd('burn', 240) && Math.random() * 100 < 13) {
+    freqMark('burn');
+    const bd = Math.max(600, rndInt(Math.max(0, s.delayMin), Math.max(1, s.delayMax)) * 1000);
+    replyTimers.push(setTimeout(function () {
+      typing.on = false; typing.who = null; replying = false;
+      try { peerSendBurn(); } catch (e) {}
+      finishReply();
+    }, bd));
+    return true;
+  }
+
   const n = rndInt(Math.max(1, s.countMin), Math.max(1, s.countMax));
   const picked = pickCards(n);
   picked.forEach(c => { c.uses = (c.uses || 0) + 1; });
@@ -18670,7 +18682,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '20261227k327';
+window.__BUILD = '1229c';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -19090,11 +19102,40 @@ document.addEventListener('click', function (e) {
       .then(function (r) { return r.text(); })
       .then(function (t) {
         var m = t.match(/__BUILD = '([^']+)'/);
-        if (m && m[1] !== window.__BUILD) location.replace(location.pathname + '?b=' + Date.now());
+        if (!m || !m[1] || m[1] === window.__BUILD) return;
+        var last = 0; try { last = +(localStorage.getItem('echo_last_export') || 0); } catch (er) {}
+        var stale = Date.now() - last > 3 * 86400000;   /* 三天没备份就不自动刷新 */
+        if (stale) {
+          var bar = document.getElementById('upBar'); if (bar) bar.classList.add('on');
+          try { toast('发现新版本，更新前先导出一份备份'); } catch (er) {}
+          return;
+        }
+        try { toast('发现新版本，正在自动更新'); } catch (er) {}
+        setTimeout(function () { location.replace(location.pathname + '?b=' + Date.now()); }, 2200);
       })
       .catch(function () {});
   } catch (e) {}
 })();
+/* 备份提醒：超过 7 天没导出过，开页面时提醒一次（一天最多一次）；等开屏结束再弹 */
+(function backupRemind(attempt) {
+  setTimeout(function () {
+  try {
+    var sp = document.getElementById('splash');
+    if (sp && !sp.classList.contains('out') && attempt < 40) { return backupRemind(attempt + 1); }
+    var last = 0; try { last = +(localStorage.getItem('echo_last_export') || 0); } catch (er) {}
+    var days = last ? Math.floor((Date.now() - last) / 86400000) : 0;
+    if (last && days < 7) return;
+    var tipAt = 0; try { tipAt = +(localStorage.getItem('echo_bk_tip') || 0); } catch (er) {}
+    if (Date.now() - tipAt < 86400000) return;
+    localStorage.setItem('echo_bk_tip', String(Date.now()));
+    var msg = last ? ('距离上次导出已经 ' + days + ' 天。换手机、清理浏览器或更新页面，都可能把聊天和朋友圈清掉，只有这份文件能把它们接回来。')
+                   : '你还没有导出过备份。换手机、清理浏览器或更新页面，都可能把聊天和朋友圈清掉，只有这份文件能把它们接回来。';
+    askConfirm('该备份一下了', msg, '现在导出', function () {
+      try { document.getElementById('bkSave').click(); } catch (er) {}
+    }, false, null);
+  } catch (e) {}
+  }, attempt === 0 ? 6000 : 1500);
+})(0);
 </script>
 <script>
 (function(){
