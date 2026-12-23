@@ -2637,7 +2637,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223q</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223u</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -6430,8 +6430,8 @@ function grpRpGrabOne(m) {
   const idx = grabs.length;
   const amount = Number((m.rpParts || [])[idx] != null ? m.rpParts[idx] : 0.01);
   let who;
-  if (m.from !== 'me' && m.from !== 'member' && !grabs.some(g => g.mine)) {
-    /* 对方发的群红包，第一个抢的是我 */
+  if (!grabs.some(g => g.mine)) {
+    /* 群红包第一个抢的永远是我（自己发自己也能抢一份） */
     who = { mine: true, nm: (state.settings.me && state.settings.me.name) || '我', mid: 'me', av: (state.settings.me && state.settings.me.avatar) || null };
   } else {
     if (!useMem.length) return false;
@@ -7272,7 +7272,7 @@ function openPayDetail(id) {
     return;
   }
   if (rp && m.grpRp) {
-    if (ps.st !== 'refunded' && !ps.mine && !(m.grabs || []).some(g => g.mine)) {
+    if (ps.st !== 'refunded' && !(m.grabs || []).some(g => g.mine)) {
       const r = grpRpGrabOne(m);
       if (r) toast('你抢到 ¥' + Number(r.amount).toFixed(2));
     }
@@ -13951,8 +13951,20 @@ function autoMomTick() {
       }
     }
     if (ok) {
-      try { if (curApp !== 'feed') { state.moUnread = true; syncTabDots(); updateBadge(); save(); } } catch (e) {}
-      try { if (curApp === 'feed') renderFeed(); } catch (e) {}
+      try {
+        const fsec = document.getElementById('feed');
+        const viewing = fsec && fsec.classList.contains('open');
+        if (!viewing) { state.moUnread = true; syncTabDots(); updateBadge(); save(); }
+      } catch (e) {}
+      try {
+        const fsec = document.getElementById('feed');
+        if (fsec && fsec.classList.contains('open')) {
+          const sc = fsec.querySelector('.mo-body') || fsec;
+          const top = sc.scrollTop;
+          renderFeed();
+          try { sc.scrollTop = top; } catch (e) {}
+        }
+      } catch (e) {}
     }
   } catch (e) {}
 }
@@ -14036,6 +14048,7 @@ function renderFeed() {
   const merged = feedAllMoments();
   const vFiltered = vc ? merged.filter(x => x.cid === vc.id) : merged;
   let list = vFiltered.map(x => Object.assign({}, x.post, { __nm: x.nm, __av: x.av, __cid: x.cid, __mine: x.mine }));
+  if (list.length > 80) list = list.slice(0, 80);
   if (!list.length) { body.innerHTML = `<div class="mo-empty">${vc ? '他的朋友圈还是空的' : '朋友圈还是空的'}</div>`; return; }
   const mpins = list.filter(p => p.pin && p.mine);
   const fpin = mpins.length ? `<div class="mo-pinrow"><span class="mo-pinlab">置顶</span><div class="mo-pins">${mpins.slice(0, 3).map(p => `<div class="mo-pincard" data-mopin="${p.id}"><span>${esc((p.text || '').slice(0, 16))}</span></div>`).join('')}</div><i class="mo-pinarrow">›</i></div>` : '';
@@ -14050,7 +14063,7 @@ function renderFeed() {
     if (post.peerLiked) likers.push(post.__nm || nm);
     return `<div class="fd-post" data-mo="${post.id}">
       <div class="fd-ava"${mine ? '' : ` data-fdpeer="${post.__cid || ''}"`}>${av}</div>
-      <div class="fd-main"><div class="fd-nm2"${mine ? '' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}</div><div class="fd-tx">${esc(post.text)}</div>${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del">删除</button></span></span>
+      <div class="fd-main"><div class="fd-nm2"${mine ? '' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}</div>${post.text ? `<div class="fd-tx">${esc(post.text)}</div>` : ''}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del">删除</button></span></span>
       ${likers.length ? `<div class="fd-likes">♡ ${esc(likers.join('、'))}</div>` : ''}
       ${cm ? `<div class="fd-cmts">${cm}</div>` : ''}</div></div>`;
   }).join('');
@@ -14897,7 +14910,7 @@ function pickMomMedia(ownerCid) {
   try {
     let photos = [];
     try { const c = ownerCid ? contactById(ownerCid) : null; const st = c && c.pack && c.pack.st; if (st && Array.isArray(st.peerPhotos)) photos = st.peerPhotos.filter(x => x && x.kind !== 'video' && x.src); } catch (e) {}
-    if (!photos.length) { try { photos = (state.peerPhotos || []).filter(x => x && x.kind !== 'video' && x.src); } catch (e) {} }
+    if (!photos.length && (!ownerCid || ownerCid === activeContactId())) { try { photos = (state.peerPhotos || []).filter(x => x && x.kind !== 'video' && x.src); } catch (e) {} }
     if (photos.length && Math.random() < 0.55) return [photos[rndInt(0, photos.length - 1)].src];
     const stks = allStickers();
     if (stks && stks.length && Math.random() < 0.45) return [{ src: stks[rndInt(0, stks.length - 1)].src, stk: 1 }];
