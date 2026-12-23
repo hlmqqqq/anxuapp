@@ -2805,7 +2805,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230x</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230y</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -15027,10 +15027,17 @@ function renderFeed() {
     const nm2 = post.__nm || (mine ? meNm : nm);
     const avSrc = post.__av;
     const av = avSrc ? `<img src="${avSrc}" alt="">` : esc((nm2.trim().charAt(0) || '他'));
-    const cm = (post.comments || []).slice().sort((a, b) => a.t - b.t).map(c => `<div class="fd-cmt"><b>${esc(c.from === 'me' ? meNm : (post.__nm || nm))}</b>${esc(c.text)}</div>`).join('');
+    const hisName = (() => { try { const oc = post.__cid ? contactById(post.__cid) : null; return (oc && oc.name) || nm; } catch (e) { return nm; } })();
+    const cm = (post.comments || []).slice().sort((a, b) => a.t - b.t).map(c => {
+      let cnm;
+      if (c.from === 'me') cnm = meNm;
+      else if (c.from === 'member') cnm = (((state.members || []).find(x => x.id === c.mid) || {}).name || '群员');
+      else cnm = mine ? hisName : (post.__nm || nm);
+      return `<div class="fd-cmt"><b>${esc(cnm)}</b>${esc(c.text)}</div>`;
+    }).join('');
     const likers = [];
     if (post.liked) likers.push(meNm);
-    if (post.peerLiked) likers.push(post.__nm || nm);
+    if (post.peerLiked) likers.push(mine ? hisName : (post.__nm || nm));
     return `<div class="fd-post${post.pin ? ' is-pin' : ''}" data-mo="${post.id}">
       <div class="fd-ava"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${av}</div>
       <div class="fd-main"><div class="fd-nm2"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}${post.priv ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><rect x="5.2" y="10.4" width="13.6" height="8.4" rx="1.4"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/></svg>私密</span>' : (post.vis && post.vis.type === 'part' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>仅谁可见</span>' : (post.vis && post.vis.type === 'exclude' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>仅谁不可见</span>' : ''))}</div>${post.text ? `<div class="fd-tx">${moAtHtml(post.text)}</div>` : ''}${songCardHtml(post.song)}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del" aria-label="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M4.8 7h14.4"/><path d="M9.6 7V5.4h4.8V7"/><path d="M6.6 7l.9 11.1h9l.9-11.1"/><path d="M10 10.2v5.4M14 10.2v5.4"/></svg></button></span></span>
@@ -16343,7 +16350,8 @@ function renderMoDetail() {
   all.forEach(c => { if (!c.id) { c.id = uid(); fixed = true; } if (!c.from) { c.from = 'peer'; fixed = true; } });
   if (fixed) { try { save(); } catch (e) {} }
   moCmts = all;
-  const peerNm = isMyPost ? (s.me && s.me.name) || '我' : nm;
+  const hisNm = (() => { try { const oc = auth && auth.cid ? contactById(auth.cid) : null; return (oc && oc.name) || (s.peer && s.peer.name) || '他'; } catch (e) { return (s.peer && s.peer.name) || '他'; } })();
+  const peerNm = isMyPost ? hisNm : nm;
   const nmOf = c => (c.from === 'me' ? meNm : (c.from === 'member' ? (((state.members || []).find(x => x.id === c.mid) || {}).name || '群员') : peerNm));
   const line = (c) => {
     const to = c.to ? all.find(x => x.id === c.to) : null;
@@ -19674,7 +19682,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230x';
+window.__BUILD = '1230y';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
