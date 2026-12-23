@@ -11890,7 +11890,7 @@ function openCvSet() {
 $('#cdCvSet').addEventListener('click', openCvSet);
 
 document.addEventListener('click', e => {
-  if (e.target.closest('#cdAdd')) { openMemberPick(true); }
+  if (e.target.closest('#cdAdd')) { openGroupCreate(); }
 });
 $('#cdBgSet').addEventListener('click', () => {
   openSheet(`<div class="sh-h">设置当前聊天背景</div>
@@ -13018,7 +13018,7 @@ function renderWx() {
       const un2 = cOn ? (state.unread || 0) : (c.unread || 0);
       const pre2 = lastM ? (lastM.from === 'me' ? ((state.settings.me.name || '我') + '：') : '') + (lastM.recalled ? '[消息已撤回]' : lastM.img ? '[图片]' : lastM.kind === 'redpacket' ? '[红包] ' + (lastM.note || '恭喜发财，大吉大利') : lastM.kind === 'transfer' ? '[转账] ' + fmtMoney(lastM.amount) : String(lastM.text || '')) : '打个招呼吧';
       return `<button class="wx-conv" data-cid="${c.id}">
-      <span class="wx-av">${avatarHTML({ name: cNm, avatar: cAv })}</span>
+      <span class="wx-av">${c.isGroup ? `<span class="grp-av" style="width:100%;height:100%;border-radius:10px">${cAv ? `<img src="${cAv}" alt="">` : '群'}</span>` : avatarHTML({ name: cNm, avatar: cAv })}</span>
       <span class="wx-conv-mid"><span class="wx-conv-nm">${esc(cNm)}</span><div class="wx-conv-ps">${esc(pre2)}</div></span>
       <span class="wx-conv-rt"><span class="wx-conv-tm">${lastM ? wxTime(lastM.t) : ''}</span>${un2 ? `<span class="wx-badge">${un2 > 99 ? '99+' : un2}</span>` : ''}</span>
     </button>`;
@@ -13100,7 +13100,8 @@ function switchContact(id, open) {
       syncActiveContact();
       const cur = activeContact();
       if (cur) {
-        cur.grpOn = !!state.settings.groupOn; cur.mem = (state.members || []).slice(); cur.grpName = state.settings.groupName || ''; cur.grpAv = state.settings.groupAvatar || null;
+        if (cur.isGroup) { cur.members = (state.members || []).slice(); cur.name = state.settings.groupName || cur.name; cur.gAvatar = state.settings.groupAvatar || null; cur.ann = state.settings.groupAnn || ''; cur.nick = state.settings.groupNick || ''; }
+        else { cur.grpOn = !!state.settings.groupOn; cur.mem = (state.members || []).slice(); cur.grpName = state.settings.groupName || ''; cur.grpAv = state.settings.groupAvatar || null; }
         cur.bg = state.settings.bg || null; cur.pack = roleSnapshot();
       }
     } catch (e) {}
@@ -13112,10 +13113,19 @@ function switchContact(id, open) {
     state.settings.peerSign = t.sign || '';
     state.settings.bg = t.bg || null;
     try { roleRestore(t); } catch (e) {}
-    state.members = (t.mem || []).slice();
-    state.settings.groupOn = !!t.grpOn && state.members.length > 0;
-    state.settings.groupName = t.grpName || '';
-    state.settings.groupAvatar = t.grpAv || null;
+    if (t.isGroup) {
+      state.members = (t.members || []).slice();
+      state.settings.groupOn = true;
+      state.settings.groupName = t.name || '群聊';
+      state.settings.groupAvatar = t.gAvatar || null;
+      state.settings.groupAnn = t.ann || '';
+      state.settings.groupNick = t.nick || '';
+    } else {
+      state.members = (t.mem || []).slice();
+      state.settings.groupOn = !!t.grpOn && state.members.length > 0;
+      state.settings.groupName = t.grpName || '';
+      state.settings.groupAvatar = t.grpAv || null;
+    }
     const _f = t.flags || {};
     state.settings.deletedByMe = !!_f.deletedByMe; state.settings.deletedByPeer = !!_f.deletedByPeer;
     state.settings.blockedByMe = !!_f.blockedByMe; state.settings.blockedByPeer = !!_f.blockedByPeer;
@@ -13415,16 +13425,19 @@ function renderFreq() {
 function renderGroups() {
   const box = $('#grpBody'); if (!box) return;
   const s = state.settings, p = s.peer || {}, me = s.me || {};
-  if (!s.groupOn || !(state.members || []).length) {
-    box.innerHTML = `<div class="grp-empty"><div class="ge-t">还没有群聊</div>
-      <div class="ge-s">两个人只能在单聊。想开群，再拉一个好友进来，最少三个人才能建群。</div>
-      <button class="btn solid wide" data-gnew="1">＋ 建立群聊</button></div>`;
+  const act = (typeof activeContact === 'function') ? activeContact() : null;
+  if (!act || !act.isGroup) {
+    const gs = (state.contacts || []).filter(c => c && c.isGroup);
+    box.innerHTML = (gs.length ? `<div class="wx-group">` + gs.map(g => {
+      const cnt = (g.members || []).length + 2;
+      return `<button class="wx-row" data-gopen="${g.id}"><span class="wx-av grp-av" style="width:40px;height:40px;border-radius:10px">${g.gAvatar ? `<img src="${g.gAvatar}" alt="">` : '群'}</span><span class="wx-lb" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px">${esc(g.name)}<i style="font-size:.72rem;color:var(--ink3);font-style:normal">${cnt} 人</i></span><i>›</i></button>`;
+    }).join('') + `</div>` : `<div class="grp-empty"><div class="ge-t">还没有群聊</div><div class="ge-s">两个人只能在单聊。想开群就选联系人建一个，最少三个人（我、他 + 至少一个好友）。</div></div>`) +
+      `<div class="wx-group"><button class="wx-row" data-gnew="1"><span class="wx-lb">＋ 建立群聊</span><i>›</i></button></div>`;
     return;
   }
   const mem = state.members || [];
-  const gname = s.groupName || '我们的小群';
-  const gav = s.groupAvatar
-    ? `<img src="${s.groupAvatar}" alt="" style="width:100%;height:100%;object-fit:cover">` : '群';
+  const gname = s.groupName || '群聊';
+  const gav = s.groupAvatar ? `<img src="${s.groupAvatar}" alt="" style="width:100%;height:100%;object-fit:cover">` : '群';
   const cells = [{ name: me.name || '我', avatar: me.avatar, me: 1 }, { name: p.name || '他', avatar: p.avatar }]
     .concat(mem.map(m => ({ name: m.name, avatar: m.avatar, mid: m.id })));
   const grid = cells.map(m => `<div class="gcell" ${m.mid ? `data-gmem="${m.mid}"` : ''}>
@@ -13485,17 +13498,27 @@ function openGroupCreate() {
 function makeGroupFrom(ids) {
   if (!ids || !ids.length) { toast('最少再选一个人，三个人才能建群'); return; }
   const picked = ids.map(id => contactById(id)).filter(Boolean);
-  const me = state.settings.me || {};
-  state.members = picked.map((c, i) => {
-    const on = c.id === activeContactId();
-    return { id: 'm' + Date.now().toString(36) + i, cid: c.id, name: on ? (state.settings.peer.name || c.name) : c.name, avatar: on ? state.settings.peer.avatar : c.avatar };
-  });
-  state.settings.groupOn = true;
-  state.settings.groupName = ((state.settings.peer && state.settings.peer.name) || activeContact().name || '他') + '、' + picked.map(c => c.name).join('、');
+  const host = activeContact();
+  const hostNm = (state.settings.peer && state.settings.peer.name) || (host && host.name) || '他';
+  const gid = 'grp' + Date.now().toString(36);
+  const names = [hostNm].concat(picked.map(c => c.name));
+  const g = {
+    id: gid, isGroup: true,
+    name: names.slice(0, 3).join('、') + (names.length > 3 ? '…' : ''),
+    avatar: null, wxid: '', status: '', sign: '', fr: true, everAdded: true, flags: {}, unread: 0,
+    gAvatar: state.settings.groupAvatar || null,
+    peer: Object.assign({}, state.settings.peer || { name: hostNm, avatar: host && host.avatar }),
+    members: picked.map((c, i) => ({ id: 'gm' + Date.now().toString(36) + i, cid: c.id, name: c.name, avatar: c.avatar }))
+  };
+  state.contacts.push(g);
+  state.threadStore[gid] = state.threadStore[gid] || [];
   save(); try { saveNow(); } catch (e) {}
   closeSheet();
-  try { renderGroups(); renderWxContacts(); renderChatHeader(); renderChat(); renderChatDetail(); } catch (e) {}
+  try { renderWx(); renderWxContacts(); renderRoleContacts(); } catch (e) {}
+  switchContact(gid, true);
+  try { renderGroups(); renderChatDetail(); } catch (e) {}
   toast('群聊建好了');
+  return;
 }
 function openMemberPick(forGroup) {
   ensureContacts();
@@ -13514,12 +13537,7 @@ function openMemberPick(forGroup) {
     ${forGroup ? '<button class="btn solid wide" data-shact="mkgroup">建群</button>' : ''}
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
     if (act === 'mkgroup') {
-      if (!((state.members || []).length)) { toast('两个人只能在单聊，最少三个人才能建群'); return; }
-      closeSheet();
-      state.settings.groupOn = true;
-      save(); try { saveNow(); } catch (e) {}
-      try { renderChatDetail(); renderChatHeader(); renderChat(); renderGroups(); } catch (e) {}
-      toast('群人够了，开始群聊');
+      closeSheet(); openGroupCreate();
     }
   });
 }
@@ -14098,6 +14116,8 @@ $('#grpBody').addEventListener('click', e => {
       });
     return;
   }
+  const gopen = e.target.closest('[data-gopen]');
+  if (gopen) { switchContact(gopen.dataset.gopen, false); try { renderGroups(); } catch (er) {} return; }
   const gnew = e.target.closest('[data-gnew]');
   if (gnew) { openGroupCreate(); return; }
   const add = e.target.closest('[data-gadd]');
