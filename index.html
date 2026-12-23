@@ -392,6 +392,31 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 #selBar button{flex:1;border:0;background:transparent;color:#EDEDED;display:grid;place-items:center;padding:5px 0;font-family:inherit}
 #selBar svg{width:24px;height:24px;stroke:#EDEDED;stroke-width:1.55;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #selBar [data-sact="del"].arm svg{stroke:#FF6B6B}
+.fwm-list{display:flex;flex-direction:column;gap:8px;padding:2px 0 14px}
+.fwm-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;border:0;background:rgba(120,120,128,.09);border-radius:14px;padding:12px 14px;font-family:inherit;color:var(--ink)}
+.fwm-opt b{font-size:.92rem;font-weight:600}
+.fwm-opt i{font-style:normal;font-size:.76rem;color:var(--ink3)}
+.fwc-list{display:flex;flex-direction:column;gap:2px;max-height:52vh;overflow:auto;margin-bottom:12px}
+.fwc-row{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:9px 2px;font-family:inherit;color:var(--ink);text-align:left;width:100%}
+.fwc-av{width:40px;height:40px;border-radius:8px;overflow:hidden;background:rgba(120,120,128,.16);display:grid;place-items:center;font-size:.9rem;color:#fff;flex:none}
+.fwc-av img{width:100%;height:100%;object-fit:cover;display:block}
+.fwc-nm{flex:1;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fwc-sub{font-size:.74rem;color:var(--ink3)}
+.fwview{display:flex;flex-direction:column;gap:12px;max-height:56vh;overflow:auto;padding:4px 2px 16px}
+.fwv-i{display:flex;flex-direction:column;gap:4px}
+.fwv-nm{font-size:.78rem;color:var(--ink3)}
+.fwv-tx{font-size:.9rem;line-height:1.6;color:var(--ink)}
+.fwv-i img{max-width:60%;border-radius:8px;display:block}
+.fwv-p{font-size:.86rem;color:var(--ink2)}
+
+.fwdcard{width:214px;border-radius:5px;background:var(--wx-bub);border:1px solid var(--wx-line);padding:9px 10px 8px;text-align:left}
+.fwd-hd{font-size:13.5px;color:var(--wx-bub-ink);line-height:1.4;margin-bottom:6px;border-bottom:1px solid var(--wx-line);padding-bottom:6px}
+.fwd-bd{display:flex;flex-direction:column;gap:4px}
+.fwd-i{font-size:12.5px;line-height:1.4;color:var(--wx-bub-ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fwd-i b{color:var(--wx-bub-ink);font-weight:500;margin-right:2px}
+.fwd-ft{font-size:11.5px;color:var(--wx-tip, #9a9a9a);border-top:1px solid var(--wx-line);padding-top:5px;margin-top:7px}
+.fwdcard.full .fwd-bd{max-height:52vh;overflow:auto}
+.fwdcard.full .fwd-i{white-space:normal}
 #app-chat .chat-top,#app-chat .composer,#app-chat .qbar{position:relative;z-index:4}
 #app-chat .day{margin:14px 0 2px}
 .tmsep{display:flex;justify-content:center;margin:10px 0 2px;flex:none}
@@ -2595,7 +2620,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223f</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223h</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5088,6 +5113,9 @@ function msgHTML(m) {
     inner = locCardHTML(m, true);
   } else if (m.kind === 'dice') {
     inner = m.rps ? rpsHTML(m.rps, m.id) : diceHTML(m.n || 1, m.id);
+  } else if (m.kind === 'fwdrecord') {
+    const items = (m.fwdItems || []).slice(0, 4);
+    inner = `<div class="fwdcard" data-fwdrec="${m.id}"><div class="fwd-hd">${esc(m.fwdTitle || '聊天记录')}</div><div class="fwd-bd">${items.map(i => `<div class="fwd-i"><b>${esc(i.nm || '')}</b><span>${esc(i.tx || '')}</span></div>`).join('')}</div><div class="fwd-ft">聊天记录</div></div>`;
   } else if (m.kind === 'sticker') {
     inner = `<img class="stkim" src="${esc(mediaSrc(m.img))}" alt="">`;
   } else if (m.vid) {
@@ -5309,6 +5337,97 @@ function selToggle(id) {
   if (!selIds.size) { selExit(); return; }
   selSync();
 }
+/* ---------- 转发：逐条转发 / 合并转发 ---------- */
+let fwIds = [];
+let fwMode = 'single';
+function fwTip(m) {
+  if (!m) return '';
+  if (m.kind === 'sticker') return '[表情]';
+  if (m.kind === 'redpacket') return '[红包]';
+  if (m.kind === 'transfer') return '[转账]';
+  if (m.kind === 'fwdrecord') return '[' + (m.fwdTitle || '聊天记录') + ']';
+  if (m.vid) return '[视频]';
+  if (m.img) return '[图片]';
+  if (m.kind === 'media') return '[分享]';
+  if (m.kind === 'gift') return '[礼物]';
+  return String(m.text || '') || '[消息]';
+}
+function fwSenderNm(m) {
+  if (m.from === 'me') return (state.settings.me && state.settings.me.name) || '我';
+  if (m.from === 'member') { const mem = (state.members || []).find(x => x.id === m.mid); return mem ? mem.name : '群员'; }
+  return (state.settings.peer && state.settings.peer.name) || '他';
+}
+function fwdStart(ids, from) {
+  const list = (ids || []).map(id => state.messages.find(x => x.id === id)).filter(Boolean);
+  if (!list.length) { toast('先选要转发的消息'); return; }
+  fwIds = list.map(x => x.id);
+  if (from === 'menu' && list.length === 1) { fwdPick('single'); return; }
+  openSheet(`<div class="sh-h">转发</div><div class="sh-note">已选 ${fwIds.length} 条消息</div>
+    <div class="fwm-list">
+      <button class="fwm-opt" data-shact="fwm" data-mode="single"><b>逐条转发</b><i>一条一条发过去，像普通消息</i></button>
+      <button class="fwm-opt" data-shact="fwm" data-mode="merge"><b>合并转发</b><i>打包成一张聊天记录，收的人点开看全部</i></button>
+    </div>
+    <button class="btn ghost wide" data-shclose>取消</button>`, (act, btn) => {
+    if (act === 'fwm') { fwdPick(btn.dataset.mode); }
+  });
+}
+function fwdPick(mode) {
+  fwMode = mode === 'merge' ? 'merge' : 'single';
+  ensureContacts();
+  const rows = (state.contacts || []).map(c => {
+    const act = c.id === activeContactId();
+    const nm = c.isGroup ? (c.name || '群聊') : c.name;
+    const av = c.isGroup ? (c.gAvatar || c.avatar) : (act ? (state.settings.peer && state.settings.peer.avatar) : c.avatar);
+    const ch = (String(nm || '他').trim().charAt(0) || '他');
+    const sub = c.isGroup ? '群聊' : '聊天';
+    return `<button class="fwc-row" data-shact="fwgo" data-cid="${c.id}"><span class="fwc-av">${av ? `<img src="${esc(av)}" alt="">` : esc(ch)}</span><span class="fwc-nm">${esc(nm)}${act ? '<i style="font-style:normal;color:var(--ink3);font-size:.76rem"> · 当前聊天</i>' : ''}</span><span class="fwc-sub">${sub}</span></button>`;
+  }).join('');
+  openSheet(`<div class="sh-h">选择聊天</div><div class="sh-note">${fwMode === 'merge' ? '合并转发 · 打包成一张聊天记录' : '逐条转发 · 一条一条发过去'}</div><div class="fwc-list">${rows || '<div class="sh-note">还没有别的聊天</div>'}</div><button class="btn ghost wide" data-shclose>取消</button>`, (act, btn) => {
+    if (act === 'fwgo') fwdDo(btn.dataset.cid);
+  });
+}
+function fwdDo(cid) {
+  const target = contactById(cid); if (!target) return;
+  const picked = fwIds.map(id => state.messages.find(x => x.id === id)).filter(Boolean);
+  if (!picked.length) { closeSheet(); return; }
+  const store = state.threadStore || (state.threadStore = {});
+  let arr = store[cid];
+  if (cid === activeContactId()) arr = state.messages;
+  else if (!Array.isArray(arr)) arr = (store[cid] = []);
+  const now = Date.now();
+  if (fwMode === 'merge') {
+    const ownerNm = (state.settings.peer && state.settings.peer.name) || '聊天';
+    const nm = ownerNm + '和' + ((state.settings.me && state.settings.me.name) || '我');
+    arr.push({
+      id: uid(), from: 'me', kind: 'fwdrecord', t: now,
+      fwdTitle: nm + '的聊天记录',
+      fwdItems: picked.map(m => ({ nm: fwSenderNm(m), tx: fwTip(m), img: m.img || null, vid: m.vid || null, kind: m.kind || '' }))
+    });
+  } else {
+    picked.forEach((m, i) => {
+      arr.push({
+        id: uid(), from: 'me', t: now + i, text: m.text || '',
+        img: m.img || null, vid: m.vid || null,
+        kind: (m.kind === 'sticker' || m.kind === 'redpacket' || m.kind === 'transfer' || m.kind === 'gift') ? m.kind : '',
+        gift: m.kind === 'gift' ? m.gift : undefined,
+        amount: m.amount, note: m.note, status: 'pending', fwd: true
+      });
+    });
+  }
+  try { save(); saveNow(); } catch (e) {}
+  closeSheet();
+  if (cid === activeContactId()) { renderChat(true); } else { try { renderWx(); } catch (e) {} }
+  if (selMode) selExit();
+  toast('已转发 · ' + (fwMode === 'merge' ? '合并为一条聊天记录' : picked.length + ' 条消息'));
+}
+/* 点开合并转发的聊天记录 */
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-fwdrec]'); if (!c) return;
+  const m = state.messages.find(x => x.id === c.dataset.fwdrec); if (!m) return;
+  openSheet(`<div class="sh-h">${esc(m.fwdTitle || '聊天记录')}</div>
+    <div class="fwview">${(m.fwdItems || []).map(i => `<div class="fwv-i"><div class="fwv-nm">${esc(i.nm || '')}</div>${(i.img && !i.tx) ? `<img src="${mediaSrc(i.img)}" alt="">` : (i.vid ? '<div class="fwv-p">[视频]</div>' : `<div class="fwv-tx">${esc(i.tx || '')}</div>`)}</div>`).join('')}</div>
+    <button class="btn ghost wide" data-shclose>关闭</button>`, null);
+});
 function selDelete() {
   const n = selIds.size;
   if (!n) return;
@@ -5332,7 +5451,7 @@ document.addEventListener('click', function (e) {
     if (act === 'del') {
       if (b.dataset.arm === '1') { selDelete(); }
       else { b.dataset.arm = '1'; b.classList.add('arm'); b.style.opacity = 1; toast('再点一次确认删除'); setTimeout(function(){ delete b.dataset.arm; b.classList.remove('arm'); selSync(); }, 2200); }
-    } else if (act === 'fwd') toast('单聊模式，没有其他人可以转发');
+    } else if (act === 'fwd') { const ids = Array.from(selIds); fwdStart(ids); }
     else if (act === 'fav') {
       const picked = state.messages.filter(m => selIds.has(m.id));
       const nAdd = favAdd(picked);
@@ -5656,7 +5775,7 @@ function maybePeerShot() {   /* 他偶尔截屏聊天记录：全随机，不给
                 state.moments = state.moments || [];
                 let stxt = '';
           if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态'])); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
-          state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false });
+          state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId() });
                 save();
                 if ($('#feed').classList.contains('open')) renderFeed();
                 try { renderMoments(); } catch (e) {}
@@ -12702,7 +12821,7 @@ $('#msgMenu').addEventListener('click', e => {
     if (fm) { favAdd([fm]); toast('已收藏 · 在「我 - 收藏」里看'); } else toast('这条收藏不了');
   }
   else if (a === 'remind') { toast('已设为提醒'); }
-  else if (a === 'fwd') { toast('单聊模式，没有其他人可以转发'); }
+  else if (a === 'fwd') { closeMsgMenu(); setTimeout(() => { try { fwdStart([m.id], 'menu'); } catch (e) {} }, 40); return; }
   else if (a === 'multi') { const mid = m.id; closeMsgMenu(); setTimeout(() => { try { selEnter(mid); } catch (e) {} }, 60); return; }
   else if (a === 'trans') { toast('翻译：' + String(m.text || '').slice(0, 30)); }
   else if (a === 'search') { toast('搜一搜：暂无结果'); }
@@ -13153,10 +13272,11 @@ function roleDefault(k) {
   if (k === 'peerCover' || k === 'peerLikeName' || k === 'peerPrevName' || k === 'peerFav') return '';
   return undefined;
 }
+function deepCopy(v) { try { return v === undefined ? v : JSON.parse(JSON.stringify(v)); } catch (e) { return v; } }
 function roleSnapshot() {
   const st = {}, se = {};
-  ROLE_ST_KEYS.forEach(k => { st[k] = state[k]; });
-  ROLE_SET_KEYS.forEach(k => { se[k] = state.settings[k]; });
+  ROLE_ST_KEYS.forEach(k => { st[k] = deepCopy(state[k]); });
+  ROLE_SET_KEYS.forEach(k => { se[k] = deepCopy(state.settings[k]); });
   st.moUnread = !!state.moUnread;
   return { st, se };
 }
@@ -13165,7 +13285,7 @@ function roleRestore(c) {
   const st = pack.st || {}, se = pack.se || {};
   ROLE_ST_KEYS.forEach(k => {
     const v = st[k];
-    state[k] = (v === undefined || v === null) ? roleDefault(k) : v;
+    state[k] = (v === undefined || v === null) ? roleDefault(k) : deepCopy(v);
   });
   state.moUnread = !!st.moUnread;
   ROLE_SET_KEYS.forEach(k => {
@@ -13651,7 +13771,7 @@ function refreshFeed() {
     const left = lines.filter(t => !used[t]);
     const pool2 = left.length ? left : lines;
     const line = pool2[rndInt(0, pool2.length - 1)];
-    state.moments.push({ id: uid(), mine: false, text: line, t: Date.now(), liked: false, comments: [] });
+    state.moments.push({ id: uid(), mine: false, text: line, t: Date.now(), liked: false, comments: [], own: activeContactId() });
     try { save(); } catch (e) {}
   }
   try { renderFeed(); } catch (e) {}
@@ -13821,7 +13941,7 @@ function peerPostMoment(manual, photo) {
       } catch (e) {}
     }, rndInt(8000, 20000));
   }
-  const post = { id: uid(), mine: false, text, imgs, t: Date.now(), liked: false, peerLiked: false, comments: [], pin: Math.random() < 0.35 };
+  const post = { id: uid(), mine: false, text, imgs, t: Date.now(), liked: false, peerLiked: false, comments: [], pin: Math.random() < 0.35, own: activeContactId() };
   state.moments.push(post); state.moUnread = true; save();
   try { syncTabDots(); } catch (e) {}
   if ($('#feed').classList.contains('open')) { state.moUnread = false; }
@@ -14548,6 +14668,7 @@ function feedAllMoments() {
     const cAv = on ? (s.peer && s.peer.avatar) : c.avatar;
     (arr || []).forEach(p => {
       if (!p || seen[p.id]) return;
+      if (p.own && p.own !== c.id) return;   /* 归属别人的动态不在这里显示 */
       seen[p.id] = 1;
       out.push({ post: p, mine: !!p.mine, nm: p.mine ? (me.name || '我') : cNm, av: p.mine ? me.avatar : cAv, cid: c.id });
     });
