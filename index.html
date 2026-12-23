@@ -392,6 +392,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 #selBar button{flex:1;border:0;background:transparent;color:#EDEDED;display:grid;place-items:center;padding:5px 0;font-family:inherit}
 #selBar svg{width:24px;height:24px;stroke:#EDEDED;stroke-width:1.55;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #selBar [data-sact="del"].arm svg{stroke:#FF6B6B}
+.pp-cntrow{display:flex;align-items:center;gap:8px;padding:10px 2px 0;font-size:.86rem;color:var(--ink2)}
+.pp-cntrow .l{flex:none;color:var(--ink);font-size:.9rem}
+.pp-cnt{width:44px;text-align:center;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink);font-size:.95rem;padding:5px 0;font-family:inherit}
+.pp-st{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:.95rem;line-height:1;display:grid;place-items:center}
+.pp-cntrow .u{color:var(--ink2)}
+.pp-cntip{margin-left:auto;font-size:.72rem;color:var(--ink3)}
 .rpd-row .av em{font-style:normal;font-size:.9rem;color:#fff}
 .rp-best{display:inline-block;margin-left:6px;font-size:.66rem;line-height:1.5;padding:0 5px;border-radius:6px;background:#FCEBC4;color:#A9722A;font-weight:500}
 
@@ -2631,7 +2637,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223j</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223k</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -6418,7 +6424,9 @@ function grpRpGrabOne(m) {
   const grabs = m.grabs || (m.grabs = []);
   const cnt = Number(m.rpCount || 1);
   if (grabs.length >= cnt) return false;
-  const members = grpRpGrabbers(m).filter(x => !grabs.some(g => g.mid === x.id));
+  const allMem = grpRpGrabbers(m);
+  const members = allMem.filter(x => !grabs.some(g => g.mid === x.id));
+  const useMem = members.length ? members : allMem;
   const idx = grabs.length;
   const amount = Number((m.rpParts || [])[idx] != null ? m.rpParts[idx] : 0.01);
   let who;
@@ -6426,8 +6434,8 @@ function grpRpGrabOne(m) {
     /* 对方发的群红包，第一个抢的是我 */
     who = { mine: true, nm: (state.settings.me && state.settings.me.name) || '我', mid: 'me', av: (state.settings.me && state.settings.me.avatar) || null };
   } else {
-    if (!members.length) return false;
-    const mem = members[rndInt(0, members.length - 1)];
+    if (!useMem.length) return false;
+    const mem = useMem[rndInt(0, useMem.length - 1)];
     who = { nm: mem.name, mid: mem.id, av: mem.avatar || null };
   }
   grabs.push({ nm: who.nm, mid: who.mid, av: who.av || null, amount, t: Date.now(), mine: !!who.mine });
@@ -6524,9 +6532,15 @@ function openPayPage(kind) {
   var rp = ppSt.kind === 'redpacket';
   var pv = state.settings.peer || {};
   var nm = ppPeerName();
-  $('#ppMain').innerHTML = '<div class="pp-payee"><div><div class="t1">' + (rp ? '发红包给 ' : '转账给 ') + esc(nm) + '</div><div class="t2">微信号：' + esc(pv.wxid || 'wxid') + '</div></div><div class="pp-av">' + avatarHTML({ name: pv.name || nm, avatar: pv.avatar }, 'md') + '</div></div>'
+  var gOn = !!(state.settings.groupOn && (state.members || []).filter(function (x) { return x && x.cid; }).length);
+  var gNm = state.settings.groupName || '群聊';
+  var gCnt = Math.max(1, (state.members || []).filter(function (x) { return x && x.cid; }).length);
+  ppSt.isGrp = rp && gOn;
+  ppSt.count = gCnt;
+  $('#ppMain').innerHTML = '<div class="pp-payee"><div><div class="t1">' + (rp ? (ppSt.isGrp ? '发红包到 ' + esc(gNm) : '发红包给 ') + (ppSt.isGrp ? '' : esc(nm)) : '转账给 ' + esc(nm)) + '</div><div class="t2">' + (ppSt.isGrp ? ('群红包 · ' + gCnt + ' 人可抢，人人有份') : ('微信号：' + esc(pv.wxid || 'wxid'))) + '</div></div><div class="pp-av">' + avatarHTML({ name: ppSt.isGrp ? gNm : (pv.name || nm), avatar: ppSt.isGrp ? (state.settings.groupAvatar || null) : pv.avatar }, 'md') + '</div></div>'
     + '<div class="pp-card"><div class="pp-lab">' + (rp ? '红包金额' : '转账金额') + '</div>'
     + '<div class="pp-amt"><span class="c">¥</span><span class="v empty" id="ppAmtV">0.00</span></div>'
+    + (ppSt.isGrp ? ('<div class="pp-cntrow"><span class="l">红包个数</span><button class="pp-st" data-pp="cnt:-1">−</button><input class="pp-cnt" id="ppCount" inputmode="numeric" value="' + gCnt + '" maxlength="2"><span class="u">个</span><button class="pp-st" data-pp="cnt:1">+</button><span class="pp-cntip">群里 ' + gCnt + ' 人，抢完为止</span></div>') : '')
     + '<div class="pp-hr"></div>'
     + '<input class="pp-note" id="ppNote" maxlength="30" placeholder="' + (rp ? '恭喜发财，大吉大利' : '添加转账说明') + '" autocomplete="off"></div>';
   var go = $('#ppGo'); if (go) { go.textContent = rp ? '塞钱进红包' : '转账'; go.classList.toggle('red', rp); }
@@ -6582,7 +6596,8 @@ function ppGo() {
   if (!(amt > 0)) { toast('请输入金额'); return; }
   if (ppSt.kind === 'redpacket' && amt > 200) { toast('红包最大限额 200 元'); return; }
   ppSt.amount = Math.round(amt * 100) / 100;
-  $('#ppCfT').textContent = '向' + ppPeerName() + (ppSt.kind === 'redpacket' ? '发红包' : '转账');
+  if (ppSt.isGrp) { var ci = $('#ppCount'); var cn = Math.max(1, Math.min(99, parseInt((ci && ci.value) || '1', 10) || 1)); ppSt.count = cn; if (ci) { try { ci.blur(); } catch (e) {} } }
+  $('#ppCfT').textContent = ppSt.isGrp ? ('发红包到 ' + (state.settings.groupName || '群聊') + '（' + ppSt.count + '个）') : ('向' + ppPeerName() + (ppSt.kind === 'redpacket' ? '发红包' : '转账'));
   $('#ppCfAmt').textContent = '¥' + ppSt.amount.toFixed(2);
   ppPaintSel();
   $('#ppCf').classList.add('open');
@@ -6600,15 +6615,21 @@ function ppFinish() {
   var noteEl = $('#ppNote');
   var note = ((noteEl && noteEl.value) || '').trim();
   if (!note && ppSt.kind === 'redpacket') note = '恭喜发财，大吉大利';
-  var kind = ppSt.kind, amt = ppSt.amount, src = ppSt.src;
+  var kind = ppSt.kind, amt = ppSt.amount, src = ppSt.src, cnt = ppSt.isGrp ? ppSt.count : 0;
   closePayPage();
-  sendPay('me', kind, amt, note, src);
+  sendPay('me', kind, amt, note, src, cnt);
 }
 $('#payPage').addEventListener('click', function (e) {
   var b = e.target.closest('[data-pp]'); if (!b) return;
   var a = b.dataset.pp;
   if (a === 'back' || a === 'x') { if (a === 'x') { $('#ppCf').classList.remove('open'); $('#ppPick').classList.remove('open'); return; } closePayPage(); return; }
   if (a === 'face') { toast('这里不用面容，点下面按钮就好'); return; }
+  if (a && a.indexOf('cnt:') === 0) {
+    var inp = $('#ppCount'); if (!inp) return;
+    var dv = Number(a.slice(4)) || 0;
+    var now2 = Math.max(1, Math.min(99, Number(inp.value || 1) + dv));
+    inp.value = String(now2); ppSt.count = now2; return;
+  }
   if (a === 'k:' || a.indexOf('k:') === 0) { ppKey(a.slice(2)); return; }
   if (a === 'dot') { ppKey('dot'); return; }
   if (a === 'del') { ppKey('del'); return; }
@@ -6625,12 +6646,12 @@ $('#payPage').addEventListener('click', function (e) {
 });
 
 function setPayStatus(m, st) { m.status = st; m.claimed = st === 'claimed'; if (st === 'claimed') m.claimedT = Date.now(); if (st === 'refunded') m.refundT = Date.now(); save(); renderChat(); }
-function sendPay(from, kind, amount, note, src) {
+function sendPay(from, kind, amount, note, src, cnt) {
   const s = state.settings;
   const m = { id: uid(), from, mid: null, text: '', kind, amount, note: note || '', t: Date.now(), read: from === 'me' ? false : true, quote: null, status: 'pending', claimed: false, viaCard: src === 'card' };
   if (kind === 'redpacket' && state.settings.groupOn && (state.members || []).filter(x => x && x.cid).length) {
     m.grpRp = true;
-    m.rpCount = Math.max(1, (state.members || []).filter(x => x && x.cid).length);
+    m.rpCount = Math.max(1, Number(cnt) || (state.members || []).filter(x => x && x.cid).length);
     m.rpParts = rpSplit(amount, m.rpCount);
     m.grabs = [];
   }
