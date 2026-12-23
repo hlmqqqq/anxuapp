@@ -584,6 +584,11 @@ body.ep-open #btnSend{display:none!important}
 .post-thumbs .stk-tag,.post-thumbs .md-tag{display:none}
 .post-thumbs:empty,.ph-grid:empty{display:none}
 .pt{position:relative;display:block;aspect-ratio:1/1;border-radius:8px;overflow:hidden}
+.pg-item{position:relative;display:block;border-radius:10px}
+.pg-item.on .pt{outline:2.5px solid #07C160;outline-offset:-2px;border-radius:8px}
+.pg-item .pg-ck{position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 1px 3px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;z-index:2}
+.pg-item.on .pg-ck{background:#07C160;border-color:#07C160}
+.pg-item.on .pg-ck::after{content:"";width:8px;height:4px;border-left:1.6px solid #fff;border-bottom:1.6px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
 .pt img{width:100%;height:100%;object-fit:cover;display:block}
 .pt i{position:absolute;right:2px;top:2px;width:17px;height:17px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-style:normal;line-height:17px;text-align:center}
 .ep-add{border:1px dashed #B9B9B9;color:#9A9A9A;font-size:1.4rem;aspect-ratio:1/1;border-radius:8px;background:transparent}
@@ -2686,7 +2691,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1227a</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1228a</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5870,6 +5875,23 @@ function shotSig() {
   /* 他给我的备注变了，卡片标题也要跟着变 */
   return (p.name || '') + '|' + (p.avatar || '') + '|' + (me.peerRemark || '') + '|' + (me.avatar || '');
 }
+/* 截图内容指纹：同一段聊天 + 同一个人，就不再重复截一张 */
+function shotKeyOf(msgs) {
+  try {
+    return (msgs || []).map(m => (m.from || '') + ':' + String(m.text || '') + ':' + ((m.imgs && m.imgs.length) || 0) + ':' + (m.stkId || '')).join('|').slice(0, 400);
+  } catch (e) { return ''; }
+}
+function shotDup(msgs, cid) {
+  try {
+    const key = shotKeyOf(msgs || shotMsgsNow());
+    if (!key) return false;
+    const c = cid || activeContactId();
+    const hits = [];
+    (state.moments || []).forEach(x => { if (x && x.shot && x.shotMsgs) hits.push(x); });
+    (state.peerPhotos || []).forEach(x => { if (x && x.shot && x.shotMsgs) hits.push(x); });
+    return hits.some(x => (x.shotCid || '') === (c || '') && shotKeyOf(x.shotMsgs) === key);
+  } catch (e) { return false; }
+}
 function shotMsgsNow() {
   try {
     return (state.messages || []).filter(m => m.from !== 'sys' && m.from !== 'pat' && !m.recalled)
@@ -5931,7 +5953,7 @@ function maybePeerShot() {   /* 他偶尔截屏聊天记录：全随机，不给
         var __shotAt = Date.now();
         Promise.resolve(snapChatToPhoto(null, false, __shotAt)).then(function (shot) {
           try { sysMsg(shot ? (nm + ' 截了张聊天截图，存进他的收藏了') : txts[Math.floor(Math.random() * txts.length)]); } catch (e) {}
-          try { if (shot) { state.peerPhotos = state.peerPhotos || []; state.peerPhotos.unshift({ id: uid(), src: shot, t: Date.now(), shot: 1, shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() }); try { trimPeerPhotos(); } catch (e) {} save(); } } catch (e) {}
+          try { if (shot && !shotDup(shotMsgsNow(), activeContactId())) { state.peerPhotos = state.peerPhotos || []; state.peerPhotos.unshift({ id: uid(), src: shot, t: Date.now(), shot: 1, shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() }); try { trimPeerPhotos(); } catch (e) {} save(); } } catch (e) {}
           try { sfxPlay(); } catch (e) {}
           if (shot && Math.random() < 0.5) {
             setTimeout(function () {
@@ -8221,7 +8243,7 @@ async function snapChatToPhoto(msgsOverride, noStore, shotAt) {
     var url = cv.toDataURL('image/jpeg', 0.86);
     if (!noStore) {
       state.peerPhotos = state.peerPhotos || [];
-      state.peerPhotos.unshift({ id: uid(), src: url, t: Date.now(), shot: 1, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
+      if (!shotDup(shotMsgsNow(), activeContactId())) state.peerPhotos.unshift({ id: uid(), src: url, t: Date.now(), shot: 1, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
       try { trimPeerPhotos(); } catch (e) {}
       try { save(); } catch (e) {}
     }
@@ -8230,6 +8252,7 @@ async function snapChatToPhoto(msgsOverride, noStore, shotAt) {
 }
 /* 他的收藏面板：句子（可多选）/ 照片 */
 let pfSel = new Set();
+let pfSelPh = new Set();
 function openPeerFavSheet() {
   try { refreshShotCards(function (n) { if (n) { try { openPeerFavSheet(); } catch (e) {} } }); } catch (e) {}
   const texts = peerFavs().filter(f => f.text);
@@ -8238,14 +8261,16 @@ function openPeerFavSheet() {
   const rows = texts.map(f => `<div class="pf-row${pfSel.has(f.id) ? ' on' : ''}" data-pfid="${f.id}">
       <span class="pf-ck"></span><span class="pf-tx">${esc(f.text)}</span>
       <button class="pf-del" data-pfr="${f.id}">删除</button></div>`).join('');
-  const grid = photos.map((ph, i) => mediaRender(ph, i)).join('');
+  Array.prototype.forEach.call(Array.from(pfSelPh), id => { if (!photos.some(x => x.id === id)) pfSelPh.delete(id); });
+  const grid = photos.map((ph, i) => `<span class="pg-item${pfSelPh.has(ph.id) ? ' on' : ''}" data-pfph="${ph.id}"><i class="pg-ck"></i>${mediaRender(ph, i)}</span>`).join('');
   openSheet(`<div class="sh-h">他的收藏</div>
     <div class="sh-note">他收着你说过的话、你发过的照片。他发朋友圈时，照片就从这里挑。</div>
     <div class="pf-cap">句子 <i>${texts.length}</i>${texts.length ? '· 点一下可以多选' : ''}</div>
     <div class="pf-list">${texts.length ? rows : '<div class="pf-empty">他还没收藏句子。</div>'}</div>
     ${texts.length ? `<div class="pf-acts"><button class="btn sm ghost" data-pfa="all">全选</button><button class="btn sm ghost danger" data-pfa="del">删除选中</button></div>` : ''}
-    <div class="pf-cap">照片 / 动图 / 视频 <i>${photos.length}</i>${photos.length ? '· 发朋友圈时从这里挑照片' : ''}</div>
+    <div class="pf-cap">照片 / 动图 / 视频 <i>${photos.length}</i>${photos.length ? '· 点图可多选，右上角小勾' : ''}</div>
     <div class="ph-grid">${grid || '<div class="pf-empty">还没有照片。</div>'}</div>
+    ${photos.length ? `<div class="pf-acts"><button class="btn sm ghost" data-pfa="phall">${pfSelPh.size === photos.length ? '取消全选' : '全选'}</button><button class="btn sm ghost danger" data-pfa="phdel">删除选中${pfSelPh.size ? ' ' + pfSelPh.size : ''}</button></div>` : ''}
     <button class="btn ghost wide" data-pfa="add">＋ 给他加照片 / 动图 / 视频</button>
     <button class="btn ghost wide" data-shclose>关闭</button>`);
   mediaBindVideos();
@@ -8259,6 +8284,22 @@ function openPeerFavSheet() {
       state.settings.peerFavs = peerFavs().filter(f => f.id !== id);
       pfSel.delete(id); save(); closeSheet(); openPeerFavSheet(); toast('已从他那删掉');
       return;
+    }
+    const delOne = e.target.closest('[data-phi]');
+    if (delOne) {
+      e.stopPropagation();
+      const idx = +delOne.dataset.phi;
+      const it = (state.peerPhotos || [])[idx];
+      if (it && it.mid) mediaDel(it.mid);
+      state.peerPhotos.splice(idx, 1); save(); closeSheet(); openPeerFavSheet(); toast('已删掉');
+      return;
+    }
+    const cell = e.target.closest('[data-pfph]');
+    if (cell) {
+      e.stopPropagation();
+      const id = cell.dataset.pfph;
+      if (pfSelPh.has(id)) pfSelPh.delete(id); else pfSelPh.add(id);
+      closeSheet(); openPeerFavSheet(); return;
     }
     const ph = e.target.closest('[data-phi]');
     if (ph) {
@@ -8276,6 +8317,23 @@ function openPeerFavSheet() {
         const all = texts.map(t => t.id);
         if (pfSel.size === all.length) pfSel.clear(); else all.forEach(id => pfSel.add(id));
         closeSheet(); openPeerFavSheet(); return;
+      }
+      if (act === 'phall') {
+        const all = (state.peerPhotos || []).map(x => x.id);
+        if (pfSelPh.size === all.length) pfSelPh.clear(); else all.forEach(id => pfSelPh.add(id));
+        closeSheet(); openPeerFavSheet(); return;
+      }
+      if (act === 'phdel') {
+        if (!pfSelPh.size) { toast('先选照片'); return; }
+        const n = pfSelPh.size;
+        const keep = [];
+        (state.peerPhotos || []).forEach(function (it) {
+          if (pfSelPh.has(it.id)) { try { if (it.mid) mediaDel(it.mid); } catch (e) {} }
+          else keep.push(it);
+        });
+        state.peerPhotos = keep;
+        pfSelPh.clear(); save(); closeSheet(); openPeerFavSheet(); toast('删掉 ' + n + ' 张');
+        return;
       }
       if (act === 'del') {
         if (!pfSel.size) { toast('先选句子'); return; }
@@ -14130,6 +14188,7 @@ function autoChatShotPost(storeOnly) {
     /* 一半只存进他的收藏，不发朋友圈 */
     if (storeOnly || Math.random() < 0.5) {
       try {
+        if (shotDup(shotMsgsNow(), activeContactId())) return false;
         state.peerPhotos = state.peerPhotos || [];
         state.peerPhotos.unshift({ id: uid(), src: shot, t: Date.now(), shot: 1, shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
         try { trimPeerPhotos(); } catch (e) {}
@@ -14140,6 +14199,7 @@ function autoChatShotPost(storeOnly) {
     }
     try { sysMsg(nm2 + ' 截了张聊天截图，发朋友圈了'); } catch (e) {}
     state.moments = state.moments || [];
+    if (shotDup(shotMsgsNow(), activeContactId())) { try { save(); } catch (e) {} return true; }
     state.moments.push({ id: uid(), mine: false, text: '', imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId(), shot: 1, shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
     try { save(); } catch (e) {}
     try { if (typeof syncMomViews === 'function') syncMomViews(); } catch (e) {}
@@ -14392,7 +14452,7 @@ function peerPostMoment(manual, photo) {
           state.moments = state.moments || [];
           let stxt = '';
           if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态'])); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
-          state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig(), liked: false, peerLiked: false, comments: [], pin: false });
+          if (!shotDup(shotMsgsNow(), activeContactId())) state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig(), liked: false, peerLiked: false, comments: [], pin: false });
           save(); try { syncMomViews(); } catch (e) {}
         });
       } catch (e) {}
