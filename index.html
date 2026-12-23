@@ -2656,7 +2656,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1226a</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1226b</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -17886,7 +17886,7 @@ function startSplash() {
 
   const frame = (now) => {
     if (entered || done) return;
-    if (!startAt) { startAt = now + 220; paintWhite(); raf = requestAnimationFrame(frame); return; }
+    if (!startAt) { startAt = now; paintWhite(); raf = requestAnimationFrame(frame); return; }
     const t = now - startAt;
     if (t < 0) { paintWhite(); raf = requestAnimationFrame(frame); return; }
     paintWhite();
@@ -17985,7 +17985,7 @@ function launchSplash() {
   try {
     Promise.race([
       (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve(),
-      new Promise(r => setTimeout(r, 1300))
+      new Promise(r => setTimeout(r, 260))
     ]).then(go);
   } catch (e) { go(); }
 }
