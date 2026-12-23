@@ -2686,7 +2686,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1226e</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1227a</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -18777,6 +18777,7 @@ try {
   var MAXH = Math.max(0, Math.round(window.innerHeight || 0));
   var kbState = false;
   var kbForced = 0;   /* 点了输入框就强制让位，不依赖测量 */
+  var kbClosed = false;   /* 输入框失焦后键盘确实收起了：别再按旧的测量值把页面缩小 */
   function applyKB() {
     try {
       if (!phone) return;
@@ -18790,6 +18791,7 @@ try {
       var on = gap > 90 && shrunk > 200;
       if (!on && top > 90) { on = true; gap = Math.max(gap, MAXH - vh); }  /* 被系统整体上推，也算键盘 */
       if (kbForced) { on = true; gap = Math.max(gap, kbForced); }          /* 点过输入框，无条件让位 */
+      if (kbClosed && !kbForced) on = false;                              /* 键盘已收起：按全屏算，不留底部空白 */
       /* 视频通话中：画面冻结，只把输入条抬起来 */
       try {
         var cs = document.getElementById('callScr');
@@ -18819,7 +18821,7 @@ try {
   }
   function pin() { applyKB(); }
   try {
-    if (vv) { vv.addEventListener('scroll', pin); vv.addEventListener('resize', function () { pin(); setTimeout(pin, 120); setTimeout(pin, 350); updateKb(); }); }
+    if (vv) { vv.addEventListener('scroll', pin); vv.addEventListener('resize', function () { window.__kbT = Date.now(); pin(); setTimeout(pin, 120); setTimeout(pin, 350); updateKb(); }); }
   } catch (e) {}
   function updateKb() { applyKB(); }
   window.addEventListener('resize', function () { updateKb(); setTimeout(updateKb, 150); setTimeout(updateKb, 400); });
@@ -18828,6 +18830,8 @@ try {
     /* 点输入框就等于要打字：直接收掉底部留白 */
     try {
       if (e.target && e.target.closest && e.target.closest('.composer')) {
+        kbClosed = false;
+        window.__kbT = Date.now();
         kbForced = 336;
         applyKB();
         setTimeout(applyKB, 80); setTimeout(applyKB, 260); setTimeout(applyKB, 600);
@@ -18840,13 +18844,60 @@ try {
     setTimeout(updateKb, 200);
   });
   setTimeout(updateKb, 300);
+  /* 键盘关掉后点一下页面（没有 focusout、也没有 resize 的情况）：立刻恢复全屏 */
+  document.addEventListener('pointerdown', function (e) {
+    try {
+      var t = e.target;
+      if (t && t.closest && t.closest('.composer')) return;
+      if (kbClosed) return;
+      kbClosed = true; kbForced = 0; kbState = false;
+      MAXH = Math.max(MAXH, Math.round(window.innerHeight || 0));
+      if (phone) { phone.classList.remove('kb'); phone.style.removeProperty('--kbH'); phone.style.removeProperty('--vvh'); phone.style.removeProperty('--vvtop'); }
+      if (curApp === 'chat') { hardScrollBottom(1600); }
+    } catch (er) {}
+  }, true);
   document.addEventListener('focusin', function () { setTimeout(pin, 40); setTimeout(pin, 200); setTimeout(pin, 480); });
   document.addEventListener('focusout', function () {
     setTimeout(pin, 150); setTimeout(pin, 400);
     setTimeout(function () { kbForced = 0; try { if (!kbState) { phone.classList.remove('kb'); phone.style.removeProperty('--kbH'); phone.style.removeProperty('--vvh'); phone.style.removeProperty('--vvtop'); } } catch (e) {} }, 380);
+    /* iOS 收起键盘后常常不补一次 resize，测量值会一直停在"有键盘"那一下：
+       这里主动认定键盘已收，把缩小状态与残留空白一起清掉 */
+    clearTimeout(window.__kbCloseT);
+    window.__kbCloseT = setTimeout(function () {
+      try {
+        var ae = document.activeElement;
+        if (ae && ae.closest && ae.closest('.composer')) return;
+        kbClosed = true; kbForced = 0; kbState = false;
+        MAXH = Math.max(MAXH, Math.round(window.innerHeight || 0));
+        if (phone) {
+          phone.classList.remove('kb');
+          phone.style.removeProperty('--kbH');
+          phone.style.removeProperty('--vvh');
+          phone.style.removeProperty('--vvtop');
+        }
+        if (curApp === 'chat') { try { hardScrollBottom(2200); setTimeout(scrollBottom, 60); } catch (e) {} }
+      } catch (e) {}
+    }, 420);
   });
   pin();
   setInterval(fix, 900);
+  /* 看门狗：输入框早就没在用了、键盘也没在动，但页面还是缩小的 —— 自动恢复全屏 */
+  setInterval(function () {
+    try {
+      if (!phone) return;
+      if (!kbState && !kbForced && !phone.classList.contains('kb')) return;
+      var ae = document.activeElement;
+      if (ae && ae.closest && ae.closest('.composer')) return;
+      if (Date.now() - (window.__kbT || 0) < 700) return;
+      kbClosed = true; kbForced = 0; kbState = false;
+      MAXH = Math.max(MAXH, Math.round(window.innerHeight || 0));
+      phone.classList.remove('kb');
+      phone.style.removeProperty('--kbH');
+      phone.style.removeProperty('--vvh');
+      phone.style.removeProperty('--vvtop');
+      if (curApp === 'chat') { try { hardScrollBottom(1800); } catch (e) {} }
+    } catch (e) {}
+  }, 900);
 })();
 /* 名字和他的"最喜欢"对不上的时候，由他补一个态度：喜欢就定下来，不喜欢就改回之前喜欢的 */
 function syncPeerFavName() {
