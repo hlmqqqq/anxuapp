@@ -1442,6 +1442,32 @@ body.ep-open #btnSend{display:none!important}
 .rpo-card::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-165px;height:230px;border-radius:50%;background:#E2472F;z-index:1;pointer-events:none;opacity:.55}
 .rpo-x{margin-top:26px;width:48px;height:48px;border-radius:50%;border:2px solid #E9C77A;color:#E9C77A;display:grid;place-items:center}
 .rpo-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#rpOpen{background:#000;justify-content:center;padding:calc(44px + env(safe-area-inset-top)) 0 calc(26px + env(safe-area-inset-bottom))}
+.rpo-xl{position:absolute;left:14px;top:calc(10px + env(safe-area-inset-top));width:38px;height:38px;border:0;background:transparent;display:grid;place-items:center;color:#fff;z-index:3}
+.rpo-xl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.rpo-page{position:relative;width:86%;max-width:330px;height:100%;max-height:600px;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#F2F1EE,#EBE9E4);box-shadow:0 24px 60px -24px rgba(0,0,0,.8);display:block}
+.rpo-img{position:absolute;left:0;right:0;top:0;bottom:22%;background-size:cover;background-position:center top;background-repeat:no-repeat;background-color:#F0EEE9}
+.rpo-tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,0) 24%,rgba(0,0,0,0) 62%,rgba(0,0,0,.10));pointer-events:none}
+.rpo-tag{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:7px;padding-top:16px;font-size:.92rem;color:#8B4A32;text-shadow:0 1px 2px rgba(255,255,255,.7)}
+.rpo-av{width:22px;height:22px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.6);display:grid;place-items:center;font-size:.62rem;flex:none}
+.rpo-av img{width:100%;height:100%;object-fit:cover}
+.rpo-av .avatar{width:100%;height:100%;border-radius:0;border:0;background:transparent;color:#8B4A32;font-size:.62rem}
+.rpo-note{position:relative;z-index:2;margin-top:14px;text-align:center;font-size:1.06rem;letter-spacing:.04em;color:#B08542;text-shadow:0 1px 6px rgba(255,255,255,.85);padding:0 18px}
+.rpo-band{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,#F24B3D,#E23A2C)}
+.rpo-open{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:7.5%;width:82px;height:82px;border-radius:50%;border:0;background:radial-gradient(circle at 50% 34%,#F7E3BD,#E8C48D 62%,#DDB97F);color:#8A5327;font-size:1.75rem;font-weight:700;letter-spacing:.06em;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.7);-webkit-tap-highlight-color:transparent}
+.rpo-open:active{transform:translateX(-50%) scale(.95)}
+.rpo-open.on{animation:rpoPop .26s ease}
+@keyframes rpoPop{0%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}100%{transform:translateX(-50%) scale(1)}}
+/* 红包详情：封面 + 表情 */
+.rpd-cv{position:relative;flex:none;height:220px;overflow:hidden;background:#16161A}
+.rpd-cv img{width:100%;height:132%;object-fit:cover;object-position:center top;display:block}
+.rpd-cv:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(17,18,20,.85) 92%)}
+#rpDetail.withcv .rpd-hero{position:absolute;left:0;right:0;top:0;height:auto;background:transparent;border-radius:0;z-index:3;padding-top:calc(10px + env(safe-area-inset-top))}
+#rpDetail.withcv .rpd-cv{height:262px}
+.rpd-cvtag{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:.74rem;color:rgba(255,255,255,.6);z-index:2}
+.rpd-stk{margin:18px auto 0;width:132px;max-width:44%;display:block}
+.rpd-stk img{width:100%;display:block}
+.rpd-cover-note{font-size:.68rem;color:#6B6B6E;letter-spacing:.04em;margin-top:14px}
 #rpDetail{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;background:#111214;color:#EDEDED}
 #rpDetail.open{display:flex}
 .rpd-hero{position:relative;flex:none;height:150px;background:#E2472F;border-bottom-left-radius:100% 46px;border-bottom-right-radius:100% 46px;padding-top:calc(14px + env(safe-area-inset-top))}
@@ -1502,6 +1528,8 @@ body.ep-open #btnSend{display:none!important}
 .pc-thumb{flex:none;width:40px;height:52px;border-radius:6px;overflow:hidden;background:linear-gradient(160deg,#F0563C,#E14032 60%,#C7332A);display:grid;place-items:center;color:#F7D9A8;font-size:.7rem;box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .pc-thumb img{width:100%;height:100%;object-fit:cover}
 .pc-arrow{flex:none;color:var(--pp-sub);font-size:.9rem}
+.pc-stk{border-radius:8px;background:var(--surface2);color:var(--pp-sub);font-size:1.1rem}
+.pc-stk img{width:100%;height:100%;object-fit:contain;background:transparent}
 .pp-cv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 4px}
 .pp-cv-cell{position:relative;border:0;padding:0;background:transparent;aspect-ratio:5/6;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .pp-cv-cell img{width:100%;height:100%;object-fit:cover;display:block}
@@ -2729,7 +2757,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230b</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230d</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -3388,6 +3416,19 @@ html.cv-doc body{background:transparent}
         </div>
       </section>
       <section class="sec">
+        <h3 class="sec-h">红包封面</h3>
+        <div class="card">
+          <div class="row col">
+            <span class="lb">他的红包封面<br><span style="font-size:.72rem;color:var(--ink3)">他发红包时会用你放在这里的封面，放几张就随机挑</span></span>
+            <div id="rpcPeerGrid"></div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn ghost flex" id="rpcPeerUp">从相册选</button>
+              <button class="btn ghost danger flex" id="rpcPeerClr">清空</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="sec">
         <h3 class="sec-h">音乐页背景（网易云那一页）</h3>
         <div class="card">
           <div class="bgrow">
@@ -3824,20 +3865,25 @@ html.cv-doc body{background:transparent}
   </section>
 
   <div id="rpOpen">
-    <div class="rpo-card" id="rpoCard">
-      <div class="rpo-owner"><span class="rpo-av" id="rpoAv"></span><b id="rpoOwner"></b></div>
-      <div class="rpo-amt" id="rpoAmt"></div>
-      <div class="rpo-more" id="rpoMore">查看领取详情 ›</div>
-      <div class="rpo-arc"></div>
+    <button class="rpo-xl" data-rpo="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <div class="rpo-page" id="rpoCard">
+      <div class="rpo-img" id="rpoImg"></div>
+      <div class="rpo-tint"></div>
+      <div class="rpo-tag"><span class="rpo-av" id="rpoAv"></span><b id="rpoOwner"></b></div>
+      <div class="rpo-note" id="rpoNote">恭喜发财，大吉大利</div>
+      <div class="rpo-band"></div>
+      <button class="rpo-open" id="rpoGo" aria-label="开红包"><span>開</span></button>
     </div>
-    <button class="rpo-x" id="rpoX" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+    <button class="rpo-x" data-rpo="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
   </div>
 
   <section id="rpDetail">
     <div class="rpd-hero"><button class="rpd-back" id="rpdBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="rpd-dots">···</span></div>
+    <div class="rpd-cv" id="rpdCv" style="display:none"><div class="rpd-cvtag">封面由个人制作</div></div>
     <div class="rpd-body">
       <div class="rpd-owner"><span class="rpd-av" id="rpdAv"></span><b id="rpdOwner"></b></div>
       <div class="rpd-note" id="rpdNote"></div>
+      <div class="rpd-stk" id="rpdStk" style="display:none"></div>
       <div class="rpd-amt" id="rpdAmt"></div>
       <div class="rpd-sub" id="rpdSub"></div>
       <button class="rpd-reply" id="rpdReply"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.8" cy="9.8" r="1" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.8" r="1" fill="currentColor" stroke="none"/><path d="M8.2 14.2c.9 1.8 2.2 2.6 3.8 2.6s2.9-.8 3.8-2.6"/></svg><span>回复表情到聊天</span></button>
@@ -4140,8 +4186,6 @@ function seedState() {
   s.groups.push({ id: 'g6', name: '查岗·追问', blocked: false });
   s.groups.push({ id: 'g7', name: '他的理由', blocked: false });
   s.groups.push({ id: 'g8', name: '锁屏', blocked: false });
-  s.groups.push({ id: 'gst', name: '状态', blocked: false });
-  ['在等你说话。', '有点想你。', '刚忙完。', '在发呆。', '心情不错。', '在看你。', '准备睡了。'].forEach(t => add(t, '状态'));
   s.groups.push({ id: 'gc1', name: '生日', blocked: false });
   s.groups.push({ id: 'gc2', name: '纪念日', blocked: false });
   s.groups.push({ id: 'gc3', name: '日历提醒', blocked: false });
@@ -5021,7 +5065,7 @@ function openApp(id) {
   if (id === 'notify') renderNotifyStatus();
   if (id === 'data') renderDataInfo();
   if (id === 'survey') renderSurvey();
-  if (id === 'look') { try { renderSfx(); } catch (e) { } try { applyLook(); } catch (e) { } }
+  if (id === 'look') { try { renderSfx(); } catch (e) { } try { applyLook(); } catch (e) { } try { rpcPaintLook(); } catch (e) { } }
   if (id === 'reply') syncPatSuf();
   if (id === 'cal') { calCursor = new Date(); renderCal(); }
   if (id === 'period') { pcalCursor = null; pdRender(); }
@@ -6026,7 +6070,7 @@ function maybePeerShot() {   /* 他偶尔截屏聊天记录：全随机，不给
               try {
                 state.moments = state.moments || [];
                 let stxt = '';
-          if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态'])); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
+          if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由'])); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
           state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId() });
                 save();
                 if ($('#feed').classList.contains('open')) renderFeed();
@@ -6763,7 +6807,9 @@ function openPayPage(kind) {
   try {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   } catch (e) {}
-  ppSt = { kind: kind || 'transfer', amt: '', src: 'cash', stage: 'edit', cover: state.settings.rpCover || null, coverName: state.settings.rpCoverName || '默认封面' };
+  ppSt = { kind: kind || 'transfer', amt: '', src: 'cash', stage: 'edit', cover: state.settings.rpCover || null, coverName: state.settings.rpCoverName || '默认封面', stk: (state.settings.rpStk && state.settings.rpStk.src) ? state.settings.rpStk : null, noteHint: '' };
+  const hintPool = ['请你喝奶茶', '请你吃好吃的', '给你买糖吃', '抱一下', '想你了', '好好吃饭'];
+  ppSt.noteHint = hintPool[Math.floor(Math.random() * hintPool.length)];
   var rp = ppSt.kind === 'redpacket';
   var pv = state.settings.peer || {};
   var nm = ppPeerName();
@@ -6777,12 +6823,13 @@ function openPayPage(kind) {
     + '<div class="pp-amt"><span class="c">¥</span><span class="v empty" id="ppAmtV">0.00</span></div>'
     + (ppSt.isGrp ? ('<div class="pp-cntrow"><span class="l">红包个数</span><button class="pp-st" data-pp="cnt:-1">−</button><input class="pp-cnt" id="ppCount" inputmode="numeric" value="' + gCnt + '" maxlength="2"><span class="u">个</span><button class="pp-st" data-pp="cnt:1">+</button><span class="pp-cntip">群里 ' + gCnt + ' 人，抢完为止</span></div>') : '')
     + '<div class="pp-hr"></div>'
-    + '<div class="pp-notewrap"><input class="pp-note" id="ppNote" maxlength="30" placeholder="' + (rp ? '恭喜发财，大吉大利' : '添加转账说明') + '" autocomplete="off">'
+    + '<div class="pp-notewrap"><input class="pp-note" id="ppNote" maxlength="30" placeholder="' + (rp ? ppSt.noteHint : '添加转账说明') + '" autocomplete="off">'
     + '<button class="pp-emobtn" data-pp="emo" aria-label="插入表情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.6" cy="10.6" r="7.2"/><circle cx="8.2" cy="9" r=".85" fill="currentColor" stroke="none"/><circle cx="13" cy="9" r=".85" fill="currentColor" stroke="none"/><path d="M7.9 12.8c.8 1.1 1.7 1.6 2.7 1.6s2-.5 2.7-1.6"/><path d="M18.6 6.2v4.6M16.3 8.5h4.6"/></svg></button></div></div>'
-    + (rp ? '<div class="pp-coverrow" data-pp="cover"><div class="pc-l"><b>红包封面</b><span id="ppCvName">默认封面</span></div><div class="pc-thumb" id="ppCvThumb">封面</div><span class="pc-arrow">›</span></div>' : '');
+    + (rp ? '<div class="pp-coverrow" data-pp="cover"><div class="pc-l"><b>红包封面</b><span id="ppCvName">默认封面</span></div><div class="pc-thumb" id="ppCvThumb">封面</div><span class="pc-arrow">›</span></div>' : '')
+    + (rp ? '<div class="pp-coverrow" data-pp="stk"><div class="pc-l"><b>红包表情</b><span id="ppStkName">不添加</span></div><div class="pc-thumb pc-stk" id="ppStkThumb">＋</div><span class="pc-arrow">›</span></div>' : '');
   var go = $('#ppGo'); if (go) { go.textContent = rp ? '塞钱进红包' : '转账'; go.classList.toggle('red', rp); }
   var cfo = $('#ppCfGo'); if (cfo) { cfo.textContent = rp ? '塞钱进红包' : '转账'; cfo.classList.toggle('red', rp); }
-  ppSt.amt = ''; ppPaintAmt(); ppPaintSel(); try { ppPaintCover(); } catch (e) {}
+  ppSt.amt = ''; ppPaintAmt(); ppPaintSel(); try { ppPaintCover(); ppPaintStk(); } catch (e) {}
   $('#ppCf').classList.remove('open'); $('#ppPick').classList.remove('open');
   $('#payPage').classList.remove('note');
   $('#payPage').classList.add('open');
@@ -6822,6 +6869,43 @@ function ppPaintSel() {
 }
 /* ---- 红包封面 / 祝福语表情 ---- */
 function rpCovers() { if (!Array.isArray(state.settings.rpCovers)) state.settings.rpCovers = []; return state.settings.rpCovers; }
+function peerCovers() { if (!Array.isArray(state.settings.peerCovers)) state.settings.peerCovers = []; return state.settings.peerCovers; }
+/* 外观页里的两张封面表：我的 / 他的 */
+function rpcPaintLook() {
+  const pe = $('#rpcPeerGrid');
+  if (!pe) return;
+  const build = (arr, who) => {
+    let h = '<div class="pp-cv-grid">';
+    h += '<button class="pp-cv-cell' + (!arr.length ? ' on' : '') + '" data-rpc="' + who + ':add"><span class="def" style="background:var(--surface2);color:var(--ink3);font-weight:400;font-size:.72rem;line-height:1.5">＋<br>相册选</span></button>';
+    h += arr.map(function (c, i) {
+      return '<div class="pp-cv-cell"><img src="' + esc(c) + '" alt=""><em data-rpc="' + who + ':del:' + i + '">×</em></div>';
+    }).join('');
+    h += '</div>';
+    return h;
+  };
+  pe.innerHTML = build(peerCovers().filter(Boolean), 'peer');
+}
+function rpcAdd(who) {
+  pickFile('image/*', function (f) {
+    compressImage(f, 640, 'image/jpeg', 0.82).then(function (src) {
+      const arr = who === 'peer' ? peerCovers() : rpCovers();
+      if (arr.length >= 6) arr.shift();
+      arr.push(src);
+      /* 新增后顺手把它设成当前用的那张 */
+      state.settings.rpCover = rpCovers()[rpCovers().length - 1] || null;
+      save(); rpcPaintLook(); ppPaintCover && ppPaintCover();
+    });
+  });
+}
+function rpcDel(who, i) {
+  const arr = who === 'peer' ? peerCovers() : rpCovers();
+  if (!arr[i]) return;
+  arr.splice(i, 1);
+  if (who !== 'peer' && state.settings.rpCover && rpCovers().indexOf(state.settings.rpCover) < 0) {
+    state.settings.rpCover = rpCovers()[0] || null;
+  }
+  save(); rpcPaintLook(); ppPaintCover && ppPaintCover();
+}
 function ppPaintCover() {
   var nm = $('#ppCvName'), th = $('#ppCvThumb'); if (!nm || !th) return;
   var cv = ppSt.cover;
@@ -6835,6 +6919,40 @@ function ppInsertNote(ch) {
   inp.value = v + ch;
   state.emojiRecent = [ch].concat((state.emojiRecent || []).filter(function (x) { return x !== ch; })).slice(0, 24);
   try { save(); } catch (e) {}
+}
+function ppPaintStk() {
+  var nm = $('#ppStkName'), th = $('#ppStkThumb'); if (!nm || !th) return;
+  var st = ppSt.stk;
+  nm.textContent = st && st.src ? '已选一个表情' : '不添加';
+  th.innerHTML = (st && st.src) ? '<img src="' + esc(st.src) + '" alt="">' : '＋';
+}
+function ppOpenStk() {
+  var list = (state.stickers || []);
+  var sel = ppSt.stk && ppSt.stk.id;
+  var cells = '<div class="pp-cv-grid">'
+    + '<button class="pp-cv-cell' + (!ppSt.stk ? ' on' : '') + '" data-shact="sk:none"><span class="def" style="background:var(--surface2);color:var(--ink3);font-weight:400;font-size:.72rem">不添加</span></button>'
+    + list.map(function (st) {
+      return '<button class="pp-cv-cell' + (sel === st.id ? ' on' : '') + '" data-shact="sk:' + st.id + '"><img src="' + esc(stkSrc(st)) + '" alt="" style="object-fit:contain;background:var(--surface2)"></button>';
+    }).join('')
+    + '</div>';
+  if (!list.length) {
+    openSheet('<div class="sh-h">红包表情</div><div class="sh-h" style="font-size:.76rem;color:var(--ink3);font-weight:400;margin:-6px 4px 12px">还没收藏表情。先去聊天里收藏几个表情包，再来挑。</div><button class="btn ghost wide" data-shclose>好</button>', null);
+    return;
+  }
+  openSheet('<div class="sh-h">红包表情</div><div class="sh-h" style="font-size:.74rem;color:var(--ink3);font-weight:400;margin:-6px 4px 10px">选一个表情，会一起显示在红包详情里</div>'
+    + cells + '<button class="btn ghost wide" data-shclose>取消</button>', function (act) {
+    if (!act || act.slice(0, 3) !== 'sk:') return;
+    var v = act.slice(3);
+    if (v === 'none') {
+      ppSt.stk = null; state.settings.rpStk = null;
+    } else {
+      var st = (state.stickers || []).find(function (x) { return x.id === v; });
+      if (!st) return;
+      ppSt.stk = { id: st.id, src: stkSrc(st) };
+      state.settings.rpStk = { id: st.id, src: stkSrc(st) };
+    }
+    save(); ppPaintStk(); closeSheet();
+  });
 }
 function ppOpenEmoji() {
   var rec = (state.emojiRecent || []).slice(0, 16);
@@ -6928,10 +7046,10 @@ function ppConfirm() {
 function ppFinish() {
   var noteEl = $('#ppNote');
   var note = ((noteEl && noteEl.value) || '').trim();
-  if (!note && ppSt.kind === 'redpacket') note = '恭喜发财，大吉大利';
+  if (!note && ppSt.kind === 'redpacket') note = ppSt.noteHint || '请你喝奶茶';
   var kind = ppSt.kind, amt = ppSt.amount, src = ppSt.src, cnt = ppSt.isGrp ? ppSt.count : 0;
   closePayPage();
-  sendPay('me', kind, amt, note, src, cnt, kind === 'redpacket' ? (ppSt.cover || null) : null);
+  sendPay('me', kind, amt, note, src, cnt, kind === 'redpacket' ? (ppSt.cover || null) : null, kind === 'redpacket' ? (ppSt.stk || null) : null);
 }
 (function () {
   var pp = $('#payPage'); if (!pp) return;
@@ -6957,6 +7075,7 @@ $('#payPage').addEventListener('click', function (e) {
   if (a === 'face') { toast('这里不用面容，点下面按钮就好'); return; }
   if (a === 'emo') { ppOpenEmoji(); return; }
   if (a === 'cover') { ppOpenCover(); return; }
+  if (a === 'stk') { ppOpenStk(); return; }
   if (a && a.indexOf('cnt:') === 0) {
     var inp = $('#ppCount'); if (!inp) return;
     var dv = Number(a.slice(4)) || 0;
@@ -6979,10 +7098,11 @@ $('#payPage').addEventListener('click', function (e) {
 });
 
 function setPayStatus(m, st) { m.status = st; m.claimed = st === 'claimed'; if (st === 'claimed') m.claimedT = Date.now(); if (st === 'refunded') m.refundT = Date.now(); save(); renderChat(); }
-function sendPay(from, kind, amount, note, src, cnt, cover) {
+function sendPay(from, kind, amount, note, src, cnt, cover, stk) {
   const s = state.settings;
   const m = { id: uid(), from, mid: null, text: '', kind, amount, note: note || '', t: Date.now(), read: from === 'me' ? false : true, quote: null, status: 'pending', claimed: false, viaCard: src === 'card' };
   if (kind === 'redpacket' && cover) m.rpCover = cover;
+  if (kind === 'redpacket' && stk && stk.src) m.rpStk = { id: stk.id || '', src: stk.src };
   if (kind === 'redpacket' && state.settings.groupOn && (state.members || []).filter(x => x && x.cid).length) {
     m.grpRp = true;
     m.rpCount = Math.max(1, Number(cnt) || (state.members || []).filter(x => x && x.cid).length);
@@ -7021,9 +7141,18 @@ function sendPay(from, kind, amount, note, src, cnt, cover) {
     bumpUnread(); save(); updateBadge();
   }
 }
+function isThursdayNow() { return new Date().getDay() === 4; }
+function kfcDoneToday() { return (state.settings.__kfcDay || '') === new Date().toDateString(); }
 function peerSendPay() {
   const s = state.settings;
   if (s.blockedByMe || s.blockedByPeer) return;
+  /* 疯狂星期四：只在这天出现，一天最多一次，固定 50 元 */
+  if (isThursdayNow() && !kfcDoneToday() && Math.random() < 0.4) {
+    state.settings.__kfcDay = new Date().toDateString(); save();
+    const kfcNotes = ['疯狂星期四，请你吃', 'V我50，今天疯狂星期四', '星期四了，请你吃肯德基'];
+    sendPay('peer', 'redpacket', 50, kfcNotes[Math.floor(Math.random() * kfcNotes.length)], 'cash', 0, null, null);
+    return;
+  }
   const rp = Math.random() < 0.5;
   const rpPool = [5.2, 6.66, 8.88, 13.14, 20, 52, 66.6, 66.66, 88.8, 88.88, 99.99, 131.4, 152, 188, 188.88, 199.99, 200];
   const trPool = [520, 666, 888, 1314, 5201314];
@@ -7063,15 +7192,36 @@ function peerSendPay() {
     for (let i = 0; i < n; i++) pick.push(EMOJI_ALL[Math.floor(Math.random() * EMOJI_ALL.length)]);
     note = note + pick.join('');
   }
-  sendPay('peer', rp ? 'redpacket' : 'transfer', amount, note);
+  var pstk = null;
+  if (rp && (state.stickers || []).length && Math.random() < 0.4) {
+    const st = state.stickers[Math.floor(Math.random() * state.stickers.length)];
+    if (st && stkSrc(st)) pstk = { id: st.id, src: stkSrc(st) };
+  }
+  /* 他发红包也会用你做过的那几张封面 */
+  var pcover = null;
+  try {
+    if (rp) {
+      const his = (state.settings.peerCovers || []).filter(Boolean);
+      if (his.length) {
+        pcover = his[Math.floor(Math.random() * his.length)];
+      } else {
+        const cvs = (state.settings.rpCovers || []).filter(Boolean);
+        if (cvs.length && Math.random() < 0.6) pcover = cvs[Math.floor(Math.random() * cvs.length)];
+      }
+    }
+  } catch (e) {}
+  sendPay('peer', rp ? 'redpacket' : 'transfer', amount, note, 'cash', 0, pcover, pstk);
 }
-/* 我退还之后：他可能再发一个，也可能就不再发了 —— 全随机，且不说话 */
+/* 我拒收/退还之后：他大概率还会再发一次，并且先甩一句「给你就收着」 */
+const REFUSE_SAY = ['给你就收着', '拿着，别退', '让你收你就收着', '退什么退，收着', '给你的，收下', '别客气，收着吧', '不收我可要生气了'];
 function maybeResendAfterRefund() {
   const s = state.settings;
   if (s.blockedByMe || s.blockedByPeer) return;
-  if (Math.random() < 0.5) {
-    setTimeout(() => { if (!state.settings.blockedByMe && !state.settings.blockedByPeer && !call) peerSendPay(); }, rndInt(1800, 3800));
-  }
+  const alive = () => !state.settings.blockedByMe && !state.settings.blockedByPeer && !call;
+  const willSay = Math.random() < 0.62;
+  const willResend = Math.random() < 0.58;
+  if (willSay) setTimeout(() => { if (alive()) { try { peerSayRandom(REFUSE_SAY); } catch (e) {} } }, rndInt(600, 1600));
+  if (willResend) setTimeout(() => { if (alive()) peerSendPay(); }, rndInt(willSay ? 2400 : 1600, willSay ? 4600 : 3600));
 }
 /* ---------------- 查岗 ---------------- */
 const CK_STATES = [
@@ -7613,9 +7763,7 @@ function openPayDetail(id) {
   const who = esc(state.settings.peer.name || '对方');
   const noteLine = m.note ? `<div class="pay-nt">${esc(m.note)}</div>` : '';
   if (rp && ps.st === 'pending' && !mine) {
-    // 对方发的红包：点开 → 先看到开启浮层（金额 + 查看领取详情）
-    setPayStatus(m, 'claimed'); try { walletAdd(m.amount); } catch (e) {}
-    toast('已领取红包 ' + amt + '，已存入零钱');
+    // 对方发的红包：先看封面开红包页，点「開」才领
     openRpOpen(id);
     return;
   }
@@ -7627,7 +7775,7 @@ function openPayDetail(id) {
     openRpDetail(id);
     return;
   }
-  if (rp && ps.st === 'claimed') { openRpOpen(id); return; }
+  if (rp && ps.st === 'claimed') { openRpDetail(id); return; }
   if (rp && mine) { /* 未领取/已退回的自己的红包继续走下方面板 */ }
   if (ps.st === 'pending' && !mine) {
     openSheet(`<div class="sh-h">${rp ? '微信红包' : '转账'}</div>
@@ -13393,14 +13541,37 @@ function openRpOpen(id) {
   rpOpenCur = id;
   const p = rpSenderPerson(m);
   $('#rpoAv').innerHTML = avatarHTML(p, '');
-  $('#rpoOwner').textContent = rpSenderName(m) + ' 发出的红包';
-  $('#rpoAmt').innerHTML = Number(m.amount || 0).toFixed(2) + '<em>元</em>';
+  $('#rpoOwner').textContent = rpSenderName(m) + ' 的红包';
+  $('#rpoNote').textContent = m.note || '恭喜发财，大吉大利';
+  const img = $('#rpoImg'), card = $('#rpoCard');
+  if (m.rpCover) {
+    card.classList.remove('def');
+    img.style.backgroundImage = "url('" + m.rpCover + "')";
+    img.style.background = '';
+    img.style.backgroundImage = "url('" + m.rpCover + "')";
+  } else {
+    card.classList.add('def');
+    img.style.backgroundImage = '';
+    img.style.background = 'linear-gradient(170deg,#F4604B,#E14032 62%,#CB3327)';
+  }
   $('#rpOpen').classList.add('on');
 }
 function closeRpOpen() { $('#rpOpen').classList.remove('on'); rpOpenCur = null; }
-$('#rpoX').addEventListener('click', closeRpOpen);
-$('#rpOpen').addEventListener('click', e => { if (e.target.id === 'rpOpen') closeRpOpen(); });
-$('#rpoCard').addEventListener('click', () => { const id = rpOpenCur; closeRpOpen(); if (id) openRpDetail(id); });
+function rpOpenTap() {
+  const id = rpOpenCur; if (!id) return;
+  const m = state.messages.find(x => x.id === id);
+  if (m && m.kind === 'redpacket') {
+    const ps = payState(m);
+    if (ps.st === 'pending' && m.from !== 'me' && !m.grpRp) {
+      setPayStatus(m, 'claimed'); try { walletAdd(m.amount); } catch (e) {}
+      try { toast('已领取红包 ¥' + Number(m.amount || 0).toFixed(2) + '，已存入零钱'); } catch (e) {}
+    }
+  }
+  $('#rpoGo').classList.add('on'); setTimeout(() => { try { $('#rpoGo').classList.remove('on'); } catch (e) {} }, 300);
+  setTimeout(function () { closeRpOpen(); if (id) openRpDetail(id); }, 260);
+}
+try { $('#rpoGo').addEventListener('click', e => { e.stopPropagation(); rpOpenTap(); }); } catch (e) {}
+try { $('#rpOpen').addEventListener('click', e => { const b = e.target.closest('[data-rpo="close"]'); if (b) { closeRpOpen(); return; } if (e.target.id === 'rpOpen') closeRpOpen(); }); } catch (e) {}
 
 function renderRpDetail() {
   const m = state.messages.find(x => x.id === rpCur); if (!m) return;
@@ -13410,12 +13581,16 @@ function renderRpDetail() {
   $('#rpdAv').innerHTML = avatarHTML(p, '');
   $('#rpdOwner').innerHTML = esc(sendTxt) + ' 发出的红包';
   $('#rpdNote').textContent = m.note || '恭喜发财，大吉大利';
+  try { $('#rpDetail').classList.toggle('withcv', !!(m.kind === 'redpacket' && m.rpCover)); } catch (e) {}
   try {
-    const rpdEl = $('#rpDetail');
+    const cvBox = $('#rpdCv'), stk = $('#rpdStk');
     if (m.kind === 'redpacket' && m.rpCover) {
-      rpdEl.style.backgroundImage = "linear-gradient(180deg,rgba(6,7,9,.62),rgba(17,18,20,.94) 48%),url('" + m.rpCover + "')";
-      rpdEl.style.backgroundSize = 'cover'; rpdEl.style.backgroundPosition = 'center top'; rpdEl.style.backgroundRepeat = 'no-repeat';
-    } else { rpdEl.style.backgroundImage = ''; rpdEl.style.backgroundSize = ''; rpdEl.style.backgroundPosition = ''; }
+      cvBox.style.display = '';
+      cvBox.innerHTML = '<img src="' + esc(m.rpCover) + '" alt=""><div class="rpd-cvtag">封面由个人制作</div>';
+    } else { cvBox.style.display = 'none'; cvBox.innerHTML = ''; }
+    if (m.kind === 'redpacket' && m.rpStk && m.rpStk.src) { stk.style.display = ''; stk.innerHTML = '<img src="' + esc(m.rpStk.src) + '" alt="">'; }
+    else { stk.style.display = 'none'; stk.innerHTML = ''; }
+    $('#rpDetail').style.backgroundImage = '';
   } catch (e) {}
   $('#rpdAmt').innerHTML = fmtMoney(m.amount).replace('¥', '') + '<em>元</em>';
   const sub = $('#rpdSub'), listH = $('#rpdListH'), list = $('#rpdList'), rf = $('#rpdRefund');
@@ -14684,7 +14859,7 @@ function peerPostMoment(manual, photo) {
     const lastDel = Math.max(+(state.__momDelCool || 0), +(s.__cd && s.__cd.momDel || 0));
     if (gapMs && lastDel && Date.now() - lastDel < gapMs) return;
   }
-  let pool = moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态']);
+  let pool = moPickPool(['日常', '吐槽', '撒娇', '他的理由']);
   state.moments = state.moments || [];
   let text = '', imgs = [];
   const usedKeys = {};
@@ -14721,7 +14896,7 @@ function peerPostMoment(manual, photo) {
           shotMark();
           state.moments = state.moments || [];
           let stxt = '';
-          if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态'])); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
+          if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由'])); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
           if (!shotDup(shotMsgsNow(), activeContactId())) state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig(), liked: false, peerLiked: false, comments: [], pin: false });
           save(); try { syncMomViews(); } catch (e) {}
         });
@@ -15477,7 +15652,7 @@ function usedMomentTexts() {
 function otherMomentLine() {
   const used = usedMomentTexts();
   try {
-    const pool = moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态']) || [];
+    const pool = moPickPool(['日常', '吐槽', '撒娇', '他的理由']) || [];
     const free = pool.filter(c => c && c.text && !used[String(c.text).trim()]);
     if (free.length) { const c = free[rndInt(0, free.length - 1)]; c.uses = (c.uses || 0) + 1; return c.text; }
   } catch (e) {}
@@ -17914,6 +18089,20 @@ document.addEventListener('input', e => {
 });
 
 $('#meName').addEventListener('input', e => { state.settings.me.name = e.target.value; save(); if (curApp === 'chat') renderChat(); });
+/* 红包封面：我的 / 他的 */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-rpc]'); if (!t) return;
+  const v = t.dataset.rpc.split(':');
+  e.preventDefault(); e.stopPropagation();
+  if (v[1] === 'add') rpcAdd(v[0]);
+  else if (v[1] === 'del') rpcDel(v[0], +v[2]);
+});
+$('#rpcPeerUp').addEventListener('click', () => rpcAdd('peer'));
+$('#rpcPeerClr').addEventListener('click', () => {
+  askConfirm('清空他的红包封面', '清空后他发红包就不再带封面。', '清空', () => {
+    state.settings.peerCovers = []; save(); rpcPaintLook();
+  });
+});
 $('#memberList').addEventListener('click', e => {
   const av = e.target.closest('[data-mav]');
   if (av) {
@@ -18498,7 +18687,6 @@ async function init() {
     const need = [['查岗·文字', ['几点了，还不睡？', '这个点还醒着，是打算把自己熬坏？', '晚饭吃了没有。', , '眼睛不要了？', '先吃饭，别的事情往后放。', '你那边灯还亮着吧。', '我看看你是不是又在熬夜。', '在做什么，说实话。', '别敷衍我。']],
       ['查岗·拍照', ['拍张照，我要看你现在什么样子。', '拍一张，别拿旧照片糊弄。', '让我看看你是不是又没好好吃饭。', '镜头对着你，别躲。', '拍我现在就要看。']],
       ['查岗·追问', ['理由。', '不给个解释？', '我等着。', '说清楚。', '别拿没听见糊弄我。']],
-      ['状态', ['在等你说话。', '有点想你。', '刚忙完。', '在发呆。', '心情不错。', '在看你。', '准备睡了。']],
       ['生日', ['生日快乐。今年也许愿了吧。', '又长大一岁，别总让人操心。', '生日快乐，我在。']],
       ['纪念日', ['今天是什么日子，我记得。', '别忘了，今天归我们。', '一年一年，都算数。']],
       ['日历提醒', ['明天有事，别忘了。', '时间我替你记着，别迟到。', '该准备了，别拖。']],
@@ -18511,6 +18699,15 @@ async function init() {
       const has = (state.cards || []).filter(c => c.group === g).length;
       if (!has) list.forEach(t => state.cards.push({ id: uid(), text: t, group: g, blocked: false, uses: 0, t: Date.now() }));
     });
+  } catch (e) {}
+  /* 「状态」分组不要了：整组连同里面的字卡一起删掉 */
+  try {
+    if ((state.groups || []).some(g => g.name === '状态' || g.id === 'gst')) {
+      state.cards = (state.cards || []).filter(c => c.group !== '状态');
+      state.groups = state.groups.filter(g => g.name !== '状态' && g.id !== 'gst');
+      if (typeof cardView !== 'undefined' && cardView && cardView.group === '状态') cardView.group = '__all__';
+      save();
+    }
   } catch (e) {}
   try {
     const DEF_COM = ['嗯，看到了。', '这张还行。', '今天过得怎么样。', '记得吃饭。', '这个点还没睡？', '下次带上我。', '留着了。', '别熬夜。', '有点可爱。', '还行，比上次好。'];
@@ -18930,7 +19127,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230b';
+window.__BUILD = '1230d';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
