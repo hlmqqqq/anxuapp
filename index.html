@@ -30,6 +30,10 @@
 .gc-nm{font-size:.72rem;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grp-av{width:36px;height:36px;border-radius:6px;background:#2DBE7A;display:grid;place-items:center;color:#fff;font-size:.82rem;overflow:hidden}
 .grp-av img{width:100%;height:100%;object-fit:cover}
+
+.grp-empty{padding:60px 22px;text-align:center;background:var(--surface);border-radius:12px}
+.ge-t{font-size:1rem;font-weight:600;margin-bottom:8px}
+.ge-s{font-size:.84rem;color:var(--ink3);line-height:1.6;margin-bottom:18px}
 </style>
 <style id="bubbleCSS"></style>
 <style>
@@ -4949,7 +4953,7 @@ function renderChatHeader() {
   const isTyping = !grp && s.typingOn && typing.on;
   const nmEl = $('#chatNm');
   const tyTx = String(s.typingText || '对方正在输入').replace(/[.．。…]+$/, '');
-  nmEl.textContent = isTyping ? (tyTx + '…') : (grp ? (s.groupName || '我们的小群') : (s.peer.name || '对方'));
+  nmEl.textContent = isTyping ? (tyTx + '…') : (grp ? ((s.groupName || '我们的小群') + '(' + ((state.members || []).length + 2) + ')') : (s.peer.name || '对方'));
   nmEl.classList.toggle('typing', !!isTyping);
   const st = $('#chatSt');
   if (st) { const v = grp ? '' : (s.peerStatus || ''); st.textContent = v; st.classList.toggle('on', !!v); }
@@ -13411,6 +13415,12 @@ function renderFreq() {
 function renderGroups() {
   const box = $('#grpBody'); if (!box) return;
   const s = state.settings, p = s.peer || {}, me = s.me || {};
+  if (!s.groupOn || !(state.members || []).length) {
+    box.innerHTML = `<div class="grp-empty"><div class="ge-t">还没有群聊</div>
+      <div class="ge-s">两个人只能在单聊。想开群，再拉一个好友进来，最少三个人才能建群。</div>
+      <button class="btn solid wide" data-gnew="1">＋ 建立群聊</button></div>`;
+    return;
+  }
   const mem = state.members || [];
   const gname = s.groupName || '我们的小群';
   const gav = s.groupAvatar
@@ -13449,6 +13459,44 @@ function renderGroups() {
       <button class="wx-row" data-gdiss="1"><span class="wx-lb" style="color:#E1504B;justify-content:center;display:flex">解散群聊</span></button>
     </div>`;
 }
+/* 建立群聊：从好友里多选联系人 */
+function openGroupCreate() {
+  ensureContacts();
+  const friends = state.contacts.filter(c => !c.isGroup && contactIsFriend(c) && c.id !== activeContactId());
+  if (!friends.length) { toast('还没有其他好友，先去角色页加一个'); return; }
+  const sel = [];
+  const rows = friends.map(c => `<button class="sh-opt" data-gsel="${c.id}"><span style="display:flex;align-items:center;gap:10px">${avatarHTML({ name: c.name, avatar: c.avatar })}${esc(c.name)}</span><i class="gchk">○</i></button>`).join('');
+  openSheet(`<div class="sh-h">建立群聊</div>
+    <div class="sh-note">选联系人一起建群，最少再选一个（你、他 + 选的人 = 三个人起）。</div>
+    <div class="sh-opts">${rows}</div>
+    <button class="btn solid wide" data-shact="gmake">建立群聊</button>
+    <button class="btn ghost wide" data-shclose>取消</button>`, act => {
+    if (act === 'gmake') { makeGroupFrom(sel); }
+  });
+  const box = document.getElementById('sheet') || document.body;
+  box.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-gsel]'); if (!b) return;
+    const id = b.dataset.gsel, i = sel.indexOf(id);
+    if (i >= 0) sel.splice(i, 1); else sel.push(id);
+    b.classList.toggle('on', i < 0);
+    const chk = b.querySelector('.gchk'); if (chk) chk.textContent = i < 0 ? '●' : '○';
+  }, true);
+}
+function makeGroupFrom(ids) {
+  if (!ids || !ids.length) { toast('最少再选一个人，三个人才能建群'); return; }
+  const picked = ids.map(id => contactById(id)).filter(Boolean);
+  const me = state.settings.me || {};
+  state.members = picked.map((c, i) => {
+    const on = c.id === activeContactId();
+    return { id: 'm' + Date.now().toString(36) + i, cid: c.id, name: on ? (state.settings.peer.name || c.name) : c.name, avatar: on ? state.settings.peer.avatar : c.avatar };
+  });
+  state.settings.groupOn = true;
+  state.settings.groupName = ((state.settings.peer && state.settings.peer.name) || activeContact().name || '他') + '、' + picked.map(c => c.name).join('、');
+  save(); try { saveNow(); } catch (e) {}
+  closeSheet();
+  try { renderGroups(); renderWxContacts(); renderChatHeader(); renderChat(); renderChatDetail(); } catch (e) {}
+  toast('群聊建好了');
+}
 function openMemberPick(forGroup) {
   ensureContacts();
   const cur = state.members || [];
@@ -13466,7 +13514,7 @@ function openMemberPick(forGroup) {
     ${forGroup ? '<button class="btn solid wide" data-shact="mkgroup">建群</button>' : ''}
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
     if (act === 'mkgroup') {
-      if (!((state.members || []).length)) { toast('至少再加一个好友，两个人在单聊'); return; }
+      if (!((state.members || []).length)) { toast('两个人只能在单聊，最少三个人才能建群'); return; }
       closeSheet();
       state.settings.groupOn = true;
       save(); try { saveNow(); } catch (e) {}
@@ -14050,6 +14098,8 @@ $('#grpBody').addEventListener('click', e => {
       });
     return;
   }
+  const gnew = e.target.closest('[data-gnew]');
+  if (gnew) { openGroupCreate(); return; }
   const add = e.target.closest('[data-gadd]');
   if (add) { openMemberPick(false); return; }
   const gm = e.target.closest('[data-gmem]');
@@ -14131,7 +14181,7 @@ $('#grpBody').addEventListener('click', e => {
         save(); try { saveNow(); } catch (er) {}
         const back = state.contacts[0];
         if (back) { switchContact(back.id, true); }
-        try { renderWx(); renderChatHeader(); renderChat(); renderChatDetail(); } catch (er) {}
+        try { renderWx(); renderWxContacts(); renderChatHeader(); renderChat(); renderChatDetail(); } catch (er) {}
       } else {
         state.members = []; s.groupOn = false; s.groupName = '';
         save(); try { saveNow(); } catch (er) {}
