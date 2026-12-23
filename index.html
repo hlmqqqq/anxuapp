@@ -697,11 +697,14 @@ body.ep-open #btnSend{display:none!important}
 .stk-hint{font-size:.74rem;color:var(--ink3);text-align:center;margin:2px 0 10px;letter-spacing:.03em}
 
 /* ========== 朋友圈 ========== */
-#moments,#moDetail,#feed{--mo-bg:#FFFFFF;--mo-ink:#191919;--mo-sub:#B2B2B2;--mo-line:#EFEFEF;--mo-nm:#576B95;--mo-card:#F7F7F7;
+#moments,#moDetail,#feed,#pinAll{--mo-bg:#FFFFFF;--mo-ink:#191919;--mo-sub:#B2B2B2;--mo-line:#EFEFEF;--mo-nm:#576B95;--mo-card:#F7F7F7;
   position:absolute;inset:0;z-index:8;background:var(--mo-bg);transform:translateX(103%);transition:transform .5s cubic-bezier(.32,.72,0,1);
   display:flex;flex-direction:column;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif}
-[data-theme="dark"] #moments,[data-theme="dark"] #moDetail,[data-theme="dark"] #feed{--mo-bg:#111111;--mo-ink:#D6D6D6;--mo-sub:#5C5C5C;--mo-line:rgba(255,255,255,.08);--mo-nm:#7D90A9;--mo-card:#222222}
-#moments.open,#moDetail.open,#feed.open{transform:none}
+[data-theme="dark"] #moments,[data-theme="dark"] #moDetail,[data-theme="dark"] #feed,[data-theme="dark"] #pinAll{--mo-bg:#111111;--mo-ink:#D6D6D6;--mo-sub:#5C5C5C;--mo-line:rgba(255,255,255,.08);--mo-nm:#7D90A9;--mo-card:#222222}
+#moments.open,#moDetail.open,#feed.open,#pinAll.open{transform:none}
+#pinAll{z-index:15}
+.pin-year{font-size:1.05rem;font-weight:700;color:var(--mo-ink);padding:16px 14px 4px;letter-spacing:.02em}
+.pin-rowtxt{font-size:.92rem;line-height:1.6;color:var(--mo-ink);margin-top:6px}
 #moDetail{z-index:14}
 .md-top{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 8px 12px;flex:none;color:var(--mo-ink)}
 .md-top h2{font-size:1.06rem;font-weight:600;letter-spacing:.02em}
@@ -779,6 +782,40 @@ body.ep-open #btnSend{display:none!important}
 .mo-pincard{flex:1 1 0;min-width:0;height:78px;border-radius:4px;background:#F2F2F2;color:#191919;font-size:.72rem;line-height:1.4;padding:8px;overflow:hidden}
 [data-theme="dark"] .mo-pincard{background:#222;color:#D6D6D6}
 .mo-pinarrow{color:#B2B2B2;font-style:normal;font-size:1rem;flex:none}
+/* 置顶：不止一条，统一放在顶部「置顶」横条里，缩略图 + 比普通底色深一点 */
+.mo-post.is-pin,.fd-post.is-pin{background:rgba(0,0,0,.055);border-radius:8px}
+[data-theme="dark"] .mo-post.is-pin,[data-theme="dark"] .fd-post.is-pin{background:rgba(255,255,255,.075)}
+.mo-pincard{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.10);color:#4A4A4A;border-radius:6px}
+[data-theme="dark"] .mo-pincard{background:rgba(255,255,255,.13);color:#CFCFCF}
+.mo-pincard .pcthumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px}
+.mo-pincard .pctxt{position:relative;z-index:1;font-size:.72rem;line-height:1.45;padding:8px;overflow:hidden;max-height:100%}
+/* 朋友圈按天排版：左边日期，右边内容 */
+.fd-day{display:flex;align-items:flex-start;gap:8px;padding:10px 0 4px}
+.fd-date{flex:0 0 54px;padding-left:14px;color:var(--ink);text-align:left}
+.fd-date b{display:block;font-size:1.55rem;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.fd-date span{display:block;font-size:.7rem;color:var(--ink3);margin-top:1px}
+.fd-dcol{flex:1;min-width:0;padding-right:10px;display:flex;flex-direction:column;gap:8px}
+.mo-post.noava{padding-left:0}
+.mo-post.noava .mo-ava{display:none}
+.fd-todaybar{display:flex;gap:10px;padding:4px 14px 10px 64px}
+.fd-todaybar .tb{flex:1;height:76px;border-radius:6px;background:rgba(0,0,0,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:.84rem;color:var(--ink2);border:0}
+[data-theme="dark"] .fd-todaybar .tb{background:rgba(255,255,255,.09);color:#B9B8B4}
+/* 朋友圈里的歌曲卡片 */
+.mo-song{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.05);border-radius:8px;padding:8px 10px;margin-top:8px;max-width:84%;cursor:pointer;position:relative;overflow:hidden}
+[data-theme="dark"] .mo-song{background:rgba(255,255,255,.1)}
+.mo-song .scv{width:42px;height:42px;border-radius:6px;object-fit:cover;flex:none;background:#DDD}
+.mo-song .stx{min-width:0;flex:1}
+.mo-song .stt{font-size:.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo-song .sar{font-size:.72rem;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo-song .sbtn{width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.18);background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none}
+[data-theme="dark"] .mo-song .sbtn{border-color:rgba(255,255,255,.28);color:#E8E7E3}
+.mo-song.on .sbtn{background:#1AD45E;border-color:#1AD45E;color:#FFF}
+.mo-song .sbar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(0,0,0,.1)}
+.mo-song .sbar i{display:block;height:100%;width:0;background:#1AD45E}
+.mo-song.on .sbar i{width:100%;transition:width 30s linear}
+.mo-song .ssvg{width:11px;height:11px;fill:currentColor}
+.mo-pintag{display:inline-block;font-size:.66rem;line-height:1.5;color:#9A9A9A;border:1px solid rgba(0,0,0,.18);border-radius:3px;padding:0 4px;margin-left:6px;vertical-align:1px}
+[data-theme="dark"] .mo-pintag{color:#8C8C8C;border-color:rgba(255,255,255,.22)}
 .mo-op{width:30px;height:20px;border-radius:4px;background:var(--mo-card);color:var(--mo-nm);display:grid;place-items:center;font-weight:700;letter-spacing:1px;font-size:.8rem}
 .mo-empty{padding:56px 28px;text-align:center;color:var(--mo-sub);font-size:.9rem;line-height:1.9}
 #moments .mo-sign{position:static;width:170px;font-size:.72rem;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5);text-align:right;line-height:1.5;white-space:normal;word-break:break-word}
@@ -2765,7 +2802,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230h</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230j</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -3860,7 +3897,17 @@ html.cv-doc body{background:transparent}
       <button class="ic" id="mdEmoji" aria-label="表情">☺</button>
       <button id="mdSend">发送</button>
     </div>
+  
   </section>
+  <!-- ===== 我的置顶（置顶多条，按年份 / 日期排） ===== -->
+  <section id="pinAll">
+    <header class="md-top">
+      <button class="md-back" id="pinAllBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>我的置顶</h2>
+      <div class="md-sp"></div>
+    </header>
+    <div class="md-body" id="pinAllBody"></div>
+
 
   <!-- ========== 朋友圈（发现 → 朋友圈） ========== -->
   <section id="feed">
@@ -9639,6 +9686,7 @@ function renderMusDetail() {
       <div class="mm-hit" data-solo="${t.id}" data-q="${list.map(x => x.id).join(',')}"><div class="mmd-cv">${(t.type === 'link' || t.type === 'online') ? '♪' : '♫'}</div>
       <div class="mmd-tx"><div class="mmd-t">${esc(t.title)}</div><div class="mmd-s">${(t.type === 'link' || t.type === 'online') ? '网易云' : '本地音频'}</div></div></div>
       <button class="mmd-b" data-mact="play:${t.id}">一起听</button>
+      <button class="mmd-b g" data-mact="share:${t.id}">分享</button>
       <button class="mmd-b g" data-mact="del:${t.id}">${(musDetailKind === 'mine' || musDetailKind === 'peer') ? '移除' : '删'}</button>
     </div>`).join('') : '<div class="md-empty">这里还没有歌，点右上角 ＋ 加一首</div>';
 }
@@ -11308,6 +11356,10 @@ document.addEventListener('click', e => {
       if (q && q.length < 2) q = null;
       st.cur = t.id; st.plays = (st.plays || 0) + 1; st.recent = (st.recent || []).concat([t]).slice(-40); save();
       openPlayer(t, true, q); sendMediaInvite('music', t);
+    }
+    if (act === 'share') {
+      try { shareTrackToMoments(t); } catch (e) {}
+      return;
     }
     if (act === 'del') {
       if (musDetailKind === 'mine' || musDetailKind === 'peer') {
@@ -14766,9 +14818,28 @@ function moPostToday() {
   } catch (e) { return 0; }
 }
 function moCapLeft() { return Math.max(0, 5 - moPostToday()); }
+/* 他自己也会给自己某条朋友圈置顶（可以同时置顶好几条，不会顶掉别的） */
+function peerPinMomentSelf() {
+  try {
+    const s = state.settings;
+    if (!s || s.blockedByMe || s.blockedByPeer) return false;
+    if (Date.now() - (+s.__pinCancelAt || 0) < 40 * 60000) return false;
+    if (Date.now() - (+s.__peerPinAt || 0) < 6 * 3600000) return false;
+    const arr = (state.moments || []).filter(x => !x.mine && !x.pin);
+    if (!arr.length) return false;
+    if ((state.moments || []).filter(x => !x.mine && x.pin).length >= 3) return false;
+    const pick = arr[rndInt(0, arr.length - 1)];
+    pick.pin = true; s.__peerPinAt = Date.now();
+    save();
+    try { renderMoments(); } catch (e) {}
+    try { renderFeed(); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
 function autoMomTick() {
   try {
     if (!state || !state.settings) return;
+    if (Math.random() < 0.04) { if (peerPinMomentSelf()) return; }
     if (moCapLeft() <= 0) return;
     const now = Date.now();
     if (!state.__momGapNext) state.__momGapNext = rndInt(120000, 330000);
@@ -14900,9 +14971,11 @@ function renderFeed() {
   let list = vFiltered.map(x => Object.assign({}, x.post, { __nm: x.nm, __av: x.av, __cid: x.cid, __mine: x.mine }));
   if (list.length > 80) list = list.slice(0, 80);
   if (!list.length) { body.innerHTML = `<div class="mo-empty">${vc ? '他的朋友圈还是空的' : '朋友圈还是空的'}</div>`; return; }
-  const mpins = list.filter(p => p.pin && p.mine);
-  const fpin = mpins.length ? `<div class="mo-pinrow"><span class="mo-pinlab">置顶</span><div class="mo-pins">${mpins.slice(0, 3).map(p => `<div class="mo-pincard" data-mopin="${p.id}"><span>${esc((p.text || '').slice(0, 16))}</span></div>`).join('')}</div><i class="mo-pinarrow">›</i></div>` : '';
-  body.innerHTML = fpin + list.map(post => {
+  const fpins = list.filter(p => p.pin);
+  const ftimeline = list.filter(p => !p.pin);
+  const todayBar = `<div class="fd-todaybar"><button class="tb" data-fdnew="1"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6"><path d="M4 8.6h3.4l1.4-2.2h6.4l1.4 2.2H20v9.8H4z"/><circle cx="12" cy="13" r="3.1"/></svg>发表</button><button class="tb" data-fdnew="priv"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6"><rect x="5" y="10" width="14" height="9" rx="1.6"/><path d="M8.4 10V7.6a3.6 3.6 0 0 1 7.2 0v2.4"/></svg>私密发表</button></div>`;
+  const fgroups = moDayGroups(ftimeline);
+  body.innerHTML = moPinStrip(fpins, 'data-mopin') + todayBar + (fgroups.length ? fgroups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(post => {
     const mine = !!post.__mine;
     const nm2 = post.__nm || (mine ? meNm : nm);
     const avSrc = post.__av;
@@ -14911,14 +14984,149 @@ function renderFeed() {
     const likers = [];
     if (post.liked) likers.push(meNm);
     if (post.peerLiked) likers.push(post.__nm || nm);
-    return `<div class="fd-post" data-mo="${post.id}">
+    return `<div class="fd-post${post.pin ? ' is-pin' : ''}" data-mo="${post.id}">
       <div class="fd-ava"${mine ? '' : ` data-fdpeer="${post.__cid || ''}"`}>${av}</div>
-      <div class="fd-main"><div class="fd-nm2"${mine ? '' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}</div>${post.text ? `<div class="fd-tx">${esc(post.text)}</div>` : ''}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del">删除</button></span></span>
+      <div class="fd-main"><div class="fd-nm2"${mine ? '' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}${post.priv ? '<span class="mo-pintag">私密</span>' : ''}</div>${post.text ? `<div class="fd-tx">${esc(post.text)}</div>` : ''}${songCardHtml(post.song)}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del">删除</button></span></span>
       ${likers.length ? `<div class="fd-likes">♡ ${esc(likers.join('、'))}</div>` : ''}
       ${cm ? `<div class="fd-cmts">${cm}</div>` : ''}</div></div>`;
-  }).join('');
+  }).join('')}</div></div>`).join('') : '');
 }
 
+/* ---------------- 朋友圈：分享歌曲 ---------------- */
+const MO_SONGS = [
+  { t: '晴天', a: '周杰伦' }, { t: '稻香', a: '周杰伦' }, { t: '告白气球', a: '周杰伦' },
+  { t: '小幸运', a: '田馥甄' }, { t: '起风了', a: '买辣椒也用券' }, { t: '孤勇者', a: '陈奕迅' },
+  { t: '富士山下', a: '陈奕迅' }, { t: '光年之外', a: '邓紫棋' }, { t: '红色高跟鞋', a: '蔡健雅' },
+  { t: '想见你想见你想见你', a: '八三夭' }, { t: '后来', a: '刘若英' }, { t: '晚安', a: '颜人中' }
+];
+const __songCv = {};
+function songCover(song) {
+  const key = (song && (song.t + '|' + song.a)) || '';
+  if (__songCv[key]) return __songCv[key];
+  try {
+    const c = document.createElement('canvas'); c.width = c.height = 120;
+    const g = c.getContext('2d');
+    let h = 0; for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 360;
+    const gr = g.createLinearGradient(0, 0, 120, 120);
+    gr.addColorStop(0, 'hsl(' + h + ',42%,64%)');
+    gr.addColorStop(1, 'hsl(' + ((h + 42) % 360) + ',38%,44%)');
+    g.fillStyle = gr; g.fillRect(0, 0, 120, 120);
+    g.fillStyle = 'rgba(255,255,255,.92)';
+    g.font = '600 26px -apple-system,sans-serif'; g.textAlign = 'center';
+    g.fillText('♪', 60, 56);
+    g.font = '500 15px -apple-system,sans-serif';
+    g.fillText((song.t || '').slice(0, 4), 60, 84);
+    const url = c.toDataURL('image/jpeg', 0.72);
+    __songCv[key] = url; return url;
+  } catch (e) { return ''; }
+}
+function moRandomSong() { const q = MO_SONGS[rndInt(0, MO_SONGS.length - 1)]; return { t: q.t, a: q.a, sec: rndInt(28, 62) }; }
+function songCardHtml(song) {
+  if (!song || !song.t) return '';
+  const cv = song.cover || songCover(song);
+  return `<div class="mo-song" data-song="${esc(song.t + '@' + song.a)}"><img class="scv" src="${esc(cv)}" alt=""><div class="stx"><div class="stt">${esc(song.t)}</div><div class="sar">${esc(song.a || '')}</div></div><button class="sbtn" aria-label="播放"><svg class="ssvg" viewBox="0 0 12 12"><path d="M2 1l8 5-8 5z"/></svg></button><div class="sbar"><i></i></div></div>`;
+}
+/* 轻量播放：没有音频文件，用 WebAudio 按歌名生成一段柔和琶音，暂停即停 */
+let __songCtx = null, __songTimers = [], __songCur = null;
+function songStop() {
+  __songCur = null;
+  __songTimers.forEach(t => { try { clearTimeout(t); } catch (e) {} });
+  __songTimers = [];
+  if (__songCtx) { try { __songCtx.close(); } catch (e) {} __songCtx = null; }
+}
+function songPlay(song) {
+  songStop();
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ctx = new AC(); __songCtx = ctx;
+    const notes = [0, 3, 5, 7, 5, 3, 0, -2, 0, 4, 7, 9, 7, 4, 0, 2];
+    let h = 0; const key = (song.t || '') + (song.a || '');
+    for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 12;
+    const base = 260 + h * 6, step = 0.55, total = Math.min(30, Math.max(12, (song.sec || 30)));
+    const n = Math.floor(total / step);
+    for (let i = 0; i < n; i++) {
+      const t = i * step, semi = notes[i % notes.length] + (i % 8 === 0 ? 2 : 0);
+      const f = base * Math.pow(2, semi / 12);
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, ctx.currentTime + t);
+      g.gain.linearRampToValueAtTime(0.12, ctx.currentTime + t + 0.08);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + step * 1.1);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + step * 1.2);
+    }
+    __songCur = key;
+    const tm = setTimeout(() => { songStop(); document.querySelectorAll('.mo-song.on').forEach(e => e.classList.remove('on')); }, total * 1000);
+    __songTimers.push(tm);
+  } catch (e) {}
+}
+document.addEventListener('click', e => {
+  const card = e.target.closest('.mo-song'); if (!card) return;
+  e.preventDefault(); e.stopPropagation();
+  const on = card.classList.contains('on');
+  document.querySelectorAll('.mo-song.on').forEach(x => x.classList.remove('on'));
+  if (on) { songStop(); return; }
+  card.classList.add('on');
+  const s = card.dataset.song || '';
+  const p = s.split('@');
+  songPlay({ t: p[0], a: p[1] || '', sec: 30 });
+});
+/* 按天分组 */
+function moDayKey(t) { const d = new Date(t); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function moDayGroups(list) {
+  const map = new Map();
+  list.forEach(p => { const k = moDayKey(p.t); if (!map.has(k)) map.set(k, { t: p.t, items: [] }); map.get(k).items.push(p); });
+  return Array.from(map.values());
+}
+function moDateCol(ts) {
+  const d = new Date(ts), now = new Date();
+  const same = d.toDateString() === now.toDateString();
+  return `<div class="fd-date"><b>${same ? '今天' : d.getDate()}</b><span>${(d.getMonth() + 1)}月</span></div>`;
+}
+/* 置顶横条：最多三条缩略图，点开进详情（置顶可以有多条） */
+function moPinStrip(pins, attr) {
+  if (!pins || !pins.length) return '';
+  const cards = pins.slice(0, 3).map(p => {
+    const im = (p.imgs || [])[0];
+    let inner = '';
+    if (p.song && p.song.t) {
+      const cv2 = p.song.cover || songCover(p.song);
+      return `<div class="mo-pincard" ${attr}="${p.id}"><img class="pcthumb" src="${esc(cv2)}" alt=""><span class="pctxt" style="display:none">${esc(p.song.t)}</span></div>`;
+    }
+    if (im && typeof im === 'object' && im.v) {
+      inner = `<span class="pctxt">${esc((p.text || '视频').slice(0, 20))}</span>`;
+    } else if (im && typeof im === 'object') {
+      inner = `<span class="pctxt">${esc((p.text || '图片').slice(0, 20))}</span>`;
+    } else if (im) {
+      inner = `<img class="pcthumb" src="${animUrl(im)}" alt=""><span class="pctxt" style="display:none">${esc((p.text || '').slice(0, 20))}</span>`;
+    } else {
+      inner = `<span class="pctxt">${esc((p.text || '').slice(0, 20))}</span>`;
+    }
+    return `<div class="mo-pincard" ${attr}="${p.id}">${inner}</div>`;
+  }).join('');
+  return `<div class="mo-pinrow"><span class="mo-pinlab">置顶</span><div class="mo-pins">${cards}</div><i class="mo-pinarrow">›</i></div>` + (pins.length > 3 ? `<div class="mo-more" data-mopinall="1" style="padding:0 18px 12px;font-size:.76rem;color:var(--ink3)">还有 ${pins.length - 3} 条置顶 · 点这里看全部</div>` : '');
+}
+/* 我的置顶页：所有置顶（可多条）按年份 + 日期排 */
+function openPinAllPage() { renderPinAllPage(); $('#pinAll').classList.add('open'); }
+function closePinAllPage() { $('#pinAll').classList.remove('open'); }
+function pinAllList() {
+  let arr = [];
+  try { arr = feedAllMoments().map(x => Object.assign({}, x.post, { __nm: x.nm, __av: x.av, __cid: x.cid, __mine: x.mine })); } catch (e) { arr = (state.moments || []).map(p => Object.assign({}, p)); }
+  return arr.filter(p => p && p.pin).sort((a, b) => b.t - a.t);
+}
+function renderPinAllPage() {
+  const body = $('#pinAllBody'); if (!body) return;
+  const arr = pinAllList();
+  if (!arr.length) { body.innerHTML = `<div class="mo-empty">还没有置顶的朋友圈<br>长按一条动态，就能把它置顶</div>`; return; }
+  let out = '', lastY = null;
+  arr.forEach(p => {
+    const d = new Date(p.t), y = d.getFullYear();
+    if (y !== lastY) { out += `<div class="pin-year">${y}年</div>`; lastY = y; }
+    const content = `${p.song ? songCardHtml(p.song) : ''}${p.imgs && p.imgs.length ? moImgs(p.imgs) : (p.text ? `<div class="pin-rowtxt">${esc(p.text)}</div>` : '')}`;
+    out += `<div class="fd-day"><div class="fd-date"><b>${d.getDate()}</b><span>${d.getMonth() + 1}月</span></div><div class="fd-dcol"><div class="fd-post" data-mo="${p.id}"><div class="fd-main">${content}${p.liked || (p.comments || []).length ? `<div class="fd-tm">${p.liked ? '❤' : ''}${(p.comments || []).length ? ' · 💬 ' + (p.comments || []).length : ''}</div>` : ''}</div></div></div></div>`;
+  });
+  body.innerHTML = out;
+}
 function moImgs(imgs) {
   const a = imgs || [];
   if (!a.length) return '';
@@ -15011,7 +15219,8 @@ function peerPostMoment(manual, photo) {
       } catch (e) {}
     }, rndInt(8000, 20000));
   }
-  const post = { id: uid(), mine: false, text, imgs, t: Date.now(), liked: false, peerLiked: false, comments: [], pin: Math.random() < 0.35, own: activeContactId() };
+  const post = { id: uid(), mine: false, text, imgs, t: Date.now(), liked: false, peerLiked: false, comments: [], pin: Math.random() < 0.3, own: activeContactId() };
+  if (!imgs.length && Math.random() < 0.2) post.song = moRandomSong();
   state.moments.push(post); state.moUnread = true; save();
   try { syncTabDots(); } catch (e) {}
   if ($('#feed').classList.contains('open')) { state.moUnread = false; }
@@ -15023,14 +15232,21 @@ function peerPostMoment(manual, photo) {
 let postImgs = [];
 let postText = '';
 let postCardId = null;
-function openPostComposer() {
-  openSheet(`<div class="sh-h">发表朋友圈</div>
+let postSong = null;
+let postPriv = false;
+function openPostComposer(priv) {
+  const pv = (priv === undefined || priv === null) ? postPriv : !!priv;
+  postPriv = pv;
+  const songPrev = postSong ? `<div class="mo-song" style="margin:0 0 10px" data-shact="songclr"><img class="scv" src="${esc(postSong.cover || songCover(postSong))}" alt=""><div class="stx"><div class="stt">${esc(postSong.t)}</div><div class="sar">${esc(postSong.a || '')}</div></div><button class="sbtn" aria-label="移除"><svg class="ssvg" viewBox="0 0 12 12" style="transform:rotate(45deg)"><path d="M5.4 1h1.2v10H5.4z"/><path d="M1 5.4h10v1.2H1z"/></svg></button></div>` : '';
+  openSheet(`<div class="sh-h">${pv ? '私密发表' : '发表朋友圈'}</div>
     <div class="md-hint">写点什么，他会看到。</div>
     <textarea id="postTa" placeholder="这一刻的想法…">${esc(postText)}</textarea>
     <div class="post-thumbs" id="postThumbs">${postImgs.map((u, i) => mediaRender(u, i).replace('data-phi', 'data-shact').replace(/data-shact="([0-9]+)"/g, 'data-shact="rm:$1"')).join('')}</div>
+    ${songPrev}
     <button class="btn ghost wide" data-shact="addimg">添加照片 / 动图（可多选）</button>
     <button class="btn ghost wide" data-shact="addstk">加表情包（可多选）</button>
     <button class="btn ghost wide" data-shact="pick">从字卡里挑一句</button>
+    <button class="btn ghost wide" data-shact="song">分享一首歌</button>
     <button class="btn solid wide" data-shact="send">发表</button>
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
     if (act === 'pick') {
@@ -15086,13 +15302,24 @@ function openPostComposer() {
     if (act.indexOf('rm:') === 0) {
       postImgs.splice(+act.slice(3), 1); saveDraftComposer(); return;
     }
+    if (act === 'songclr') { postSong = null; saveDraftComposer(); return; }
+    if (act === 'song') {
+      const list = MO_SONGS.map((q, i) => `<button class="sh-opt" data-shact="usong:${i}" style="display:flex;align-items:center;gap:10px"><img src="${esc(songCover(q))}" alt="" style="width:34px;height:34px;border-radius:5px;flex:none"><span style="flex:1;text-align:left">${esc(q.t)}<i style="display:block;font-size:.72rem;color:var(--ink3);font-style:normal">${esc(q.a)}</i></span></button>`).join('');
+      openSheet(`<div class="sh-h">分享一首歌</div><div class="sh-list" style="max-height:56vh;overflow:auto">${list}</div><button class="btn ghost wide" data-shact="back">返回</button>`, a2 => {
+        if (a2 && a2.indexOf('usong:') === 0) { const q = MO_SONGS[Number(a2.slice(6))]; if (q) postSong = { t: q.t, a: q.a, sec: rndInt(28, 62), cover: songCover(q) }; const keep = postImgs.slice(); closeSheet(); postImgs = keep; openPostComposer(false); return; }
+        if (a2 === 'back') { const keep2 = postImgs.slice(); closeSheet(); postImgs = keep2; openPostComposer(false); }
+      });
+      return;
+    }
     if (act === 'send') {
       const taS = $('#postTa');
       const v = ((taS ? taS.value : postText) || '').trim();
-      if (!v && !postImgs.length) { toast('写点内容，或者加照片 / 视频 / 动图'); return; }
+      if (!v && !postImgs.length && !postSong) { toast('写点内容，或者加照片 / 视频 / 歌曲'); return; }
       const imgs = postImgs.slice(); postImgs = []; postText = '';
       const cid = postCardId || null; postCardId = null;
-      postPublish(v, cid, imgs);
+      const sg = postSong ? Object.assign({}, postSong) : null; postSong = null;
+      const pv2 = postPriv; postPriv = false;
+      postPublish(v, cid, imgs, sg, pv2);
     }
   });
   const ta0 = $('#postTa');
@@ -15107,15 +15334,36 @@ function saveDraftComposer() {
   const t2 = $('#postTa'); if (t2) t2.value = postText;
   const th = $('#postThumbs'); if (th) th.innerHTML = postImgs.map((u, i) => mediaRender(u, i).replace('data-phi', 'data-shact').replace(/data-shact="([0-9]+)"/g, 'data-shact="rm:$1"')).join('');
 }
-function postPublish(text, cardId, imgs) {
+/* 从「音乐」里把一首歌分享到朋友圈：可以只发歌，也可以配一句话 */
+function shareTrackToMoments(t) {
+  if (!t) return;
+  const song = { t: t.title || '一首歌', a: '音乐', sec: rndInt(28, 62), cover: songCover({ t: t.title || '', a: '音乐' }) };
+  openSheet(`<div class="sh-h">分享到朋友圈</div>
+    <div class="sh-sub" style="margin:0 4px 12px">
+      <div class="mo-song" style="margin:0"><img class="scv" src="${esc(song.cover)}" alt=""><div class="stx"><div class="stt">${esc(song.t)}</div><div class="sar">只发音乐会单独发一条</div></div><button class="sbtn" aria-label="播放" data-shpreview="1"><svg class="ssvg" viewBox="0 0 12 12"><path d="M2 1l8 5-8 5z"/></svg></button></div>
+    </div>
+    <textarea id="shareMoTa" placeholder="说点什么（可以不写）"></textarea>
+    <button class="btn solid wide" data-shact="pub">发表</button>
+    <button class="btn ghost wide" data-shclose>取消</button>`, act => {
+    if (act === 'pub') {
+      const ta = $('#shareMoTa'); const txt = ((ta ? ta.value : '') || '').trim();
+      closeSheet();
+      postPublish(txt, null, [], song, false);
+      closeMusDetail();
+      try { openFeed(); } catch (e) {}
+      toast(txt ? '已带一句话发到朋友圈' : '已把这首歌发到朋友圈');
+    }
+  });
+}
+function postPublish(text, cardId, imgs, song, priv) {
   state.moments = state.moments || [];
-  const post = { id: uid(), mine: true, text: text || '', cardId: cardId || null, imgs: imgs || [], t: Date.now(), liked: false, peerLiked: false, comments: [] };
+  const post = { id: uid(), mine: true, text: text || '', cardId: cardId || null, imgs: imgs || [], t: Date.now(), liked: false, peerLiked: false, comments: [], song: song || null, priv: !!priv };
   state.moments.push(post);
   save(); closeSheet();
   if ($('#feed').classList.contains('open')) renderFeed();
   try { renderMoments(); } catch (e) {}
   toast('已发表');
-  setTimeout(() => peerReactPost(post.id), rndInt(2200, 6000));
+  if (!priv) setTimeout(() => peerReactPost(post.id), rndInt(2200, 6000));
   const plainImgs = (post.imgs || []).filter(u => typeof u === 'string');
   if (plainImgs.length && Math.random() < 0.6) collectForPeer(plainImgs);
   /* 他偶尔把收藏里的照片删掉：全随机，不进概率设置 */
@@ -15200,6 +15448,9 @@ const fdCoverWho = () => (feedMode === 'peer' ? 'peer' : 'me');
 $('#fdCoverBtn').addEventListener('click', e => { e.stopPropagation(); coverSheet(fdCoverWho()); });
 $('#fdCover').addEventListener('click', e => { if (e.target.closest('#fdCoverBtn')) return; coverSheet(fdCoverWho()); });
 $('#fdBody').addEventListener('click', e => {
+  if (e.target.closest('.mo-pinarrow,[data-mopinall]')) { openPinAllPage(); return; }
+  const fdnew = e.target.closest('[data-fdnew]');
+  if (fdnew) { openPostComposer(fdnew.dataset.fdnew === 'priv'); return; }
   const pinc = e.target.closest('[data-mopin]');
   if (pinc) { openMoDetail(pinc.dataset.mopin); return; }
   const lpPost = e.target.closest('.fd-post[data-mo]');
@@ -15721,13 +15972,15 @@ function renderMoments() {
     return;
   }
   const ch = (nm.trim().charAt(0) || '他');
-  const pins = list.filter(p => p.pin && !p.mine);
-  const pinHtml = pins.length ? `<div class="mo-pinrow"><span class="mo-pinlab">置顶</span><div class="mo-pins">${pins.slice(0, 3).map(p => `<div class="mo-pincard" data-mo="${p.id}"><span>${esc((p.text || '').slice(0, 16))}</span></div>`).join('')}</div><i class="mo-pinarrow">›</i></div>` : '';
-  body.innerHTML = pinHtml + list.map(p => {
-    const av = s.peer.avatar ? `<img src="${s.peer.avatar}" alt="">` : esc(ch);
+  /* 置顶（可以好几条）统一放进顶部横条，下面的时间线不再重复 */
+  const pins = list.filter(p => p.pin);
+  const pinHtml = moPinStrip(pins, 'data-mo');
+  const timeline = list.filter(p => !p.pin);
+  const groups = moDayGroups(timeline);
+  body.innerHTML = pinHtml + (groups.length ? groups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(p => {
     const nc = (p.comments || []).length;
-    return `<div class="mo-post" data-mo="${p.id}"><div class="mo-ava">${av}</div><div class="mo-main"><div class="mo-nm">${esc(nm)}</div><div class="mo-tx">${esc(p.text)}</div>${moImgs(p.imgs)}<div class="mo-ft"><span>${moDate(p.t)}${p.liked ? ' <span class="mo-like">❤</span>' : ''}${nc ? ' · 💬 ' + nc : ''}</span><span class="mo-op">··</span></div></div></div>`;
-  }).join('');
+    return `<div class="mo-post noava" data-mo="${p.id}"><div class="mo-main">${p.text ? `<div class="mo-tx">${esc(p.text)}</div>` : ''}${songCardHtml(p.song)}${moImgs(p.imgs)}<div class="mo-ft"><span>${moDate(p.t)}${p.liked ? ' <span class="mo-like">❤</span>' : ''}${nc ? ' · 💬 ' + nc : ''}</span><span class="mo-op">··</span></div></div></div>`;
+  }).join('')}</div></div>`).join('') : `<div class="mo-empty">还没有其他动态</div>`);
 }
 /* 朋友圈详情：点赞 / 评论 */
 let moCur = null;
@@ -15968,7 +16221,7 @@ function renderMoDetail() {
   mdReplyTo = null;
   body.innerHTML = `<div class="md-post"><div class="mo-ava">${av}</div><div class="mo-main">
       <div class="mo-nm">${esc(nm)}</div>
-      <div class="mo-tx">${esc(p.text)}</div>${moImgs(p.imgs)}
+      <div class="mo-tx">${esc(p.text)}</div>${songCardHtml(p.song)}${moImgs(p.imgs)}
       <div class="md-ft"><span>${moDate(p.t)}</span><span class="md-opwrap"><button class="mo-op" id="mdOp">··</button>
         <span class="md-pop" id="mdPop"><button data-md="like" class="${p.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${p.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${p.liked ? '取消赞' : '赞'}</button><button data-md="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button></span></span></div>
       ${p.liked ? `<div class="md-likes"><span>❤</span><span>${esc(meNm)}</span></div>` : ''}
@@ -16133,6 +16386,7 @@ $('#mdStkPop').addEventListener('click', e => {
   if (st) sendMoSticker(stkSrc(st));
 });
 $('#moBody').addEventListener('click', e => {
+  if (e.target.closest('.mo-pinarrow,[data-mopinall]')) { openPinAllPage(); return; }
   const pin = e.target.closest('.mo-pincard[data-mo]');
   if (pin) { openMoDetail(pin.dataset.mo); return; }
   const post = e.target.closest('.mo-post[data-mo]'); if (!post) return;
@@ -16145,7 +16399,7 @@ function openPinSheet(id, mine) {
     <button class="btn solid wide" data-shact="pin">${mp.pin ? '取消置顶' : '置顶这条'}</button>
     <button class="btn ghost wide" data-shact="del" style="color:#E46A6A">删除这条</button>
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
-    if (act === 'pin') { mp.pin = !mp.pin; save(); closeSheet(); try { renderMoments(); } catch (e) {} try { renderFeed(); } catch (e) {} toast(mp.pin ? '已置顶' : '已取消置顶'); }
+    if (act === 'pin') { mp.pin = !mp.pin; if (!mp.pin && !mp.mine) state.settings.__pinCancelAt = Date.now(); save(); closeSheet(); try { renderMoments(); } catch (e) {} try { renderFeed(); } catch (e) {} toast(mp.pin ? '已置顶' : '已取消置顶'); }
     else if (act === 'del') {
       momDelAdd(id);
       state.moments = (state.moments || []).filter(x => x.id !== id);
@@ -16174,6 +16428,8 @@ function bindLongPress(el, sel) {
   });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, () => { if (t) { clearTimeout(t); t = null; } }));
 }
+$('#pinAllBack').addEventListener('click', closePinAllPage);
+$('#pinAllBody').addEventListener('click', e => { const it = e.target.closest('.fd-post[data-mo]'); if (it) { closePinAllPage(); openMoDetail(it.dataset.mo); } });
 bindLongPress($('#moBody'), '.mo-post[data-mo]');
 bindLongPress($('#fdBody'), '.fd-post[data-mo]');
 function openMoments() { try { return openFeed(); } catch (e) {}
@@ -19251,7 +19507,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230h';
+window.__BUILD = '1230j';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
