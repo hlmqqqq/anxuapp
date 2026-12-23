@@ -2637,7 +2637,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223w</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223x</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5785,6 +5785,7 @@ function maybePeerShot() {   /* 他偶尔截屏聊天记录：全随机，不给
       try {
         Promise.resolve(snapChatToPhoto()).then(function (shot) {
           try { sysMsg(shot ? (nm + ' 截了张聊天截图，存进他的收藏了') : txts[Math.floor(Math.random() * txts.length)]); } catch (e) {}
+          try { if (shot) { state.peerPhotos = state.peerPhotos || []; state.peerPhotos.unshift({ id: uid(), src: shot, t: Date.now(), shot: 1 }); if (state.peerPhotos.length > 40) state.peerPhotos.length = 40; save(); } } catch (e) {}
           try { sfxPlay(); } catch (e) {}
           if (shot && Math.random() < 0.5) {
             setTimeout(function () {
@@ -13935,6 +13936,11 @@ function autoChatShotPost(storeOnly) {
     const nm2 = (state.settings.peer && state.settings.peer.name) || '梦角';
     /* 一半只存进他的收藏，不发朋友圈 */
     if (storeOnly || Math.random() < 0.5) {
+      try {
+        state.peerPhotos = state.peerPhotos || [];
+        state.peerPhotos.unshift({ id: uid(), src: shot, t: Date.now(), shot: 1 });
+        if (state.peerPhotos.length > 40) state.peerPhotos.length = 40;
+      } catch (e) {}
       try { sysMsg(nm2 + ' 截了张聊天截图，存进他的收藏了'); } catch (e) {}
       try { save(); } catch (e) {}
       return true;
@@ -13964,7 +13970,7 @@ function autoMomTick() {
     if (now - (+state.__lastMomAuto || 0) < state.__momGapNext) return;
     state.__lastMomAuto = now;
     state.__momGapNext = rndInt(150000, 420000);
-    if (Math.random() < 0.32) {
+    if (Math.random() < 0.15) {
       autoChatShotPost().then(function (done) { if (!done) autoMomTickRandom(); });
       return;
     }
@@ -14949,7 +14955,8 @@ function pickMomMedia(ownerCid) {
     let photos = [];
     try { const c = ownerCid ? contactById(ownerCid) : null; const st = c && c.pack && c.pack.st; if (st && Array.isArray(st.peerPhotos)) photos = st.peerPhotos.filter(x => x && x.kind !== 'video' && x.src); } catch (e) {}
     if (!photos.length && (!ownerCid || ownerCid === activeContactId())) { try { photos = (state.peerPhotos || []).filter(x => x && x.kind !== 'video' && x.src); } catch (e) {} }
-    if (photos.length && Math.random() < 0.55) return [photos[rndInt(0, photos.length - 1)].src];
+    const normal = photos.filter(x => !x.shot);
+    if (normal.length && Math.random() < 0.55) return [normal[rndInt(0, normal.length - 1)].src];
     const stks = allStickers();
     if (stks && stks.length && Math.random() < 0.45) return [{ src: stks[rndInt(0, stks.length - 1)].src, stk: 1 }];
   } catch (e) {}
