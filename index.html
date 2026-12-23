@@ -2521,6 +2521,42 @@ html.cv-doc body{background:transparent}
 @keyframes cvFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,0)}}
 #cvPip{position:absolute;right:12px;top:calc(62px + env(safe-area-inset-top));bottom:auto;width:70px;height:98px;border-radius:10px;opacity:.94;box-shadow:0 6px 20px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14)}
 
+/* ===== 语音通话新版（微信式：顶部缩小/计时/加人 + 圆角方头像 + 三键） ===== */
+#callScr{
+  --c-bg1:#1B1D22;--c-bg2:#08090B;--c-ink:#F2F2F2;--c-sub:rgba(255,255,255,.58);--c-soft:rgba(255,255,255,.16);
+  background:linear-gradient(180deg,var(--c-bg1) 0%,#121317 55%,var(--c-bg2) 100%);
+  color:var(--c-ink);
+  padding:calc(6px + env(safe-area-inset-top)) 22px calc(46px + env(safe-area-inset-bottom));
+}
+html[data-theme="light"] #callScr{
+  --c-bg1:#F6F6F6;--c-bg2:#E8E8E8;--c-ink:#111214;--c-sub:#8C8B88;--c-soft:rgba(0,0,0,.06);
+  background:linear-gradient(180deg,#FBFBFB 0%,var(--c-bg1) 55%,var(--c-bg2) 100%);
+}
+#callScr.vid{--c-ink:#fff;--c-sub:rgba(255,255,255,.6);background:#000}
+.c-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none;height:46px;margin:0 -8px}
+.c-timer{font-size:1.18rem;font-weight:500;letter-spacing:.03em;color:var(--c-ink);opacity:0;transition:opacity .16s}
+.c-timer.on{opacity:1}
+#callMiniBtn{position:static!important;top:auto!important;right:auto!important;width:42px;height:42px;border:0;border-radius:12px;background:transparent!important;backdrop-filter:none!important;color:var(--c-ink);display:grid!important;place-items:center;z-index:9}
+#callMiniBtn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+#callScr.mini #callMiniBtn{display:none!important}
+.c-add{width:42px;height:42px;border:0;background:transparent;color:var(--c-ink);display:none;place-items:center}
+.c-add svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+#callScr.on .c-add.show{display:grid}
+#callScr.mini .c-top,#callScr.vid .c-top{display:none!important}
+/* 头像：圆角方形（微信通话样式） */
+#callScr:not(.vid) .call-av{width:88px;height:88px;border-radius:14px;background:var(--c-soft);box-shadow:0 10px 30px -12px rgba(0,0,0,.55);margin-top:6px}
+#callScr:not(.vid) .call-av .avatar,#callScr:not(.vid) .call-av img{border-radius:14px}
+#callScr:not(.vid) .call-nm{font-size:1.42rem;font-weight:600;letter-spacing:.04em;margin-top:16px;color:var(--c-ink)}
+#callScr:not(.vid) .call-st{font-size:.94rem;color:var(--c-sub);letter-spacing:.04em;margin-top:14px}
+#callScr:not(.vid) .call-acts{gap:34px;min-height:112px;padding-bottom:2px}
+#callScr:not(.vid) .call-acts.two{gap:96px}
+#callScr:not(.vid) .call-btn{color:var(--c-sub);font-size:.76rem}
+#callScr:not(.vid) .call-btn i{width:62px;height:62px}
+#callScr:not(.vid) .call-btn.cw i{background:#fff;color:#16181C;box-shadow:0 8px 22px -12px rgba(0,0,0,.55)}
+#callScr:not(.vid) .call-btn.cw.off i{background:var(--c-soft);color:var(--c-ink);box-shadow:none}
+html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px -2px rgba(0,0,0,.16)}
+#callScr:not(.vid) .cv-chat{display:none!important}
+
 
 /* 经期日历 */
 .pcal-d{position:relative;aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.82rem;color:var(--ink);background:transparent;border:0;font-family:inherit}
@@ -2813,7 +2849,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1231a</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232a</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4012,7 +4048,12 @@ html.cv-doc body{background:transparent}
     <div id="cvFull"></div><div class="call-vid" id="callVid"><div class="cv-bg" id="cvBg"></div><div class="cv-scene" id="cvScene"></div><div class="cv-fig" id="cvFig"></div><div class="cv-top"><button id="cvPipTog" aria-label="切换小窗"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.6"/><rect x="12" y="11" width="7" height="6" rx="1.4"/></svg></button><span class="cv-tt" id="cvTitle">视频通话</span></div><div class="cv-shade"></div><div class="cv-pip" id="cvPip"></div><div class="cv-tip"></div><div class="cv-sub" id="cvSub"></div>
       </div>
       <div class="cv-chat" id="cvChat"><input id="cvChatInp" placeholder="说点什么…" autocomplete="off"><button id="cvChatSend">发送</button></div>
-    <button id="callMiniBtn" aria-label="小窗"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.6"/><rect x="12" y="11" width="7" height="6" rx="1.4"/></svg></button><div class="call-wrap">
+    <div class="c-top" id="callTop">
+      <button id="callMiniBtn" aria-label="缩小窗口"><svg viewBox="0 0 24 24"><rect x="3.2" y="5.2" width="17.6" height="13.6" rx="3"/><rect x="11.8" y="10.2" width="7.6" height="6.3" rx="1.6"/></svg></button>
+      <span class="c-timer" id="callTimer">00:00</span>
+      <button class="c-add" id="callAdd" aria-label="添加"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
+    </div>
+    <div class="call-wrap">
       <div class="call-av" id="callAv"></div>
       <div class="call-nm" id="callNm"></div>
       <div class="call-st" id="callSt"></div>
@@ -17484,7 +17525,18 @@ function renderCall() {
   $('#callNm').textContent = p.name;
   const st = $('#callSt'), acts = $('#callActs');
   const isVid = call && call.kind === 'video';
-  try { const mb = $('#callMiniBtn'); if (mb) mb.classList.toggle('show', !!(call && call.state === 'active' && call.kind !== 'video')); } catch (e) {}
+  try { const mb = $('#callMiniBtn'); if (mb) mb.classList.toggle('show', !!(call && call.kind !== 'video')); } catch (e) {}
+  try {
+    const ad = $('#callAdd');
+    if (ad) ad.classList.toggle('show', !!(call && call.state === 'active' && call.kind !== 'video'));
+  } catch (e) {}
+  try {
+    const tm = $('#callTimer'), act = !!(call && call.state === 'active');
+    if (tm) {
+      tm.classList.toggle('on', act && call.kind !== 'video');
+      if (act) tm.textContent = callDurText((Date.now() - (call.activeAt || call.t0)) / 1000);
+    }
+  } catch (e) {}
   scr.classList.toggle('vid', !!isVid);
   if (isVid) {
     /* 接起时用像素锁死画面尺寸：键盘弹出、输入、发送时画面完全不缩放、不位移 */
@@ -17518,30 +17570,40 @@ function renderCall() {
     pip: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2.6"/><rect x="12" y="11" width="7" height="6" rx="1.4"/></svg>'
   };
   const btn = (act, cls, ic, lb) => `<button class="call-btn ${cls}" data-call="${act}"><i>${ic}</i><span>${lb}</span></button>`;
+  /* 白圆按钮：on=true 亮起（可用），false 变暗（关闭状态），跟微信一样 */
+  const cw = (act, on, ic, lb) => `<button class="call-btn cw${on ? '' : ' off'}" data-call="${act}"><i>${ic}</i><span>${lb}</span></button>`;
   if (!call) return;
   if (!isVid) {
     try {
       const mt = $('#cvMiniTime');
       if (mt) mt.textContent = call.state === 'active'
         ? callDurText((Date.now() - (call.activeAt || call.t0)) / 1000)
-        : (call.state === 'ringing' ? '来电' : call.state === 'calling' ? '呼叫中' : '通话');
+        : (call.state === 'ringing' ? '来电' : call.state === 'calling' || call.state === 'noanswer' ? '呼叫中' : '通话');
     } catch (e) {}
   }
   const vw = isVid ? '视频' : '语音';
+  try { acts.classList.toggle('two', !isVid && call.state === 'ringing'); } catch (e) {}
+  const micIc = svg.mic + (call && call.muted ? '<b class="slash"></b>' : '');
   if (call.state === 'ringing') {
     st.textContent = '邀请你' + vw + '通话…';
-    acts.innerHTML = btn('reject', 'red', svg.hang, '挂断') + btn('answer', 'green', isVid ? svg.cam : svg.phone, '接听');
+    acts.innerHTML = btn('reject', 'red', svg.hang, '拒绝') + btn('answer', 'green', isVid ? svg.cam : svg.phone, '接听');
   } else if (call.state === 'calling') {
     st.textContent = isVid ? '正在等待对方接受视频邀请…' : '正在等待对方接受邀请…';
-    acts.innerHTML = btn('cancel', 'red', svg.hang, '取消');
+    acts.innerHTML = (isVid ? btn('cancel', 'red', svg.hang, '取消')
+      : cw('mute', !call.muted, micIc, call.muted ? '麦克风已关' : '麦克风已开') + btn('cancel', 'red', svg.hang, '取消') + cw('speaker', call.speaker, svg.spk, call.speaker ? '扬声器已开' : '扬声器已关'));
+  } else if (call.state === 'noanswer') {
+    st.textContent = '暂时无法接通，建议稍后尝试…';
+    acts.innerHTML = cw('mute', !call.muted, micIc, call.muted ? '麦克风已关' : '麦克风已开') + btn('cancel', 'red', svg.hang, '取消') + cw('speaker', call.speaker, svg.spk, call.speaker ? '扬声器已开' : '扬声器已关');
   } else if (call.state === 'rejected') {
     st.textContent = '对方已拒绝';
     acts.innerHTML = '';
   } else if (call.state === 'active') {
-    const a0 = call.activeAt || call.t0; st.textContent = callDurText((Date.now() - a0) / 1000);
+    const a0 = call.activeAt || call.t0;
+    const miniNow = scr.classList.contains('mini');
+    st.textContent = isVid ? callDurText((Date.now() - a0) / 1000) : (miniNow ? callDurText((Date.now() - a0) / 1000) : '');
     if (isVid) { const tt = $('#cvTitle'); if (tt) tt.textContent = '视频通话 · ' + callDurText((Date.now() - a0) / 1000); }
     if (isVid) acts.innerHTML = btn('flip', 'gray' + (call.flip ? ' on' : ''), svg.cam, '翻转') + btn('hang', 'red', svg.hang, '挂断') + btn('mute', 'gray' + (call.muted ? ' muted' : ''), svg.mic + (call.muted ? '<b class="slash"></b>' : ''), call.muted ? '已静音' : '静音') + btn('chat', 'gray' + (ccUnread ? ' on' : ''), svg.msg, '聊天' + (ccUnread ? `<span class="cc-dot">${ccUnread}</span>` : ''));
-    else acts.innerHTML = btn('mute', 'gray' + (call.muted ? ' muted' : ''), svg.mic + (call.muted ? '<b class="slash"></b>' : ''), call.muted ? '已静音' : '静音') + btn('hang', 'red', svg.hang, '挂断');
+    else acts.innerHTML = cw('mute', !call.muted, micIc, call.muted ? '麦克风已关' : '麦克风已开') + btn('hang', 'red', svg.hang, '挂断') + cw('speaker', call.speaker, svg.spk, call.speaker ? '扬声器已开' : '扬声器已关');
   }
 }
 /* ---- 通话中打字聊天：他也只说字卡 ---- */
@@ -17669,6 +17731,7 @@ function answerCall() {
   if (!call) return;
   clearTimeout(callRingTimer); callRingTimer = null; clearTimeout(callActTimer); callActTimer = null;
   call.state = 'active'; call.activeAt = Date.now();
+  if (call.kind !== 'video') call.speaker = true;
   callBuzz(false); renderCall();
   clearInterval(callTick);
   callTick = setInterval(() => {
@@ -17756,8 +17819,8 @@ function startCall(dir, ckind) {
     callActTimer = setTimeout(() => {
       if (!call || call.state !== 'calling') return;
       if (Math.random() * 100 >= (state.settings.answerProb == null ? 85 : +state.settings.answerProb)) {
-        call.state = 'rejected'; renderCall();
-        callActTimer = setTimeout(() => { if (call && call.state === 'rejected') endCall('rejected'); }, 1300);
+        /* 他没接：留在呼叫页，显示「暂时无法接通，建议稍后尝试…」，由你点取消 */
+        call.state = 'noanswer'; renderCall();
       } else answerCall();
     }, wait);
   }
@@ -17767,6 +17830,7 @@ $('#cvPipTog').addEventListener('click', e => { e.stopPropagation(); toggleCallM
 { const rs = $('#rmSwap'); if (rs) rs.addEventListener('click', () => { try { roomReqStart('me', 'next'); } catch (e) {} }); }
 
 { const mb = $('#callMiniBtn'); if (mb) mb.addEventListener('click', e => { e.stopPropagation(); toggleCallMini(true); }); }
+{ const ad = $('#callAdd'); if (ad) ad.addEventListener('click', e => { e.stopPropagation(); try { toast('现在只能和 TA 一个人通话'); } catch (err) {} }); }
 $('#callScr').addEventListener('click', e => {
   if (!call) return;
   if (!$('#callScr').classList.contains('mini')) return;
@@ -19791,7 +19855,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1231a';
+window.__BUILD = '1232a';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -20384,5 +20448,12 @@ document.addEventListener('click', function (e) {
 })();
 </script>
 <div id="mvBox"><img id="mvImg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><button id="mvX" aria-label="关闭">×</button></div>
+
+<style>
+/* ===== 语音通话小窗：白色圆角卡片 + 绿色电话/计时（保持不变） ===== */
+#callScr.mini:not(.vid){width:68px!important;height:68px!important;border-radius:17px!important;background:#fff!important;border:0!important;overflow:hidden}
+#callScr.mini:not(.vid) .call-wrap{display:none!important}
+#callScr.mini:not(.vid) #cvMiniClock{display:flex!important}
+</style>
 </body>
 </html>
