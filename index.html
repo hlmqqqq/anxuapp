@@ -641,6 +641,11 @@ body.ep-open #btnSend{display:none!important}
 #app-chat .bubble.img .burn-gone{display:flex;align-items:center;justify-content:center;padding:9px 14px;border-radius:8px;background:rgba(0,0,0,.05);color:var(--ink3);font-size:.76rem}
 .burnview{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:22px}
 .burnview .bv-box{max-width:92vw;max-height:86vh;display:flex;flex-direction:column;gap:10px;align-items:center}
+#app-chat .btxt.blt{display:inline-block}
+#app-chat .btxt.blt.hide{color:#c26a45;font-size:.84rem}
+#app-chat .btxt.blt.live{color:var(--ink)}
+#app-chat .btxt.blt.done{color:var(--ink3);font-size:.82rem}
+#app-chat .bubble .btxt.blt{min-width:86px}
 .burnview .bv-txt{max-width:86vw;max-height:64vh;overflow:auto;background:#fff;color:#111;border-radius:14px;padding:18px 20px;font-size:1rem;line-height:1.85;letter-spacing:.01em}
 .burnview .bv-hd{color:#ffb59a;font-size:.8rem}
 .burnview img{max-width:88vw;max-height:70vh;border-radius:12px;object-fit:contain}
@@ -2650,7 +2655,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225j</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225m</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4014,7 +4019,7 @@ const DEFAULTS = {
     typingOn: true, typingText: '对方正在输入…',
     delayMin: 1, delayMax: 5, countMin: 1, countMax: 3,
     proactiveOn: true, proactiveMin: 45, proactiveMax: 150,
-    applyTimes: 3, applyLoop: true, applyCount: 0, peerDelMeProb: 3, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, dialHangProb: 25, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, cardProb: 3, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 2, emoCount: 'rand', emoRand: 1, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
+    applyTimes: 3, applyLoop: true, applyCount: 0, peerDelMeProb: 3, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, dialHangProb: 25, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, cardProb: 6, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 2, emoCount: 'rand', emoRand: 1, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
     noReplyOn: false, noReplyProb: 30,
     quoteOn: false, quoteProb: 60,
     letterOn: true, letterProb: 6,
@@ -5153,10 +5158,16 @@ function msgHTML(m) {
     inner = `<div class="fwdcard" data-fwdrec="${m.id}"><div class="fwd-hd">${esc(m.fwdTitle || '聊天记录')}</div><div class="fwd-bd">${items.map(i => `<div class="fwd-i"><b>${esc(i.nm || '')}</b><span>${esc(i.tx || '')}</span></div>`).join('')}</div><div class="fwd-ft">聊天记录</div></div>`;
   } else if (m.kind === 'sticker') {
     inner = `<img class="stkim" src="${esc(mediaSrc(m.img))}" alt="">`;
+  } else if (m.kind === 'burn' && m.burnMode === 'inline') {
+    inner = m.burned
+      ? `<span class="btxt blt done">已经看过</span>`
+      : (m.burnOpened
+        ? `<span class="btxt blt live">${esc(m.text || '')}</span>`
+        : `<span class="btxt blt hide">🔥 只能看一次</span>`);
   } else if (m.kind === 'burn') {
     inner = m.burned
       ? `<div class="burn-gone">已焚毁</div>`
-      : `<div class="burn-card" data-burn="${m.id}"><span class="bi">🔥</span><span class="bt"><b>${m.img ? '阅后即焚' : '阅后即焚的一句话'}</b><em>点开查看 · 只能看一次</em></span></div>`;
+      : `<div class="burn-card" data-burn="${m.id}"><span class="bi">🔥</span><span class="bt"><b>阅后即焚</b><em>点开查看 · 只能看一次</em></span></div>`;
   } else if (m.vid) {
     inner = `<video class="mvid" src="${mediaSrc(m.vid)}" playsinline webkit-playsinline controls preload="metadata"></video>`;
   } else if (m.img) {
@@ -5256,6 +5267,7 @@ function appendChatMsg(m) {
   requestAnimationFrame(alignChatLayout);
 }
 function renderChat(forceBottom) {
+  try { sweepBurnInline(); } catch (e) {}
   try { if (curApp === 'chat') renderChatHeader(); } catch (e) {}
   /* 人就在聊天页里：这些消息都算已读，红点只统计真没看到的 */
   try { if (curApp === 'chat' && !document.hidden && (state.unread || 0) > 0) { state.unread = 0; try { updateBadge(); } catch (e) {} } } catch (e) {}
@@ -5624,6 +5636,7 @@ $('#msgs').addEventListener('click', e => {
     return;
   }
   if (e.target.closest('.callrec')) { startCall('out'); return; }
+  { const bIn = e.target.closest('.blt'); if (bIn) { const bRow = bIn.closest('.msg'); if (bRow) { openBurnInline(bRow.dataset.id); return; } } }
   const burnEl = e.target.closest('[data-burn]');
   if (burnEl) { openBurnMsg(burnEl.getAttribute('data-burn')); return; }
   const row = e.target.closest('.msg');
@@ -6774,25 +6787,32 @@ function peerSendPay() {
   if (s.blockedByMe || s.blockedByPeer) return;
   const rp = Math.random() < 0.5;
   const rpPool = [5.2, 6.66, 8.88, 13.14, 20, 52, 66.6, 66.66, 88.8, 88.88, 99.99, 131.4, 152, 188, 188.88, 199.99, 200];
-  const trPool = [520, 666, 888, 5201314];
-  const pool = rp ? rpPool : trPool;
-  let amount = pool[Math.floor(Math.random() * pool.length)];
+  const trPool = [520, 666, 888, 1314, 5201314];
+  let amount;
   if (rp) {
-    // 红包：七成是吉利数，其余在 0.01–200 里随机，绝不超过 200
-    if (Math.random() < 0.3) amount = Math.round((0.01 + Math.random() * 199.99) * 100) / 100;
-    amount = Math.min(amount, 200);
+    /* 红包：绝大多数是随手金额（0.01–200），只有一成多才是 520/1314 这类吉利数 */
+    if (Math.random() < 0.85) {
+      amount = Math.round((0.5 + Math.random() * 199.5) * 100) / 100;
+      if (amount >= 10 && Math.random() < 0.3) amount = Math.round(amount);   /* 偶尔取整 */
+    } else {
+      amount = rpPool[Math.floor(Math.random() * rpPool.length)];
+    }
+    amount = Math.min(Math.max(0.01, amount), 200);
   } else {
-    // 转账：四成是 520/666/888/5201314 这类，四成按量级随机，最大能到亿
-    if (Math.random() < 0.6) {
+    /* 转账：八成是随手金额，只有两成是特殊数字；金额按量级随机，最大到亿 */
+    if (Math.random() < 0.8) {
       const tiers = [[1, 999], [1000, 9999], [10000, 99999], [100000, 999999], [1000000, 9999999], [10000000, 999999999]];
       const w = [0.22, 0.3, 0.22, 0.14, 0.08, 0.04];
       let r = Math.random(), i = 0;
       for (; i < w.length; i++) { if (r < w[i]) break; r -= w[i]; }
       const t = tiers[Math.min(i, tiers.length - 1)];
-      amount = Math.round((t[0] + Math.random() * (t[1] - t[0]) + Math.random()) * 100) / 100;
-      if (Math.random() < 0.25) amount = trPool[Math.floor(Math.random() * trPool.length)];
+      amount = Math.round((t[0] + Math.random() * (t[1] - t[0])) * 100) / 100;
+      if (amount >= 100 && Math.random() < 0.35) amount = Math.round(amount);
+    } else {
+      amount = trPool[Math.floor(Math.random() * trPool.length)];
     }
   }
+  amount = Math.round(amount * 100) / 100;
   const rpNotes = ['恭喜发财，大吉大利', '爱你哟', '请你喝奶茶', '拿去买好吃的', '想你了', '开心每一天', '给你买糖吃'];
   const trNotes = ['零花钱', '拿去随便花', '爱你', '给你买礼物', '想你了', '我的小宝贝', '想买什么买什么'];
   const notes = rp ? rpNotes : trNotes;
@@ -15484,7 +15504,7 @@ function peerSendBurn() {
     if (!line && !src) return false;
     if (line) {
       try { picked[0].uses = (picked[0].uses || 0) + 1; } catch (e) {}
-      m = { id: uid(), from: 'peer', kind: 'burn', text: line, t: Date.now(), read: true, quote: null, burnSeed: Date.now() };
+      m = { id: uid(), from: 'peer', kind: 'burn', burnMode: 'inline', text: line, t: Date.now(), read: true, quote: null, burnSeed: Date.now() };
     } else {
       m = { id: uid(), from: 'peer', kind: 'burn', img: src, t: Date.now(), read: true, quote: null, burnSeed: Date.now() };
     }
@@ -15495,6 +15515,34 @@ function peerSendBurn() {
   try { if (curApp === 'chat' && !document.hidden) { state.unread = 0; renderChat(); scrollBottom(); } else { state.unread = (state.unread || 0) + 1; toast('他发来一条阅后即焚'); } } catch (e) {}
   try { save(); } catch (e) {}
   return true;
+}
+let burnInlineT = null;
+function openBurnInline(id) {
+  const m = (state.messages || []).find(x => x.id === id);
+  if (!m || m.kind !== 'burn' || m.burnMode !== 'inline' || m.burned || !m.text) return;
+  if (m.burnOpened) return;
+  m.burnOpened = true;
+  m.burnEndAt = Date.now() + 25000;
+  try { save(); } catch (e) {}
+  try { renderChat(); } catch (e) {}
+  clearTimeout(burnInlineT);
+  burnInlineT = setTimeout(() => {
+    try {
+      const mm = (state.messages || []).find(x => x.id === id);
+      if (mm) { mm.burned = true; mm.text = null; mm.burnOpened = false; }
+      save(); renderChat();
+    } catch (e) {}
+  }, 25000);
+}
+/* 关掉页面再回来：到时间的直接算看过 */
+function sweepBurnInline() {
+  let ch = false;
+  (state.messages || []).forEach(m => {
+    if (m && m.kind === 'burn' && m.burnMode === 'inline' && !m.burned && m.burnOpened && m.burnEndAt && Date.now() > m.burnEndAt) {
+      m.burned = true; m.text = null; m.burnOpened = false; ch = true;
+    }
+  });
+  if (ch) { try { save(); } catch (e) {} }
 }
 function openBurnMsg(id) {
   const m = (state.messages || []).find(x => x.id === id);
@@ -15900,7 +15948,7 @@ function catchUpOffline() {
     if (s.payOn && freqCd('pay', 30) && Math.random() * 100 < (s.payProb == null ? 5 : +s.payProb)) hits.push('pay');
     if (s.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (s.surveyProb == null ? 5 : +s.surveyProb)) hits.push('survey');
     if (s.patOn && freqCd('pat', 30) && Math.random() * 100 < (s.patProb == null ? 15 : +s.patProb)) hits.push('pat');
-    if (freqCd('card', 60) && Math.random() * 100 < (s.cardProb == null ? 3 : +s.cardProb)) hits.push('card');
+    if (freqCd('card', 90) && Math.random() * 100 < (s.cardProb == null ? 3 : +s.cardProb)) hits.push('card');
     if (freqCd('burn', 240) && Math.random() * 100 < 4) hits.push('burn');
     if (hits.length && pool.length) {
       const pick2 = hits[Math.floor(Math.random() * hits.length)];
@@ -15984,7 +16032,7 @@ function scheduleProactive() {
     if (ss.checkOn && freqCd('check', 30) && Math.random() * 100 < (ss.checkProb == null ? 3 : +ss.checkProb)) hits.push('check');
     if (ss.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (ss.surveyProb == null ? 5 : +ss.surveyProb)) hits.push('survey');
     if (ss.patOn && freqCd('pat', 30) && Math.random() * 100 < (ss.patProb == null ? 15 : +ss.patProb)) hits.push('pat');
-    if (freqCd('card', 60) && Math.random() * 100 < (ss.cardProb == null ? 3 : +ss.cardProb)) hits.push('card');
+    if (freqCd('card', 90) && Math.random() * 100 < (ss.cardProb == null ? 3 : +ss.cardProb)) hits.push('card');
     if (freqCd('burn', 240) && Math.random() * 100 < 4) hits.push('burn');
     if (freqCd('delme', 720) && Math.random() * 100 < (ss.peerDelMeProb == null ? 3 : +ss.peerDelMeProb)) {
       freqMark('delme');
@@ -18026,6 +18074,7 @@ window.CARE_LINES = ['你又在和谁聊天？', '和谁聊呢，笑得那么开
        state.settings.careDel = 1; save();
      }
    } catch (e) {}
+try { const st0 = state.settings; if (!st0.__relBump) { st0.__relBump = 1; const cp = st0.cardProb == null ? 3 : +st0.cardProb; if (cp <= 3) st0.cardProb = 6; save(); } } catch (e) {}
 try { if (!state.settings.pfVer) { const st = state.settings; st.pfVer = 1; if (!st.proactiveOn) { st.proactiveOn = true; st.proactiveMin = 4; st.proactiveMax = 12; } if (!st.proactiveMax) st.proactiveMax = Math.max(12, st.proactiveMin || 4); if (!st.callOn) st.callOn = true; if (!st.callMin) st.callMin = 35; save(); } } catch (e) {}
   renderAll();
   scheduleProactive();
