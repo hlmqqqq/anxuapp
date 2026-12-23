@@ -61,20 +61,7 @@
 .ge-t{font-size:1rem;font-weight:600;margin-bottom:8px}
 .ge-s{font-size:.84rem;color:var(--ink3);line-height:1.6;margin-bottom:18px}
 
-/* 挂后台回来时他的消息横幅 */
-.bg-banner{position:fixed;left:10px;right:10px;top:-120px;z-index:9999;display:flex;align-items:center;gap:10px;
- padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.94);backdrop-filter:blur(22px) saturate(1.5);
- -webkit-backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.7);
- transition:top .38s cubic-bezier(.2,.9,.3,1.1);cursor:pointer}
-.bg-banner.on{top:calc(env(safe-area-inset-top, 0px) + 8px)}
-.bg-banner .bg-avbox{width:34px;height:34px;border-radius:9px;overflow:hidden;flex:0 0 auto;background:#e8e8e8}
-.bg-banner .bg-avbox .avatar{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px}
-.bg-banner .bg-tx{flex:1;min-width:0}
-.bg-banner .bg-n{font-size:13px;font-weight:600;color:#1a1a1a;line-height:1.3}
-.bg-banner .bg-m{font-size:13px;color:#3a3a3a;line-height:1.35;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.dark .bg-banner{background:rgba(40,40,42,.92);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)}
-body.dark .bg-banner .bg-n{color:#f2f2f2}
-body.dark .bg-banner .bg-m{color:#c8c8c8}
+
 </style>
 <style id="bubbleCSS"></style>
 <style>
@@ -2868,7 +2855,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232p</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232r</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -17123,39 +17110,6 @@ function bgNudgePool() {
   } catch (e) {}
   return BG_NUDGE;
 }
-function bgBanner(text) {
-  try {
-    let el = document.getElementById('bgBanner');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'bgBanner';
-      Object.assign(el.style, {
-        position: 'fixed', left: '10px', right: '10px', top: '-130px', zIndex: '9999',
-        display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px',
-        borderRadius: '18px', background: 'rgba(255,255,255,.94)',
-        backdropFilter: 'blur(22px) saturate(1.5)', webkitBackdropFilter: 'blur(22px) saturate(1.5)',
-        boxShadow: '0 10px 30px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.7)',
-        transition: 'top .38s cubic-bezier(.2,.9,.3,1.1)', cursor: 'pointer'
-      });
-      el.innerHTML = '<span class="bg-avbox" style="width:34px;height:34px;border-radius:9px;overflow:hidden;flex:0 0 auto;background:#e8e8e8"></span>'
-        + '<div class="bg-tx" style="flex:1;min-width:0">'
-        + '<div class="bg-n" style="font-size:13px;font-weight:600;line-height:1.3"></div>'
-        + '<div class="bg-m" style="font-size:13px;line-height:1.35;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div></div>';
-      el.addEventListener('click', function () {
-        try { el.style.top = '-130px'; if (typeof openApp === 'function') openApp('chat'); } catch (e) {}
-      });
-      document.body.appendChild(el);
-    }
-    const s2 = (state.settings && state.settings.peer) || state.peer || {};
-    try { el.querySelector('.bg-avbox').innerHTML = avatarHTML({ name: s2.name, avatar: s2.avatar }); } catch (e) {}
-    try { el.querySelector('.bg-n').textContent = (s2.name || '对方'); } catch (e) {}
-    try { el.querySelector('.bg-m').textContent = text; } catch (e) {}
-    el.style.top = '-130px';
-    requestAnimationFrame(function () { try { el.style.top = 'calc(env(safe-area-inset-top, 0px) + 8px)'; } catch (e) { el.style.top = '8px'; } });
-    clearTimeout(window.__bgBnT);
-    window.__bgBnT = setTimeout(function () { try { el.style.top = '-130px'; } catch (e) {} }, 7000);
-  } catch (e) {}
-}
 function bgNudgeMaybe() {
   try {
     if (!state || !state.settings) return;
@@ -17177,19 +17131,52 @@ function bgNudgeMaybe() {
       const txt = pool[rndInt(0, pool.length - 1)];
       setTimeout(function () {
         try {
-          state.messages.push({ id: uid(), from: 'peer', mid: null, text: txt, t: Date.now(), read: false, quote: null });
+          const m = { id: uid(), from: 'peer', mid: null, text: txt, t: Date.now(), read: false, quote: null };
+          state.messages.push(m);
           save();
           if (curApp === 'chat') renderChat(true);
-          else { updateBadge(); bgBanner(txt); }
+          else {
+            updateBadge();
+            const nm = (state.settings.peer && state.settings.peer.name) || '他';
+            try { showBanner(nm, txt, m.id); } catch (e) {}
+            try { if (state.settings.notifyOn !== false) pushSystem(nm, txt); } catch (e) {}
+          }
         } catch (e) {}
       }, 900 + i * rndInt(1200, 3200));
     }
   } catch (e) {}
 }
+let __bgNotified = false;
+/* 切走的那一刻：直接推系统通知（能弹就弹），消息也立刻落地，回来就能看到 */
+function bgNudgeOnLeave() {
+  try {
+    if (!state || !state.settings) return;
+    if (state.settings.bgNudge === 0) return;
+    if (state.settings.blockedByMe || state.settings.blockedByPeer) return;
+    try { if (typeof lockActive === 'function' && lockActive()) return; } catch (e) {}
+    if (Date.now() - (__bgLastNudge || 0) < 60 * 1000) return;
+    if (Math.random() > 0.45) return;
+    __bgLastNudge = Date.now();
+    const pool = bgNudgePool();
+    const txt = pool[rndInt(0, pool.length - 1)];
+    const nm = (state.settings.peer && state.settings.peer.name) || '他';
+    state.messages.push({ id: uid(), from: 'peer', mid: null, text: txt, t: Date.now(), read: false, quote: null });
+    __bgNotified = true;
+    try { saveNow(); } catch (e) {}
+    try { if (state.settings.notifyOn !== false) pushSystem(nm, txt); } catch (e) {}
+  } catch (e) {}
+}
 document.addEventListener('visibilitychange', function () {
   try {
-    if (document.visibilityState === 'hidden') { __bgAwayAt = Date.now(); }
-    else { setTimeout(bgNudgeMaybe, 400); }
+    if (document.visibilityState === 'hidden') { __bgAwayAt = Date.now(); bgNudgeOnLeave(); }
+    else {
+      if (__bgNotified) {
+        __bgNotified = false;
+        setTimeout(function () { try { if (curApp === 'chat') renderChat(true); else updateBadge(); } catch (e) {} }, 250);
+        return;
+      }
+      setTimeout(bgNudgeMaybe, 400);
+    }
   } catch (e) {}
 });
 window.addEventListener('focus', function () { setTimeout(bgNudgeMaybe, 600); });
@@ -20130,7 +20117,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1232p';
+window.__BUILD = '1232r';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
