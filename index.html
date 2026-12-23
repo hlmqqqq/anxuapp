@@ -13629,20 +13629,20 @@ function renderFeed() {
     if (fsec && cc) { const fh = fsec.clientHeight || 0, ch = cc.getBoundingClientRect().height || 0; who.style.top = 'auto'; who.style.bottom = Math.max(0, fh - ch + 8) + 'px'; }
   }
   const body = $('#fdBody'); if (!body) return;
-  let list = (state.moments || []).slice().sort((a, b) => b.t - a.t);
-  if (peer) list = list.filter(x => !x.mine);
-  if (!list.length) { body.innerHTML = `<div class="mo-empty">${peer ? '他还没有发过朋友圈' : '朋友圈还是空的'}</div>`; return; }
+  const merged = feedAllMoments();
+  let list = merged.map(x => Object.assign({}, x.post, { __nm: x.nm, __av: x.av, __cid: x.cid, __mine: x.mine }));
+  if (!list.length) { body.innerHTML = `<div class="mo-empty">朋友圈还是空的</div>`; return; }
   const mpins = list.filter(p => p.pin && p.mine);
   const fpin = mpins.length ? `<div class="mo-pinrow"><span class="mo-pinlab">置顶</span><div class="mo-pins">${mpins.slice(0, 3).map(p => `<div class="mo-pincard" data-mopin="${p.id}"><span>${esc((p.text || '').slice(0, 16))}</span></div>`).join('')}</div><i class="mo-pinarrow">›</i></div>` : '';
   body.innerHTML = fpin + list.map(post => {
-    const mine = !!post.mine;
-    const who2 = mine ? me : p;
-    const nm2 = mine ? meNm : nm;
-    const av = who2.avatar ? `<img src="${who2.avatar}" alt="">` : esc((nm2.trim().charAt(0) || '他'));
-    const cm = (post.comments || []).slice().sort((a, b) => a.t - b.t).map(c => `<div class="fd-cmt"><b>${esc(c.from === 'me' ? meNm : nm)}</b>${esc(c.text)}</div>`).join('');
+    const mine = !!post.__mine;
+    const nm2 = post.__nm || (mine ? meNm : nm);
+    const avSrc = post.__av;
+    const av = avSrc ? `<img src="${avSrc}" alt="">` : esc((nm2.trim().charAt(0) || '他'));
+    const cm = (post.comments || []).slice().sort((a, b) => a.t - b.t).map(c => `<div class="fd-cmt"><b>${esc(c.from === 'me' ? meNm : (post.__nm || nm))}</b>${esc(c.text)}</div>`).join('');
     const likers = [];
     if (post.liked) likers.push(meNm);
-    if (post.peerLiked) likers.push(nm);
+    if (post.peerLiked) likers.push(post.__nm || nm);
     return `<div class="fd-post" data-mo="${post.id}">
       <div class="fd-ava"${mine ? '' : ' data-fdpeer="1"'}>${av}</div>
       <div class="fd-main"><div class="fd-nm2"${mine ? '' : ' data-fdpeer="1"'}>${esc(nm2)}</div><div class="fd-tx">${esc(post.text)}</div>${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del">删除</button></span></span>
@@ -14110,7 +14110,7 @@ $('#grpBody').addEventListener('click', e => {
       () => state.settings.groupAvatar || null,
       v => {
         state.settings.groupAvatar = v || null;
-        try { const ac = activeContact(); if (ac) ac.grpAv = state.settings.groupAvatar; } catch (er) {}
+        try { const ac = activeContact(); if (ac) { if (ac.isGroup) ac.gAvatar = state.settings.groupAvatar; else ac.grpAv = state.settings.groupAvatar; } } catch (er) {}
         save(); try { saveNow(); } catch (er) {}
         renderGroups(); try { renderChatHeader(); } catch (er) {}
       });
@@ -14216,7 +14216,9 @@ $('#grpBody').addEventListener('click', e => {
   if (rn) {
     promptDialog('群聊名称', state.settings.groupName || '我们的小群', v => {
       const t = String(v || '').trim(); if (!t) return;
-      state.settings.groupName = t; save(); try { saveNow(); } catch (er) {}
+      state.settings.groupName = t;
+      try { const ac = activeContact(); if (ac && ac.isGroup) ac.name = t; } catch (er) {}
+      save(); try { saveNow(); } catch (er) {}
       renderGroups(); try { renderChatHeader(); } catch (er) {}
       toast('群名改好了');
     });
@@ -14439,7 +14441,42 @@ function renderMoments() {
 }
 /* 朋友圈详情：点赞 / 评论 */
 let moCur = null;
-function moById(id) { return (state.moments || []).find(x => x.id === id); }
+function allMoArrs() {
+  const arrs = [state.moments || []];
+  (state.contacts || []).forEach(c => {
+    if (!c || c.isGroup || c.id === activeContactId()) return;
+    const a = c.pack && c.pack.st && c.pack.st.moments;
+    if (Array.isArray(a)) arrs.push(a);
+  });
+  return arrs;
+}
+function moById(id) {
+  for (const a of allMoArrs()) { const p = (a || []).find(x => x.id === id); if (p) return p; }
+  return null;
+}
+/* 朋友圈里所有人（多个梦角 + 我）的动态一起显示 */
+function feedAllMoments() {
+  const s = state.settings, me = s.me || {};
+  const seen = {};
+  const out = [];
+  (state.contacts || []).forEach(c => {
+    if (!c || c.isGroup) return;
+    const on = c.id === activeContactId();
+    const arr = on ? (state.moments || []) : ((c.pack && c.pack.st && c.pack.st.moments) || []);
+    const cNm = on ? ((s.peer && s.peer.name) || c.name) : c.name;
+    const cAv = on ? (s.peer && s.peer.avatar) : c.avatar;
+    (arr || []).forEach(p => {
+      if (!p || seen[p.id]) return;
+      seen[p.id] = 1;
+      out.push({ post: p, mine: !!p.mine, nm: p.mine ? (me.name || '我') : cNm, av: p.mine ? me.avatar : cAv, cid: c.id });
+    });
+  });
+  (state.moments || []).forEach(p => {
+    if (!p || seen[p.id]) return; seen[p.id] = 1;
+    out.push({ post: p, mine: !!p.mine, nm: p.mine ? (me.name || '我') : ((s.peer && s.peer.name) || '他'), av: p.mine ? me.avatar : (s.peer && s.peer.avatar), cid: activeContactId() });
+  });
+  return out.sort((a, b) => b.post.t - a.post.t);
+}
 function renderMoDetail() {
   const s = state.settings, p = moById(moCur);
   const body = $('#mdBody');
