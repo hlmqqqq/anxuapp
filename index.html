@@ -778,6 +778,7 @@ body.ep-open #btnSend{display:none!important}
 .mo-ft{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:.76rem;color:var(--mo-sub)}
 .mo-pinrow{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 18px;border-bottom:1px solid var(--mo-line)}
 .mo-pinlab{font-size:.92rem;color:var(--mo-ink);font-weight:600;flex:none}
+.mo-pinlab.peer{font-size:.82rem;color:var(--mo-sub);font-weight:500}
 .mo-pins{display:flex;gap:8px;flex:1;min-width:0;overflow:hidden}
 .mo-pincard{flex:1 1 0;min-width:0;height:74px;border-radius:4px;background:#F2F2F2;color:#191919;font-size:.72rem;line-height:1.4;padding:8px;overflow:hidden}
 [data-theme="dark"] .mo-pincard{background:#222;color:#D6D6D6}
@@ -2802,7 +2803,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230l</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230n</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -3903,7 +3904,7 @@ html.cv-doc body{background:transparent}
   <section id="pinAll">
     <header class="md-top">
       <button class="md-back" id="pinAllBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <h2>我的置顶</h2>
+      <h2 id="pinAllTitle">我的置顶</h2>
       <div class="md-sp"></div>
     </header>
     <div class="md-body" id="pinAllBody"></div>
@@ -14971,11 +14972,12 @@ function renderFeed() {
   let list = vFiltered.map(x => Object.assign({}, x.post, { __nm: x.nm, __av: x.av, __cid: x.cid, __mine: x.mine }));
   if (list.length > 80) list = list.slice(0, 80);
   if (!list.length) { body.innerHTML = `<div class="mo-empty">${vc ? '他的朋友圈还是空的' : '朋友圈还是空的'}</div>`; return; }
-  const fpins = list.filter(p => p.pin);
+  const fpins = list.filter(p => p.pin && pinIsMine(p));
+  const fpeer = list.filter(p => p.pin && !pinIsMine(p));
   const ftimeline = list.filter(p => !p.pin);
   const todayBar = `<div class="fd-todaybar"><button class="tb" data-fdnew="1"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6"><path d="M4 8.6h3.4l1.4-2.2h6.4l1.4 2.2H20v9.8H4z"/><circle cx="12" cy="13" r="3.1"/></svg>发表</button><button class="tb" data-fdnew="priv"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6"><rect x="5" y="10" width="14" height="9" rx="1.6"/><path d="M8.4 10V7.6a3.6 3.6 0 0 1 7.2 0v2.4"/></svg>私密发表</button></div>`;
   const fgroups = moDayGroups(ftimeline);
-  body.innerHTML = moPinStrip(fpins, 'data-mopin') + todayBar + (fgroups.length ? fgroups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(post => {
+  body.innerHTML = moPinStrip(fpins, 'data-mopin', '置顶', 'mine') + moPinStrip(fpeer, 'data-mopin', '他置顶', 'peer') + todayBar + (fgroups.length ? fgroups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(post => {
     const mine = !!post.__mine;
     const nm2 = post.__nm || (mine ? meNm : nm);
     const avSrc = post.__av;
@@ -15085,7 +15087,7 @@ function moDateCol(ts) {
 }
 /* 置顶横条：最多五条缩略图，点开进详情（置顶最多共 5 条） */
 const MO_PIN_MAX = 5;
-function moPinStrip(pins, attr) {
+function moPinStrip(pins, attr, label, kind) {
   if (!pins || !pins.length) return '';
   const cards = pins.slice(0, MO_PIN_MAX).map(p => {
     const im = (p.imgs || [])[0];
@@ -15105,7 +15107,10 @@ function moPinStrip(pins, attr) {
     }
     return `<div class="mo-pincard" ${attr}="${p.id}">${inner}</div>`;
   }).join('');
-  return `<div class="mo-pinrow"><span class="mo-pinlab">置顶</span><div class="mo-pins">${cards}</div><i class="mo-pinarrow">›</i></div>` + (pins.length > MO_PIN_MAX ? `<div class="mo-more" data-mopinall="1" style="padding:0 18px 12px;font-size:.76rem;color:var(--ink3)">还有 ${pins.length - MO_PIN_MAX} 条置顶 · 点这里看全部</div>` : '');
+  const kd = kind === 'peer' ? 'peer' : 'mine';
+  const lb = label || (kd === 'peer' ? '他置顶' : '置顶');
+  const more = pins.length > MO_PIN_MAX ? `还有 ${pins.length - MO_PIN_MAX} 条${kd === 'peer' ? '他的' : ''}置顶` : '';
+  return `<div class="mo-pinrow"><span class="mo-pinlab${kd === 'peer' ? ' peer' : ''}">${lb}</span><div class="mo-pins">${cards}</div><i class="mo-pinarrow" data-mopinall="${kd}">›</i></div>` + (more ? `<div class="mo-more" data-mopinall="${kd}" style="padding:0 18px 12px;font-size:.76rem;color:var(--ink3)">${more} · 点这里看全部</div>` : '');
 }
 /* 当前所有置顶条数（多条上限 5） */
 function moPinCount() {
@@ -15113,17 +15118,24 @@ function moPinCount() {
   catch (e) { return (state.moments || []).filter(x => x && x.pin).length; }
 }
 /* 我的置顶页：所有置顶（可多条）按年份 + 日期排 */
-function openPinAllPage() { renderPinAllPage(); $('#pinAll').classList.add('open'); }
+function openPinAllPage(kind) { pinAllKind = kind === 'peer' ? 'peer' : 'mine'; renderPinAllPage(); $('#pinAll').classList.add('open'); }
 function closePinAllPage() { $('#pinAll').classList.remove('open'); }
-function pinAllList() {
+function pinIsMine(p) { return !!(p && (p.__mine || p.mine)); }
+function pinAllList(kind) {
   let arr = [];
   try { arr = feedAllMoments().map(x => Object.assign({}, x.post, { __nm: x.nm, __av: x.av, __cid: x.cid, __mine: x.mine })); } catch (e) { arr = (state.moments || []).map(p => Object.assign({}, p)); }
-  return arr.filter(p => p && p.pin).sort((a, b) => b.t - a.t);
+  arr = arr.filter(p => p && p.pin);
+  return (kind === 'peer' ? arr.filter(p => !pinIsMine(p)) : arr.filter(pinIsMine)).sort((a, b) => b.t - a.t);
 }
+let pinAllKind = 'mine';
 function renderPinAllPage() {
   const body = $('#pinAllBody'); if (!body) return;
-  const arr = pinAllList();
-  if (!arr.length) { body.innerHTML = `<div class="mo-empty">还没有置顶的朋友圈<br>长按一条动态，就能把它置顶</div>`; return; }
+  const ttl = $('#pinAllTitle');
+  if (ttl) ttl.textContent = pinAllKind === 'peer' ? '他置顶的' : '我的置顶';
+  const arr = pinAllList(pinAllKind);
+  if (!arr.length) { body.innerHTML = pinAllKind === 'peer'
+    ? `<div class="mo-empty">他还没有置顶的朋友圈</div>`
+    : `<div class="mo-empty">你还没有置顶的朋友圈<br>长按一条动态，就能把它置顶</div>`; return; }
   let out = '', lastY = null;
   arr.forEach(p => {
     const d = new Date(p.t), y = d.getFullYear();
@@ -15454,7 +15466,7 @@ const fdCoverWho = () => (feedMode === 'peer' ? 'peer' : 'me');
 $('#fdCoverBtn').addEventListener('click', e => { e.stopPropagation(); coverSheet(fdCoverWho()); });
 $('#fdCover').addEventListener('click', e => { if (e.target.closest('#fdCoverBtn')) return; coverSheet(fdCoverWho()); });
 $('#fdBody').addEventListener('click', e => {
-  if (e.target.closest('.mo-pinarrow,[data-mopinall]')) { openPinAllPage(); return; }
+  { const pa = e.target.closest('.mo-pinarrow,[data-mopinall]'); if (pa) { openPinAllPage(pa.getAttribute('data-mopinall') === 'peer' ? 'peer' : 'mine'); return; } }
   const fdnew = e.target.closest('[data-fdnew]');
   if (fdnew) { openPostComposer(fdnew.dataset.fdnew === 'priv'); return; }
   const pinc = e.target.closest('[data-mopin]');
@@ -15979,8 +15991,9 @@ function renderMoments() {
   }
   const ch = (nm.trim().charAt(0) || '他');
   /* 置顶（可以好几条）统一放进顶部横条，下面的时间线不再重复 */
-  const pins = list.filter(p => p.pin);
-  const pinHtml = moPinStrip(pins, 'data-mo');
+  const mpins = list.filter(p => p.pin && pinIsMine(p));
+  const ppins = list.filter(p => p.pin && !pinIsMine(p));
+  const pinHtml = moPinStrip(mpins, 'data-mo', '置顶', 'mine') + moPinStrip(ppins, 'data-mo', '他置顶', 'peer');
   const timeline = list.filter(p => !p.pin);
   const groups = moDayGroups(timeline);
   body.innerHTML = pinHtml + (groups.length ? groups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(p => {
@@ -16229,7 +16242,7 @@ function renderMoDetail() {
       <div class="mo-nm">${esc(nm)}</div>
       <div class="mo-tx">${esc(p.text)}</div>${songCardHtml(p.song)}${moImgs(p.imgs)}
       <div class="md-ft"><span>${moDate(p.t)}</span><span class="md-opwrap"><button class="mo-op" id="mdOp">··</button>
-        <span class="md-pop" id="mdPop"><button data-md="like" class="${p.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${p.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${p.liked ? '取消赞' : '赞'}</button><button data-md="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button></span></span></div>
+        <span class="md-pop" id="mdPop"><button data-md="like" class="${p.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${p.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${p.liked ? '取消赞' : '赞'}</button><button data-md="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-md="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4h6M12 4v7l4 5H8l4-5V4M12 16v4"/></svg>${p.pin ? '取消置顶' : '置顶'}</button></span></span></div>
       ${p.liked ? `<div class="md-likes"><span>❤</span><span>${esc(meNm)}</span></div>` : ''}
       ${cmts ? `<div class="md-cmts">${cmts}</div>` : ''}
     </div></div>`;
@@ -16313,6 +16326,14 @@ $('#mdBody').addEventListener('click', e => {
       const t = p.id;
       setTimeout(() => { const q = moById(t); if (!q || !q.liked) return; q.peerLikedBack = true; save(); if (moCur === t) renderMoDetail(); renderMoments(); }, rndInt(1200, 2600));
     }
+  } else if (md.dataset.md === 'pin') {
+    const pop = $('#mdPop'); if (pop) pop.classList.remove('on');
+    if (!p.pin && moPinCount() >= MO_PIN_MAX) { toast('置顶最多 ' + MO_PIN_MAX + ' 条，先取消一条'); return; }
+    p.pin = !p.pin;
+    if (!p.pin && !p.mine) { state.settings.__pinCancelAt = Date.now(); }
+    save(); try { saveNow(); } catch (e) {}
+    renderMoDetail(); try { renderMoments(); } catch (e) {} try { renderFeed(); } catch (e) {}
+    toast(p.pin ? '已置顶' : '已取消置顶');
   } else if (md.dataset.md === 'cmt') {
     const pop = $('#mdPop'); if (pop) pop.classList.remove('on');
     setTimeout(() => { const i = $('#mdInp'); if (i) i.focus(); }, 60);
@@ -16392,7 +16413,7 @@ $('#mdStkPop').addEventListener('click', e => {
   if (st) sendMoSticker(stkSrc(st));
 });
 $('#moBody').addEventListener('click', e => {
-  if (e.target.closest('.mo-pinarrow,[data-mopinall]')) { openPinAllPage(); return; }
+  { const pa = e.target.closest('.mo-pinarrow,[data-mopinall]'); if (pa) { openPinAllPage(pa.getAttribute('data-mopinall') === 'peer' ? 'peer' : 'mine'); return; } }
   const pin = e.target.closest('.mo-pincard[data-mo]');
   if (pin) { openMoDetail(pin.dataset.mo); return; }
   const post = e.target.closest('.mo-post[data-mo]'); if (!post) return;
@@ -16418,6 +16439,23 @@ function openPinSheet(id, mine) {
     }
   });
 }
+function pinAsk(id) {
+  const mp = moById(id); if (!mp) return;
+  const done = () => { save(); try { saveNow(); } catch (e) {} try { renderMoments(); } catch (e) {} try { renderFeed(); } catch (e) {} };
+  if (mp.pin) {
+    askConfirm('取消置顶', '要取消这条朋友圈的置顶吗？', '取消置顶', () => {
+      mp.pin = false;
+      if (!mp.mine) state.settings.__pinCancelAt = Date.now();
+      done(); toast('已取消置顶');
+    }, false);
+  } else {
+    if (moPinCount() >= MO_PIN_MAX) { toast('置顶最多 ' + MO_PIN_MAX + ' 条，先取消一条'); return; }
+    askConfirm('置顶', '要把这条朋友圈置顶吗？', '置顶', () => {
+      mp.pin = true;
+      done(); toast('已置顶');
+    }, false);
+  }
+}
 function bindLongPress(el, sel) {
   if (!el) return;
   let t = null, sx = 0, sy = 0, item = null;
@@ -16428,7 +16466,7 @@ function bindLongPress(el, sel) {
     t = setTimeout(() => {
       t = null; if (!item) return;
       item.__lp = Date.now();
-      try { openPinSheet(item.dataset.mo || item.dataset.mopin); } catch (e2) {}
+      try { pinAsk(item.dataset.mo || item.dataset.mopin); } catch (e2) {}
     }, 520);
   });
   el.addEventListener('pointermove', e => {
@@ -16441,6 +16479,8 @@ $('#pinAllBack').addEventListener('click', closePinAllPage);
 $('#pinAllBody').addEventListener('click', e => { const it = e.target.closest('.fd-post[data-mo]'); if (it) { closePinAllPage(); openMoDetail(it.dataset.mo); } });
 bindLongPress($('#moBody'), '.mo-post[data-mo]');
 bindLongPress($('#fdBody'), '.fd-post[data-mo]');
+bindLongPress($('#pinAllBody'), '.fd-post[data-mo]');
+['#moBody', '#fdBody'].forEach(sel => bindLongPress($(sel), '.mo-pincard[data-mo]'));
 function openMoments() { try { return openFeed(); } catch (e) {}
   ensureMoments(); renderMoments();
   $('#moments').classList.add('open');
@@ -19516,7 +19556,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230l';
+window.__BUILD = '1230n';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
