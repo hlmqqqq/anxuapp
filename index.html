@@ -2217,11 +2217,19 @@ body.ep-open #btnSend{display:none!important}
 .fm-q .jz-in{margin-bottom:7px;padding:10px 12px;font-size:.85rem}
 .jz-dash{width:100%;padding:14px;border-radius:10px;border:1px dashed rgba(0,0,0,.14);background:rgba(255,255,255,.24);color:#141414;font-size:.86rem;font-family:inherit;margin:2px 0 14px}
 [data-theme="dark"] .jz-dash{border-color:rgba(255,255,255,.2);background:transparent;color:#EDEFF2}
-#lockScr{position:absolute;inset:0;z-index:340;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,11,13,.9);backdrop-filter:blur(10px);color:#F2F4F7;padding:0 26px}
+#lockScr{position:absolute;inset:0;z-index:9000;touch-action:none;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,11,13,.9);backdrop-filter:blur(10px);color:#F2F4F7;padding:0 26px}
 #lockScr.on{display:flex}
 #lockScr .lk-ico{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);margin-bottom:18px}
 #lockScr .lk-ico svg{width:22px;height:22px;color:rgba(255,255,255,.72)}
 #lockScr .lk-t{font-size:1.02rem;letter-spacing:.18em;color:rgba(255,255,255,.55)}
+#lockScr.night{background:rgba(6,7,9,.97)}
+html.locked,body.locked{overflow:hidden!important;touch-action:none!important}
+body.locked #phone{pointer-events:none}
+body.locked #lockScr{pointer-events:auto}
+#lockScr .lk-clock{display:none;font-size:3.1rem;font-weight:200;letter-spacing:.04em;line-height:1.1;margin-bottom:10px;color:#fff}
+#lockScr.night .lk-clock{display:block}
+#lockScr.night textarea,#lockScr.night .lk-btn,#lockScr.night .lk-think{display:none}
+#lockScr.night .lk-t{letter-spacing:.12em}
 #lockScr .lk-say{font-size:1.06rem;line-height:1.7;text-align:center;margin:16px 0 6px;min-height:3.4em;font-weight:500}
 #lockScr .lk-left{font-size:.82rem;color:rgba(255,255,255,.45);letter-spacing:.06em;margin-bottom:22px}
 #lockScr .lk-left b{font-size:1.6rem;color:#fff;font-weight:300;margin:0 4px;letter-spacing:.02em}
@@ -2805,7 +2813,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230y</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1231a</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4127,10 +4135,11 @@ html.cv-doc body{background:transparent}
   </div>
   <div id="lockWarn"><div class="wn" id="lockWarnNum">3</div><div class="wt">他要锁屏了</div></div>
   <div id="lockScr">
+    <div class="lk-clock" id="lkClock">00:00</div>
     <div class="lk-ico"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8.5 10V7.4a3.5 3.5 0 0 1 7 0V10"/></svg></div>
-    <div class="lk-t">屏幕已锁</div>
+    <div class="lk-t" id="lkTitle">屏幕已锁</div>
     <div class="lk-say" id="lkSay"></div>
-    <div class="lk-left">还剩<b id="lkLeft">60</b>秒自动解除</div>
+    <div class="lk-left" id="lkLeftRow">还剩<b id="lkLeft">60</b>秒自动解除</div>
     <textarea id="lkInp" placeholder="跟他解释…"></textarea>
     <button class="lk-btn" id="lkSend">解释给他听</button>
     <div class="lk-think">他在考虑…</div>
@@ -5988,6 +5997,7 @@ function sendOwn() {
   if (_exId) { setTimeout(ckMaybeForce, rndInt(900, 1800)); }
   try { mimicMaybe(); } catch (e) {}
   if (rejectIfBlocked(_newMsg)) return;
+  try { maybeNightLock(); } catch (e) {}
   if (call) { callReply(); return; }
   /* 截屏只由他那边随机触发，不跟着你发消息就截 */
   triggerReply('send');
@@ -7467,6 +7477,10 @@ function ckLockWatch(id, delay) {
       if (!mm || (mm.ckState || 'pending') !== 'pending') return;
       if (lockActive() || state.settings.blockedByPeer || state.settings.blockedByMe) return;
       if (curApp === 'chat' && !document.hidden) { ckLockWatch(id, 8000); return; }
+      try {
+        const sleepy2 = (typeof isSleepyLine === 'function' && isSleepyLine(mm.ckLine)) || nightNow();
+        if (sleepy2) { startNightLock(); return; }
+      } catch (e) {}
       if (Math.random() * 100 < (state.settings.lockIgnoreProb == null ? 100 : +state.settings.lockIgnoreProb)) { showCkBig(id); return; }
     } catch (e) {}
   }, delay);
@@ -7554,6 +7568,92 @@ function ckAnswerText(id, txt) {
   if (wasForce) { try { ckForceJudge(); } catch (e) {} return; }
   setTimeout(() => { try { triggerReply('check'); } catch (e) {} }, rndInt(1200, 2200));
 }
+/* ---------------- 夜间锁屏：过了零点还发消息，他直接锁屏 ---------------- */
+window.NIGHT_LOCK_LINES = ['几点了还不睡', '这个点还醒着，是打算把自己熬坏？', '手机放下，闭眼', '还不睡？眼睛不要了？', '这么晚还找我，先去睡', '再刷下去明天就起不来了'];
+let nightLockMode = false;
+function nightHourNow() { try { return (new Date()).getHours(); } catch (e) { return 12; } }
+function nightNow() { return nightHourNow() >= 0 && nightHourNow() < 6; }
+function nightClockText() { try { const d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); } catch (e) { return '00:00'; } }
+function mmss(sec) { const m = Math.floor(sec / 60), s2 = sec % 60; return m + '分' + ('0' + s2).slice(-2) + '秒'; }
+function nightDur() { return rndInt(300, 3600); }
+function nightLockRefresh() {
+  const left = Math.max(0, Math.ceil((lockEnd - Date.now()) / 1000));
+  const clk = $('#lkClock'); if (clk) clk.textContent = nightClockText();
+  const el = $('#lkLeft'); if (el) el.textContent = nightLockMode ? mmss(left).replace('分', ':').replace('秒', '') : String(left);
+  if (nightLockMode) { const row = $('#lkLeftRow'); if (row) row.firstChild && (row.firstChild.nodeValue = '还剩 '); const tail = row && row.lastChild; if (tail && tail.nodeType === 3) tail.nodeValue = ' 自动解开'; }
+  if (left <= 0) endNightLock();
+}
+function endNightLock() {
+  clearInterval(lockTimer); lockTimer = null;
+  lockAllInput(false);
+  try { state.nightLockUntil = 0; save(); } catch (e) {}
+  const scr = $('#lockScr'); if (scr) { scr.classList.remove('on', 'night', 'thinking'); }
+  nightLockMode = false;
+  const ttl = $('#lkTitle'); if (ttl) ttl.textContent = '屏幕已锁';
+  const row = $('#lkLeftRow'); if (row) row.innerHTML = '还剩<b id="lkLeft">60</b>秒自动解除';
+  lockSetInput(false); try { save(); } catch (e) {}
+  try { if (curApp === 'chat') renderChat(true); } catch (e) {}
+  toast('屏幕解开了');
+}
+function startNightLock(untilTs) {
+  try {
+    if (state.settings.blockedByMe || state.settings.blockedByPeer) return;
+    const scr = $('#lockScr'); if (!scr) return;
+    nightLockMode = true;
+    lockEnd = untilTs && untilTs > Date.now() ? untilTs : Date.now() + nightDur() * 1000;
+    scr.classList.add('on', 'night'); scr.classList.remove('thinking', 'warn');
+    const ttl = $('#lkTitle'); if (ttl) ttl.textContent = '他锁了你的屏幕';
+    const say = $('#lkSay'); if (say) { const pool = window.NIGHT_LOCK_LINES || []; say.textContent = pool.length ? pool[rndInt(0, pool.length - 1)] : '几点了还不睡'; }
+    lockSetInput(true);
+    try { closeSheet(); } catch (e) {}
+    try { const dw2 = document.getElementById('dialogWrap'); if (dw2) dw2.classList.remove('on'); } catch (e) {}
+    lockAllInput(true);
+    const inp = $('#lkInp'); if (inp) { inp.disabled = true; inp.value = ''; }
+    state.nightLockUntil = lockEnd; try { save(); } catch (e) {}
+    try { if (curApp === 'chat') renderChat(true); } catch (e) {}
+    clearInterval(lockTimer);
+    nightLockRefresh();
+    lockTimer = setInterval(nightLockRefresh, 500);
+  } catch (e) {}
+}
+/* 零点后给他发消息：大概率直接锁屏；解开后还会很容易再次触发 */
+function nightLockResume() {
+  try {
+    const until = +(state.nightLockUntil || 0);
+    if (until > Date.now()) { if (!nightLockMode) startNightLock(until); else { lockEnd = until; nightLockRefresh(); } return; }
+    if (nightLockMode) { endNightLock(); return; }
+    if (until) { state.nightLockUntil = 0; save(); }
+  } catch (e) {}
+}
+setTimeout(nightLockResume, 1600);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(nightLockResume, 60); });
+window.addEventListener('focus', function () { setTimeout(nightLockResume, 60); });
+window.addEventListener('pageshow', function () { setTimeout(nightLockResume, 60); });
+function maybeNightLock() {
+  try {
+    if (lockActive() || nightLockMode) return;
+    if (!nightNow()) return;
+    if (state.settings.blockedByMe || state.settings.blockedByPeer) return;
+    if (Date.now() - (+state.__nightUnlockAt || 0) < 50 * 1000) return;
+    if (Math.random() < 0.8) setTimeout(function () { try { startNightLock(); } catch (e) {} }, rndInt(900, 1800));
+  } catch (e) {}
+}
+/* 锁屏期间整页都不许动：手势、点击、滚动全部吞掉，只有锁屏自己可交互 */
+function lockAllInput(on) {
+  try { document.documentElement.classList.toggle('locked', !!on); document.body.classList.toggle('locked', !!on); } catch (e) {}
+}
+if (!window.__lkGuard) {
+  window.__lkGuard = 1;
+  try {
+    ['touchstart', 'touchmove', 'pointerdown', 'mousedown', 'wheel', 'click'].forEach(t => {
+      document.addEventListener(t, function (e) {
+        if (!lockActive()) return;
+        if (e.target && e.target.closest && e.target.closest('#lockScr')) return;
+        e.stopPropagation(); e.preventDefault();
+      }, { capture: true, passive: false });
+    }, { once: false });
+  } catch (e) {}
+}
 /* ---------------- 锁屏：拒绝查岗后的处罚 ---------------- */
 let lockTimer = null, lockEnd = 0, lockWarnTimer = null;
 function lockCards() {
@@ -7593,7 +7693,9 @@ function beginLock(dur) {
   lockEnd = Date.now() + dur * 1000;
   const scr = $('#lockScr'); if (!scr) return;
   scr.classList.add('on'); scr.classList.remove('thinking');
-  lkSay(); lockSetInput(true);
+  try { closeSheet(); } catch (e) {}
+  try { const dw = document.getElementById('dialogWrap'); if (dw) dw.classList.remove('on'); } catch (e) {}
+  lockAllInput(true); lkSay(); lockSetInput(true);
   $('#lkLeft').textContent = String(dur);
   try { const b = $('#lkInp'); if (b) b.value = ''; } catch (e) {}
   clearInterval(lockTimer);
@@ -7604,6 +7706,8 @@ function beginLock(dur) {
   }, 500);
 }
 function endLock(timeout, accepted) {
+  lockAllInput(false);
+  if (nightLockMode) { state.__nightUnlockAt = Date.now(); try { save(); } catch (e) {} return endNightLock(); }
   clearInterval(lockTimer); lockTimer = null;
   const scr = $('#lockScr'); if (scr) { scr.classList.remove('on'); scr.classList.remove('thinking'); }
   lockSetInput(false);
@@ -7719,6 +7823,11 @@ function ckRefuse(id) {
   m.ckState = 'refused'; save(); renderChat();
   const s = state.settings;
   if (s.blockedByMe || s.blockedByPeer) return;
+  /* 睡觉类查岗被拒绝，或本来就是半夜 → 直接锁屏 */
+  try {
+    const sleepy = (typeof isSleepyLine === 'function' && isSleepyLine(m.ckLine)) || nightNow();
+    if (sleepy) { setTimeout(function () { try { startNightLock(); } catch (e) {} }, 900); return; }
+  } catch (e) {}
   const act = ckRefuseRoll();
   if (act === 'force') {
     setTimeout(() => { if (!state.settings.blockedByMe && !state.settings.blockedByPeer) ckForceMessage(); }, rndInt(1100, 2200));
@@ -19682,7 +19791,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230y';
+window.__BUILD = '1231a';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
