@@ -2637,7 +2637,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1224c</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1224e</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5782,8 +5782,9 @@ async function snapShotWith(msgs, cid) {
   finally { state.messages = savedMsgs; state.settings.peer = savedPeer; }
 }
 function shotSig() {
-  const p = state.settings.peer || {};
-  return (p.name || '') + '|' + (p.avatar || '');
+  const p = state.settings.peer || {}, me = state.settings.me || {};
+  /* 他给我的备注变了，卡片标题也要跟着变 */
+  return (p.name || '') + '|' + (p.avatar || '') + '|' + (me.peerRemark || '') + '|' + (me.avatar || '');
 }
 function shotMsgsNow() {
   try {
@@ -5794,15 +5795,7 @@ function shotMsgsNow() {
 /* 备注 / 头像改过之后，把之前的截图卡片按新名字重画一遍 */
 let __shotBusy = false;
 function pruneShotItems() { /* 截图卡片不限量，保留全部 */ }
-function trimPeerPhotos() {
-  try {
-    const ph = state.peerPhotos || [];
-    const others = ph.filter(x => !(x && x.shot));
-    if (others.length <= 40) return;
-    const keepIds = new Set(others.slice(0, 40).map(x => x.id));
-    state.peerPhotos = ph.filter(x => (x && x.shot) || keepIds.has(x.id));
-  } catch (e) {}
-}
+function trimPeerPhotos() { /* 他的收藏不限量：截图和普通照片都全部保留 */ }
 function refreshShotCards(cb) {
   if (__shotBusy) { if (cb) cb(0); return; }
   const sig = shotSig();
@@ -7890,7 +7883,6 @@ function peerMaybeFav(item) {
     state.peerPhotos = state.peerPhotos || [];
     if (state.peerPhotos.some(x => x.src === item.img)) return;
     state.peerPhotos.unshift({ id: uid(), src: item.img, t: Date.now() });
-    if (state.peerPhotos.length > 40) state.peerPhotos.length = 40;
     save(); return;
   }
   const list = peerFavs();
@@ -8038,7 +8030,8 @@ async function snapChatToPhoto(msgsOverride, noStore) {
     cv.width = W; cv.height = Math.round(H);
     g.fillStyle = '#EDEDED'; g.fillRect(0, 0, W, cv.height);
     g.fillStyle = '#DCDCDC'; g.fillRect(0, 0, W, 72);
-    var title = (state.settings.groupOn && state.settings.groupName) ? state.settings.groupName : ((state.settings.peer && (state.settings.peer.name || state.settings.me.peerRemark)) || '聊天');
+    /* 他是从他手机上截的图：标题＝他给我的备注 */
+    var title = (state.settings.groupOn && state.settings.groupName) ? state.settings.groupName : (((state.settings.me && (state.settings.me.peerRemark || state.settings.me.name)) || '我'));
     g.fillStyle = '#141414'; g.textAlign = 'center';
     g.font = '600 27px -apple-system, "PingFang SC", sans-serif';
     g.fillText(title, W / 2, 47);
@@ -8062,7 +8055,7 @@ async function snapChatToPhoto(msgsOverride, noStore) {
         rrPath(g, avx, y, AV, AV, 8); g.fill();
         g.fillStyle = '#7A7A7A'; g.textAlign = 'center';
         g.font = '600 20px -apple-system, "PingFang SC", sans-serif';
-        var ch = b.mine ? '我' : (((state.settings.peer && state.settings.peer.name) || '他').slice(0, 1));
+        var ch = b.mine ? (((state.settings.me && (state.settings.me.peerRemark || state.settings.me.name)) || '我').slice(0, 1)) : (((state.settings.peer && state.settings.peer.name) || '他').slice(0, 1));
         g.fillText(ch, avx + AV / 2, y + AV / 2 + 7);
         g.textAlign = 'left'; g.font = FONT;
       }
@@ -8212,7 +8205,6 @@ function openPeerFavSheet() {
             } catch (e) {}
           }
           state.peerPhotos = (state.peerPhotos || []).concat(outs);
-          if (state.peerPhotos.length > 40) state.peerPhotos.length = 40;
           save(); closeSheet(); openPeerFavSheet(); toast(outs.length ? '已加进他的收藏' : '没有加上，换个文件试试');
         });
         return;
