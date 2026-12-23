@@ -951,6 +951,10 @@ body.ep-open #btnSend{display:none!important}
 .fav-del{border:0;background:transparent;color:var(--ink3);font-size:.72rem;font-family:inherit;flex:none;padding:2px 0}
 .fav-empty{font-size:.82rem;color:var(--ink3);text-align:center;padding:18px 0}
 
+.wcard{display:inline-flex;flex-direction:column;gap:5px;min-width:96px;max-width:100%;padding:9px 11px 10px;border-radius:12px;background:linear-gradient(180deg,#FFFDF7,#FFF8EA);border:1px solid rgba(210,190,140,.55);box-shadow:0 2px 8px rgba(180,150,90,.10)}
+.wcard .wc-tag{font-size:.62rem;letter-spacing:.14em;color:#B08A3E;opacity:.9;font-weight:600}
+.wcard .wc-tx{font-size:.9rem;line-height:1.45;color:#2B2B30;white-space:pre-wrap;word-break:break-word}
+.bubble .wcard{margin:0}
 /* ========== 字卡库 ========== */
 #cardsBody{overflow-x:hidden}
 .gtabs{overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
@@ -2656,7 +2660,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225s</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225v</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5157,6 +5161,8 @@ function msgHTML(m) {
   } else if (m.kind === 'fwdrecord') {
     const items = (m.fwdItems || []).slice(0, 4);
     inner = `<div class="fwdcard" data-fwdrec="${m.id}"><div class="fwd-hd">${esc(m.fwdTitle || '聊天记录')}</div><div class="fwd-bd">${items.map(i => `<div class="fwd-i"><b>${esc(i.nm || '')}</b><span>${esc(i.tx || '')}</span></div>`).join('')}</div><div class="fwd-ft">聊天记录</div></div>`;
+  } else if (m.kind === 'cardmsg') {
+    inner = `<div class="wcard"><span class="wc-tag">字卡</span><span class="wc-tx">${esc(m.text || '')}</span></div>`;
   } else if (m.kind === 'sticker') {
     inner = `<img class="stkim" src="${esc(mediaSrc(m.img))}" alt="">`;
   } else if (m.kind === 'burn' && m.burnMode === 'inline') {
@@ -5792,6 +5798,18 @@ function peerMimicMe() {
   try { if (curApp === 'cards') renderCards(); } catch (e) {}
   toast('他偷偷学会了这句：' + t);
 }
+/* 把字卡当成一条消息发出去（字卡气泡） */
+function sendCardToChat(id) {
+  const c = state.cards.find(x => x.id === id);
+  if (!c || !c.text) return;
+  if (state.settings.blockedByPeer || state.settings.deletedByPeer) { toast('对方已经把你拉黑或删除了'); return; }
+  try { if (curApp !== 'chat') { wxFrom = true; openApp('chat'); } } catch (e) {}
+  state.messages.push({ id: uid(), from: 'me', mid: null, kind: 'cardmsg', text: c.text, cardId: c.id, t: Date.now(), read: false, quote: null });
+  c.uses = (c.uses || 0) + 1;
+  save();
+  try { renderChat(true); scrollBottom(); } catch (e) {}
+  try { triggerReply('send'); } catch (e) {}
+}
 function mimicMaybe() {
   const s = state.settings;
   if (s.mimicOn === false) return;
@@ -5808,7 +5826,7 @@ function blockReason() {
   return '';
 }
 /* 用「当时的聊天快照」重新生成截图卡片，标题/头像按当前备注实时取 */
-async function snapShotWith(msgs, cid) {
+async function snapShotWith(msgs, cid, shotAt) {
   const savedMsgs = state.messages;
   const savedPeer = Object.assign({}, state.settings.peer || {});
   try {
@@ -5816,7 +5834,7 @@ async function snapShotWith(msgs, cid) {
     const c = cid ? contactById(cid) : null;
     /* 当前在聊的人：用「我给他设的备注」和头像；别人用他自己的名字和头像 */
     if (c && !c.isGroup && c.id !== activeContactId()) state.settings.peer = { name: c.name, avatar: c.avatar || null };
-    return await snapChatToPhoto(null, true);
+    return await snapChatToPhoto(null, true, shotAt);
   } catch (e) { return null; }
   finally { state.messages = savedMsgs; state.settings.peer = savedPeer; }
 }
@@ -5847,7 +5865,7 @@ function refreshShotCards(cb) {
   let left = batch.length, changed = 0;
   batch.forEach(function (x) {
     const it = x.it;
-    snapShotWith(it.shotMsgs, it.shotCid).then(function (src) {
+    snapShotWith(it.shotMsgs, it.shotCid, it.shotT || it.t).then(function (src) {
       if (src) {
         changed++;
         it.shotSig = sig;
@@ -5866,23 +5884,27 @@ function refreshShotCards(cb) {
 /* ---------------- 拉黑 / 申请解除 ---------------- */
 let peerUnblockT = null, peerApplyT = null;
 let peerShotCool = 0;
+function shotReady() {   /* 截图 / 阅后即焚：上一次之后至少 4 小时 */
+  try { return Date.now() - (+(state.settings.__lastShot || 0)) >= 240 * 60 * 1000; } catch (e) { return true; }
+}
+function shotMark() { try { state.settings.__lastShot = Date.now(); save(); } catch (e) {} }
 function maybePeerShot() {   /* 他偶尔截屏聊天记录：全随机，不给设置项 */
   try {
     if (!state || !state.settings) return;
     if (call) return;
-    const __lastShot = +(state.settings.__lastShot || 0);
-    if (Date.now() - __lastShot < 120 * 60 * 1000) return;   /* 截屏最少隔 2 小时 */
+    if (!shotReady()) return;   /* 截屏最少隔 4 小时 */
     const shotP = state.settings.peerShotProb == null ? 1 : +state.settings.peerShotProb;  // 截屏概率默认 2%
     if (Math.random() * 100 >= shotP) return;
     peerShotCool = Date.now();
-    try { state.settings.__lastShot = Date.now(); save(); } catch (e) {}
+    shotMark();
     const nm = (state.settings.peer && state.settings.peer.name) || '梦角';
     const txts = [nm + ' 截屏了聊天记录', nm + ' 截屏了这段对话，说要留着', nm + ' 截屏了你刚说的话', nm + ' 截了张聊天截图，存起来了'];
     setTimeout(() => {
       try {
-        Promise.resolve(snapChatToPhoto()).then(function (shot) {
+        var __shotAt = Date.now();
+        Promise.resolve(snapChatToPhoto(null, false, __shotAt)).then(function (shot) {
           try { sysMsg(shot ? (nm + ' 截了张聊天截图，存进他的收藏了') : txts[Math.floor(Math.random() * txts.length)]); } catch (e) {}
-          try { if (shot) { state.peerPhotos = state.peerPhotos || []; state.peerPhotos.unshift({ id: uid(), src: shot, t: Date.now(), shot: 1, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() }); try { trimPeerPhotos(); } catch (e) {} save(); } } catch (e) {}
+          try { if (shot) { state.peerPhotos = state.peerPhotos || []; state.peerPhotos.unshift({ id: uid(), src: shot, t: Date.now(), shot: 1, shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() }); try { trimPeerPhotos(); } catch (e) {} save(); } } catch (e) {}
           try { sfxPlay(); } catch (e) {}
           if (shot && Math.random() < 0.5) {
             setTimeout(function () {
@@ -7962,7 +7984,7 @@ function fmtHM(ts) {
   var d = new Date(ts || Date.now());
   return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
 }
-async function snapChatToPhoto(msgsOverride, noStore) {
+async function snapChatToPhoto(msgsOverride, noStore, shotAt) {
   try {
     var raw = (Array.isArray(msgsOverride) && msgsOverride.length ? msgsOverride : (state.messages || [])).filter(function (m) {
       return m.from !== 'sys' && m.from !== 'pat' && !m.recalled;
@@ -8084,7 +8106,8 @@ async function snapChatToPhoto(msgsOverride, noStore) {
     g.font = '600 27px -apple-system, "PingFang SC", sans-serif';
     g.fillText(title, W / 2, 47);
     g.fillStyle = '#9B9B9B'; g.font = '20px -apple-system, "PingFang SC", sans-serif';
-    var lt = (raw[raw.length - 1] || {}).t;
+    /* 顶部时间＝他截这张图的真实时刻；老卡片没有记录时退回最后一条消息的时间 */
+    var lt = shotAt || (raw[raw.length - 1] || {}).t;
     g.fillText(fmtHM(typeof lt === 'number' && lt > 1e12 ? lt : Date.now()), W / 2, 72 + 30);
     g.textAlign = 'left';
     var y = 72 + 40 + PAD;
@@ -14063,14 +14086,15 @@ function refreshFeed() {
 /* 梦角自己会发朋友圈：隔几分钟随机一条，不开页面也会涨，回来能看到红点 */
 /* 他截一张聊天截图，拿去发朋友圈（附聊天提示） */
 function autoChatShotPost(storeOnly) {
-  return Promise.resolve().then(function () { return snapChatToPhoto(null, true); }).then(function (shot) {
+  var __shotAt = Date.now();
+  return Promise.resolve().then(function () { return snapChatToPhoto(null, true, __shotAt); }).then(function (shot) {
     if (!shot) return false;
     const nm2 = (state.settings.peer && state.settings.peer.name) || '梦角';
     /* 一半只存进他的收藏，不发朋友圈 */
     if (storeOnly || Math.random() < 0.5) {
       try {
         state.peerPhotos = state.peerPhotos || [];
-        state.peerPhotos.unshift({ id: uid(), src: shot, t: Date.now(), shot: 1, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
+        state.peerPhotos.unshift({ id: uid(), src: shot, t: Date.now(), shot: 1, shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
         try { trimPeerPhotos(); } catch (e) {}
       } catch (e) {}
       try { sysMsg(nm2 + ' 截了张聊天截图，存进他的收藏了'); } catch (e) {}
@@ -14079,7 +14103,7 @@ function autoChatShotPost(storeOnly) {
     }
     try { sysMsg(nm2 + ' 截了张聊天截图，发朋友圈了'); } catch (e) {}
     state.moments = state.moments || [];
-    state.moments.push({ id: uid(), mine: false, text: '', imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId(), shot: 1, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
+    state.moments.push({ id: uid(), mine: false, text: '', imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId(), shot: 1, shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
     try { save(); } catch (e) {}
     try { if (typeof syncMomViews === 'function') syncMomViews(); } catch (e) {}
     const fsec = document.getElementById('feed');
@@ -14319,17 +14343,19 @@ function peerPostMoment(manual, photo) {
       text = c.text; c.uses = (c.uses || 0) + 1;
     }
   }
-  if (!manual && Math.random() < 0.06) {   /* 发朋友圈时顺手截图：低概率 */
+  if (!manual && shotReady() && Math.random() < 0.06) {   /* 发朋友圈时顺手截图：低概率 · 最少隔 4 小时 */
     setTimeout(function () {
       try {
-        Promise.resolve(snapChatToPhoto()).then(function (shot) {
+        var __shotAt = Date.now();
+        Promise.resolve(snapChatToPhoto(null, false, __shotAt)).then(function (shot) {
           if (!shot) return;
           const nm2 = (state.settings.peer && state.settings.peer.name) || '梦角';
           try { sysMsg(nm2 + ' 截了张聊天截图，发朋友圈了'); } catch (e) {}
+          shotMark();
           state.moments = state.moments || [];
           let stxt = '';
           if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态'])); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
-          state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false });
+          state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig(), liked: false, peerLiked: false, comments: [], pin: false });
           save(); try { syncMomViews(); } catch (e) {}
         });
       } catch (e) {}
@@ -15973,7 +15999,7 @@ function catchUpOffline() {
     if (s.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (s.surveyProb == null ? 5 : +s.surveyProb)) hits.push('survey');
     if (s.patOn && freqCd('pat', 30) && Math.random() * 100 < (s.patProb == null ? 15 : +s.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (s.cardProb == null ? 3 : +s.cardProb)) hits.push('card');
-    if (freqCd('burn', 120) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 最少隔 2 小时 */
+    if (freqCd('burn', 240) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 最少隔 4 小时 */
     if (freqCd('favclean', 600) && Math.random() * 100 < 8) { freqMark('favclean'); try { peerCleanFav(); } catch (e) {} }
     if (hits.length && pool.length) {
       const pick2 = hits[Math.floor(Math.random() * hits.length)];
@@ -16058,7 +16084,7 @@ function scheduleProactive() {
     if (ss.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (ss.surveyProb == null ? 5 : +ss.surveyProb)) hits.push('survey');
     if (ss.patOn && freqCd('pat', 30) && Math.random() * 100 < (ss.patProb == null ? 15 : +ss.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (ss.cardProb == null ? 3 : +ss.cardProb)) hits.push('card');
-    if (freqCd('burn', 120) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 最少隔 2 小时 */
+    if (freqCd('burn', 240) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 最少隔 4 小时 */
     if (freqCd('favclean', 600) && Math.random() * 100 < 8) { freqMark('favclean'); try { peerCleanFav(); } catch (e) {} }
     if (freqCd('delme', 720) && Math.random() * 100 < (ss.peerDelMeProb == null ? 3 : +ss.peerDelMeProb)) {
       freqMark('delme');
@@ -16976,11 +17002,13 @@ function openCardQuick(id) {
   openSheet(`<div class="sh-h">字卡</div>
     <div class="qk-text">${esc(c.text)}</div>
     <div class="sh-list">
+      <button data-shact="send"><span>发送给他</span><i>当成一条字卡发到聊天里</i></button>
       <button data-shact="edit"><span>编辑文字</span></button>
       <button data-shact="blk"><span>${c.blocked ? '取消屏蔽' : '屏蔽这张'}</span></button>
       <button data-shact="del"><span>删除这张</span></button>
     </div>
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
+    if (act === 'send') { closeSheet(); sendCardToChat(id); }
     if (act === 'edit') { closeSheet(); openCardEditor(id); }
     if (act === 'blk') { c.blocked = !c.blocked; save(); renderCards(); closeSheet(); toast(c.blocked ? '已屏蔽' : '已取消屏蔽'); }
     if (act === 'del') {
