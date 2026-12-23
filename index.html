@@ -392,6 +392,17 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 #selBar button{flex:1;border:0;background:transparent;color:#EDEDED;display:grid;place-items:center;padding:5px 0;font-family:inherit}
 #selBar svg{width:24px;height:24px;stroke:#EDEDED;stroke-width:1.55;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #selBar [data-sact="del"].arm svg{stroke:#FF6B6B}
+.rpd-row .av em{font-style:normal;font-size:.9rem;color:#fff}
+.rp-best{display:inline-block;margin-left:6px;font-size:.66rem;line-height:1.5;padding:0 5px;border-radius:6px;background:#FCEBC4;color:#A9722A;font-weight:500}
+
+#app-chat .msg .bubble.nobb{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+#app-chat .msg .bubble.nobb::before{display:none!important}
+#app-chat .msg .bubble.nobb .fwdcard{background:#fff;border:1px solid rgba(0,0,0,.09)}
+#app-chat .msg .bubble.nobb{width:auto}
+#app-chat .msg.me .bubble.nobb{align-items:flex-end}
+#app-chat .msg.me .bubble.nobb .fwdcard{margin-left:auto}
+[data-theme="dark"] #app-chat .msg .bubble.nobb .fwdcard{background:#26282B;border-color:rgba(255,255,255,.1)}
+
 .fwm-list{display:flex;flex-direction:column;gap:8px;padding:2px 0 14px}
 .fwm-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;border:0;background:rgba(120,120,128,.09);border-radius:14px;padding:12px 14px;font-family:inherit;color:var(--ink)}
 .fwm-opt b{font-size:.92rem;font-weight:600}
@@ -2620,7 +2631,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223h</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223j</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5024,7 +5035,7 @@ function msgHTML(m) {
       ? '<svg viewBox="0 0 24 24"><path d="M6 3.5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M4.4 6.4c2.2 3 4.7 4.5 7.6 4.5s5.4-1.5 7.6-4.5"/><circle cx="12" cy="13.6" r="2.1"/></svg>'
       : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16.2 16.6h-3.6a4.6 4.6 0 0 1-1-9.1"/><path d="M14.4 4.9l-2.6 2.6 2.6 2.6"/></svg>';
     const cls = ps.st === 'refunded' ? 'ref' : ps.st === 'claimed' ? 'done' : 'open';
-    inner = `<div class="paycard ${rp ? 'rp' : 'tr'} ${cls}" data-pay="${m.id}">${(ps.st === 'pending' && !mine) ? '<span class="pay-dot">待领取</span>' : ''}<div class="pay-top"><span class="pay-ic">${icon}</span><div class="pay-tx"><div class="pay-note">${rp ? note : fmtMoney(m.amount)}</div><div class="pay-sub">${esc(ps.sub)}</div></div></div><div class="pay-ft">${rp ? '红包' : '转账' + (m.note ? ' · ' + note : '')}</div></div>`;
+    inner = `<div class="paycard ${rp ? 'rp' : 'tr'} ${cls}" data-pay="${m.id}">${(ps.st === 'pending' && !mine) ? `<span class="pay-dot">${m.grpRp ? '抢' : '待领取'}</span>` : ''}<div class="pay-top"><span class="pay-ic">${icon}</span><div class="pay-tx"><div class="pay-note">${rp ? note : fmtMoney(m.amount)}</div><div class="pay-sub">${esc(ps.sub)}</div></div></div><div class="pay-ft">${rp ? '红包' : '转账' + (m.note ? ' · ' + note : '')}</div></div>`;
   } else if (m.kind === 'relcard') {
     const claimed = (m.status || 'pending') === 'claimed';
     const amt = '¥' + Number(m.amount || 0).toFixed(2);
@@ -5154,7 +5165,7 @@ function msgHTML(m) {
     (showAv ? `<div class="avcol">` + avatarHTML(person, 'sm') + `</div>` : '') +
     `<div class="stack">` +
     ((showNm && !hideNm) ? `<div class="mname">${esc(person.name)}</div>` : '') +
-    ((m.fail && mine) ? `<div class="bwrap"><span class="failx">!</span><div class="bubble${(m.img || m.vid) ? ' img' : ''}${(m.kind === 'dice') ? ' play' : ''}${(['redpacket','transfer','relcard'].indexOf(m.kind) >= 0) ? ' pay' : ''}${(['gift','tarot','form','q','ckreq','ckask','ckforce','check','vscard','vshare','choice','loc'].indexOf(m.kind) >= 0) ? ' card' : ''}">${inner}</div></div>` : `<div class="bubble${(m.img || m.vid) ? ' img' : ''}${(m.kind === 'dice') ? ' play' : ''}${(['redpacket','transfer','relcard'].indexOf(m.kind) >= 0) ? ' pay' : ''}${(['gift','tarot','form','q','ckreq','ckask','ckforce','check','vscard','vshare','choice','loc'].indexOf(m.kind) >= 0) ? ' card' : ''}">${inner}</div>`) +
+    ((m.fail && mine) ? `<div class="bwrap"><span class="failx">!</span><div class="bubble${(m.img || m.vid) ? ' img' : ''}${(m.kind === 'dice') ? ' play' : ''}${(['redpacket','transfer','relcard'].indexOf(m.kind) >= 0) ? ' pay' : ''}${(['gift','tarot','form','q','ckreq','ckask','ckforce','check','vscard','vshare','choice','loc'].indexOf(m.kind) >= 0) ? ' card' : ''}${m.kind === 'fwdrecord' ? ' nobb' : ''}">${inner}</div></div>` : `<div class="bubble${(m.img || m.vid) ? ' img' : ''}${(m.kind === 'dice') ? ' play' : ''}${(['redpacket','transfer','relcard'].indexOf(m.kind) >= 0) ? ' pay' : ''}${(['gift','tarot','form','q','ckreq','ckask','ckforce','check','vscard','vshare','choice','loc'].indexOf(m.kind) >= 0) ? ' card' : ''}${m.kind === 'fwdrecord' ? ' nobb' : ''}">${inner}</div>`) +
     (qbox && !m.fail ? qbox : '') +
     (meta ? `<div class="meta">${meta}</div>` : '') +
     `</div></div>`;
@@ -6363,12 +6374,87 @@ const PAY_EXPIRE = 24 * 3600 * 1000;
 function payState(m) {
   const rp = m.kind === 'redpacket', mine = m.from === 'me';
   const st = m.status || (m.claimed ? 'claimed' : 'pending');
+  if (rp && m.grpRp) {
+    const cnt = Math.max(1, Number(m.rpCount || (m.rpParts || []).length || 1));
+    const got = (m.grabs || []).length;
+    const sub = st === 'refunded' ? '已过期，钱已退回' : got >= cnt ? ('已抢完 ' + got + '/' + cnt) : ('已领取 ' + got + '/' + cnt);
+    return { st, sub, rp, mine, grp: true, got, cnt };
+  }
   let sub;
   if (st === 'claimed') sub = rp ? '已领取' : '已收款';
   else if (st === 'refunded') sub = rp ? (mine ? '已过期，钱已退回' : '已过期') : (mine ? '已被退还' : '已退还');
   else sub = rp ? (mine ? '等待对方领取' : '领取红包') : (mine ? '等待对方收款' : '待你收款');
   return { st, sub, rp, mine };
 }
+/* 群红包：按人数二倍均值拆开，成员陆续来抢，金额最大的那位是手气最佳 */
+function rpSplit(total, n) {
+  n = Math.max(1, Math.floor(n || 1));
+  let left = Math.max(1, Math.round(Number(total || 0) * 100));
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    if (i === n - 1 || left <= 1) { out.push(left); left = 0; continue; }
+    const rest = n - i;
+    const avg2 = Math.max(1, Math.floor(left / rest * 2) - 1);
+    const v = Math.max(1, Math.min(left - (rest - 1), rndInt(1, Math.max(1, avg2))));
+    out.push(v); left -= v;
+  }
+  return out.map(c => c / 100);
+}
+function ensureGrpRpPlan(m) {
+  if (!m || !m.grpRp) return;
+  if (Array.isArray(m.rpParts) && m.rpParts.length) return;
+  const cnt = Math.max(1, Number(m.rpCount || ((state.members || []).length + (m.from === 'me' ? 0 : 1) || 3)));
+  m.rpCount = cnt;
+  m.rpParts = rpSplit(m.amount, cnt);
+}
+function grpRpGrabbers(m) {
+  const cnt = Math.max(1, Number(m.rpCount || 1));
+  const done = m.grabs || [];
+  if (m.from === 'me') return (state.members || []).filter(x => x && x.cid);
+  return (state.members || []).filter(x => x && x.cid);
+}
+function grpRpGrabOne(m) {
+  ensureGrpRpPlan(m);
+  const grabs = m.grabs || (m.grabs = []);
+  const cnt = Number(m.rpCount || 1);
+  if (grabs.length >= cnt) return false;
+  const members = grpRpGrabbers(m).filter(x => !grabs.some(g => g.mid === x.id));
+  const idx = grabs.length;
+  const amount = Number((m.rpParts || [])[idx] != null ? m.rpParts[idx] : 0.01);
+  let who;
+  if (m.from !== 'me' && m.from !== 'member' && !grabs.some(g => g.mine)) {
+    /* 对方发的群红包，第一个抢的是我 */
+    who = { mine: true, nm: (state.settings.me && state.settings.me.name) || '我', mid: 'me', av: (state.settings.me && state.settings.me.avatar) || null };
+  } else {
+    if (!members.length) return false;
+    const mem = members[rndInt(0, members.length - 1)];
+    who = { nm: mem.name, mid: mem.id, av: mem.avatar || null };
+  }
+  grabs.push({ nm: who.nm, mid: who.mid, av: who.av || null, amount, t: Date.now(), mine: !!who.mine });
+  if (grabs.length >= cnt) { m.status = 'claimed'; m.claimed = true; m.claimedT = Date.now(); try { if (who.mine) walletAdd(amount); } catch (e) {} }
+  else if (who.mine) { try { walletAdd(amount); } catch (e) {} }
+  try { save(); } catch (e) {}
+  try { if (curApp === 'chat') renderChat(); } catch (e) {}
+  try { if (document.getElementById('rpDetail').classList.contains('open') && rpCur === m.id) renderRpDetail(); } catch (e) {}
+  return { who, amount, full: grabs.length >= cnt };
+}
+function grpRpTick() {
+  (state.messages || []).forEach(m => {
+    if (!m || m.kind !== 'redpacket' || !m.grpRp || m.recalled) return;
+    if ((m.status || 'pending') === 'refunded') return;
+    ensureGrpRpPlan(m);
+    const cnt = Number(m.rpCount || 1);
+    if ((m.grabs || []).length >= cnt) { if (m.status !== 'claimed') { m.status = 'claimed'; m.claimedT = Date.now(); try { save(); } catch (e) {} if (curApp === 'chat') renderChat(); } return; }
+    if (Date.now() - (m.t || 0) < 1800) return;
+    if (m.__nextAt && Date.now() < m.__nextAt) return;
+    m.__nextAt = Date.now() + rndInt(2200, 5200);
+    const r = grpRpGrabOne(m);
+    if (r && curApp === 'chat' && !document.hidden) {
+      try { toast((r.who.mine ? '你' : r.who.nm) + ' 抢到 ¥' + Number(r.amount).toFixed(2) + (r.full ? ' · 红包已被抢完' : '')); } catch (e) {}
+    }
+  });
+}
+setInterval(() => { try { if (state && !document.hidden) grpRpTick(); } catch (e) {} }, 1000);
 function checkPayExpire() {
   let ch = false; const now = Date.now();
   (state.messages || []).forEach(m => {
@@ -6542,12 +6628,19 @@ function setPayStatus(m, st) { m.status = st; m.claimed = st === 'claimed'; if (
 function sendPay(from, kind, amount, note, src) {
   const s = state.settings;
   const m = { id: uid(), from, mid: null, text: '', kind, amount, note: note || '', t: Date.now(), read: from === 'me' ? false : true, quote: null, status: 'pending', claimed: false, viaCard: src === 'card' };
+  if (kind === 'redpacket' && state.settings.groupOn && (state.members || []).filter(x => x && x.cid).length) {
+    m.grpRp = true;
+    m.rpCount = Math.max(1, (state.members || []).filter(x => x && x.cid).length);
+    m.rpParts = rpSplit(amount, m.rpCount);
+    m.grabs = [];
+  }
   state.messages.push(m);
   sfxPlay(); save(); renderChat(true);
   if (from === 'me') {
     if (rejectIfBlocked(m)) return;
     if (kind === 'transfer') { try { if (src === 'card') spendInCard(amount); else spendOutCard(amount); } catch (e) {} }
     toast(kind === 'redpacket' ? '红包已发出' : '转账已发出');
+    if (m.grpRp) { toast('红包已发到群里，等他们抢'); return; }
     const takeProb = kind === 'redpacket' ? 0.68 : 0.72;
     const willTake = Math.random() < takeProb;
     setTimeout(() => {
@@ -7155,6 +7248,14 @@ function openPayDetail(id) {
     setPayStatus(m, 'claimed'); try { walletAdd(m.amount); } catch (e) {}
     toast('已领取红包 ' + amt + '，已存入零钱');
     openRpOpen(id);
+    return;
+  }
+  if (rp && m.grpRp) {
+    if (ps.st !== 'refunded' && !ps.mine && !(m.grabs || []).some(g => g.mine)) {
+      const r = grpRpGrabOne(m);
+      if (r) toast('你抢到 ¥' + Number(r.amount).toFixed(2));
+    }
+    openRpDetail(id);
     return;
   }
   if (rp && ps.st === 'claimed') { openRpOpen(id); return; }
@@ -12904,6 +13005,24 @@ function renderRpDetail() {
   $('#rpdAmt').innerHTML = fmtMoney(m.amount).replace('¥', '') + '<em>元</em>';
   const sub = $('#rpdSub'), listH = $('#rpdListH'), list = $('#rpdList'), rf = $('#rpdRefund');
   let rows = '';
+  if (m.grpRp) {
+    ensureGrpRpPlan(m);
+    const cnt = Number(m.rpCount || 1), grabs = (m.grabs || []).slice();
+    const full = grabs.length >= cnt;
+    const best = grabs.length ? grabs.reduce((a, b) => (Number(b.amount) > Number(a.amount) ? b : a), grabs[0]) : null;
+    const pad2 = n => (n < 10 ? '0' : '') + n;
+    sub.style.display = '';
+    sub.textContent = (ps.st === 'refunded') ? '已过期，钱已退回' : (full ? ('已领完 · 你' + (grabs.some(g => g.mine) ? '也是其中一个' : '没抢到')) : ('已领取 ' + grabs.length + '/' + cnt + '，还没抢完'));
+    listH.textContent = cnt + '个红包，共 ' + Number(m.amount || 0).toFixed(2) + ' 元' + (full ? '，已领完' : '，还在抢');
+    rows = grabs.map(g => {
+      const d = new Date(g.t || m.t); 
+      const isBest = best && g === best && grabs.length >= cnt && grabs.length > 1;
+      return `<div class="rpd-row"><span class="av">${g.av ? `<img src="${esc(g.av)}" alt="">` : `<em>${esc(String(g.nm || '他').trim().charAt(0) || '他')}</em>`}</span><div class="mid"><div class="nm">${esc(g.nm || '')}${isBest ? '<span class="rp-best">手气最佳</span>' : ''}</div><div class="tm">${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}</div></div><div><div class="amt">${Number(g.amount || 0).toFixed(2)}元</div></div></div>`;
+    }).join('') || `<div class="rpd-empty">还没有人抢到，快抢</div>`;
+    list.innerHTML = rows;
+    rf.style.display = 'none';
+    return;
+  }
   if (ps.st === 'claimed') {
     sub.textContent = '已存入零钱，可直接提现 ›';
     sub.style.display = '';
@@ -13776,6 +13895,17 @@ function refreshFeed() {
   }
   try { renderFeed(); } catch (e) {}
 }
+(function initOtherMoments() {
+  setInterval(function () {
+    try {
+      if (document.hidden) return;
+      const others = (state.contacts || []).filter(c => c && !c.isGroup && c.id !== activeContactId());
+      if (!others.length) return;
+      if (!freqCd('othmom', rndInt(2, 3))) return;
+      if (otherRolePost(false)) freqMark('othmom');
+    } catch (e) {}
+  }, 45000);
+})();
 (function initFeedPull() {
   const body = document.getElementById('fdBody'); if (!body) return;
   const feed = document.getElementById('feed');
@@ -13830,6 +13960,7 @@ function renderFeed() {
     if (fsec && cc) { const fh = fsec.clientHeight || 0, ch = cc.getBoundingClientRect().height || 0; who.style.top = 'auto'; who.style.bottom = Math.max(0, fh - ch + 8) + 'px'; }
   }
   const body = $('#fdBody'); if (!body) return;
+  try { ensureMultiAuthorFeed(); } catch (e) {}
   const merged = feedAllMoments();
   let list = merged.map(x => Object.assign({}, x.post, { __nm: x.nm, __av: x.av, __cid: x.cid, __mine: x.mine }));
   if (!list.length) { body.innerHTML = `<div class="mo-empty">朋友圈还是空的</div>`; return; }
@@ -14654,6 +14785,45 @@ function allMoArrs() {
 function moById(id) {
   for (const a of allMoArrs()) { const p = (a || []).find(x => x.id === id); if (p) return p; }
   return null;
+}
+/* 其他梦角也会自己发朋友圈：这样朋友圈里能看到好几个人，而不是只有当前在聊的那个 */
+function otherMomentLine() {
+  try {
+    const c = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由', '状态']));
+    if (c && c.text) { c.uses = (c.uses || 0) + 1; return c.text; }
+  } catch (e) {}
+  const lines = ['在的。', '今天想到你很多次。', '刚忙完，想跟你说句话。', '你那边下雨了吗', '早点睡。', '路过我们说过的那个地方。'];
+  return lines[rndInt(0, lines.length - 1)];
+}
+function otherRolePost(seed) {
+  try {
+    const others = (state.contacts || []).filter(c => c && !c.isGroup && c.id !== activeContactId() && c.id !== state.settings.groupId);
+    if (!others.length) return false;
+    let pick = null;
+    if (seed) pick = others.find(c => ((c.pack && c.pack.st && c.pack.st.moments) || []).length === 0) || others[0];
+    else pick = others[rndInt(0, others.length - 1)];
+    const c = pick;
+    c.pack = c.pack || { st: {}, se: {} };
+    c.pack.st = c.pack.st || {};
+    const arr = Array.isArray(c.pack.st.moments) ? c.pack.st.moments : (c.pack.st.moments = []);
+    arr.push({ id: uid(), mine: false, text: otherMomentLine(), t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: c.id });
+    try { save(); } catch (e) {}
+    try { if (curApp === 'feed' || (document.getElementById('feed') && document.getElementById('feed').classList.contains('open'))) renderFeed(); } catch (e) {}
+    try { if (curApp === 'feed') { state.moUnread = true; syncTabDots(); } } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+function ensureMultiAuthorFeed() {
+  try {
+    const others = (state.contacts || []).filter(c => c && !c.isGroup && c.id !== activeContactId());
+    if (!others.length) return;
+    const seen = (feedAllMoments() || []).filter(x => x.post && !x.post.mine).map(x => x.cid);
+    const uniq = seen.filter((v, i, a) => a.indexOf(v) === i);
+    if (uniq.length >= 2) return;
+    const empty = others.find(c => ((c.pack && c.pack.st && c.pack.st.moments) || []).length === 0);
+    if (!empty) return;
+    setTimeout(() => { otherRolePost(true); }, rndInt(1200, 3800));
+  } catch (e) {}
 }
 /* 朋友圈里所有人（多个梦角 + 我）的动态一起显示 */
 function feedAllMoments() {
