@@ -2656,7 +2656,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225z</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1226a</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4368,6 +4368,7 @@ function save() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     const run = () => {
+      try { roleStash(); } catch (e) {}
       try { state.__ts = Date.now(); } catch (e) {}
       try { if (!lsWrite(false)) console.warn('localStorage 已满，改用浏览器数据库保存'); } catch (e) {}
       try { gifPersistAll(); } catch (e) {}
@@ -4385,6 +4386,7 @@ try { if (state.settings && !/…$/.test(String(state.settings.typingText || '')
 try { window.addEventListener('pagehide', () => { try { saveNow(); } catch (e) {} }); window.addEventListener('beforeunload', () => { try { saveNow(); } catch (e) {} }); document.addEventListener('visibilitychange', () => { if (document.hidden) { try { saveNow(); } catch (e) {} } }); setInterval(() => { try { saveNow(); } catch (e) {} }, 20000); } catch (e) {}
 function saveNow() {
   clearTimeout(saveT);
+  try { roleStash(); } catch (e) {}
   try { state.__ts = Date.now(); } catch (e) {}
   lsWrite(false);
   kvArts(false);
@@ -13565,6 +13567,15 @@ function roleSnapshot() {
   st.moUnread = !!state.moUnread;
   return { st, se };
 }
+/* 当前角色活着的那份数据随时同步进它自己的存档，避免重开页面时用旧存档把新数据顶掉 */
+function roleStash() {
+  const c = activeContact(); if (!c) return;
+  if (!c.pack) c.pack = { st: {}, se: {} };
+  c.pack.st = c.pack.st || {};
+  c.pack.se = c.pack.se || {};
+  ROLE_ST_KEYS.forEach(k => { try { c.pack.st[k] = (state[k] === undefined ? roleDefault(k) : state[k]); } catch (e) {} });
+  ROLE_SET_KEYS.forEach(k => { try { if (state.settings) c.pack.se[k] = state.settings[k]; } catch (e) {} });
+}
 function roleRestore(c) {
   const pack = (c && c.pack) || {};
   const st = pack.st || {}, se = pack.se || {};
@@ -13583,6 +13594,7 @@ function switchContact(id, open) {
   const t = contactById(id); if (!t) return;
   if (id !== activeContactId()) {
     try {
+      try { roleStash(); } catch (e) {}
       syncActiveContact();
       const cur = activeContact();
       if (cur) {
@@ -14571,9 +14583,10 @@ $('#fdBody').addEventListener('click', e => {
     } else if (fd.dataset.fd === 'del') {
       $$('#fdBody .fd-pop.on').forEach(x => x.classList.remove('on'));
       askConfirm('删除这条朋友圈', '删掉之后就找不回来了。', '删除', () => {
+        momDelAdd(p.id);
         state.moments = (state.moments || []).filter(x => x.id !== p.id);
         state.__momDelCool = Date.now(); try { freqMark('momDel'); } catch (e) {}
-        save(); syncMomViews();
+        save(); try { saveNow(); } catch (e) {} syncMomViews();
         toast('已删除');
       });
       return;
@@ -15067,6 +15080,29 @@ function allMoArrs() {
   });
   return arrs;
 }
+const LS_MOMDEL = 'echo_mom_del_v1';
+function momDelList() {
+  try { return JSON.parse(localStorage.getItem(LS_MOMDEL) || '[]') || []; } catch (e) { return []; }
+}
+function momDelAdd(id) {
+  try {
+    const list = momDelList().filter(x => x !== id);
+    list.push(id);
+    localStorage.setItem(LS_MOMDEL, JSON.stringify(list.slice(-400)));
+  } catch (e) {}
+  try { state.__momDel = momDelList(); } catch (e) {}
+}
+/* 启动时把删掉的过滤掉：哪怕恢复到旧备份，也不会复活 */
+function momApplyTombstones() {
+  try {
+    const ids = momDelList();
+    if (!ids.length) return 0;
+    const set = new Set(ids);
+    let n = 0;
+    if (Array.isArray(state.moments)) { const len = state.moments.length; state.moments = state.moments.filter(x => !set.has(x && x.id)); n += len - state.moments.length; }
+    return n;
+  } catch (e) { return 0; }
+}
 function moById(id) {
   for (const a of allMoArrs()) { const p = (a || []).find(x => x.id === id); if (p) return p; }
   return null;
@@ -15376,7 +15412,7 @@ function sendMoComment() {
   const bar = $('#mdRepBar'); if (bar) bar.classList.remove('on');
   const repId = myC.id;
   mdReplyTo = null;
-  save(); renderMoDetail(); renderMoments(); try { renderFeed(); } catch (e) {}
+  save(); try { saveNow(); } catch (e) {} renderMoDetail(); renderMoments(); try { renderFeed(); } catch (e) {}
   // 他有时会回你（直接回在你这条评论下面）
   if (Math.random() * 100 < (+state.settings.momReplyProb || 0)) {
     const t = p.id;
@@ -15388,7 +15424,7 @@ function sendMoComment() {
       const c = pool[Math.floor(Math.random() * pool.length)];
       q.comments = q.comments || [];
       q.comments.push({ id: uid(), from: 'peer', text: c.text, t: Date.now(), to: repId });
-      save(); if (moCur === t) renderMoDetail(); renderMoments();
+      save(); try { saveNow(); } catch (e) {} if (moCur === t) renderMoDetail(); renderMoments();
     }, rndInt(1500, 3200));
   }
 }
@@ -15451,9 +15487,10 @@ function openPinSheet(id, mine) {
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
     if (act === 'pin') { mp.pin = !mp.pin; save(); closeSheet(); try { renderMoments(); } catch (e) {} try { renderFeed(); } catch (e) {} toast(mp.pin ? '已置顶' : '已取消置顶'); }
     else if (act === 'del') {
+      momDelAdd(id);
       state.moments = (state.moments || []).filter(x => x.id !== id);
       state.__momDelCool = Date.now(); try { freqMark('momDel'); } catch (e) {}
-      save(); closeSheet(); syncMomViews();
+      save(); try { saveNow(); } catch (e) {} closeSheet(); syncMomViews();
       toast('已删除');
     }
   });
@@ -17984,9 +18021,15 @@ async function init() {
     /* 旧版占位群成员（青岚/白露/南风，没有绑定角色）清掉：没有真实群成员就等于没有群 */
     if (state.members.some(m => !m || !m.cid)) { state.members = []; state.settings.groupOn = false; }
     ensureContacts(); migrateLegacyRoleData(); reclaimLegacyData();
-    const _ac0 = activeContact(); if (_ac0 && _ac0.pack) roleRestore(_ac0);
+    const _ac0 = activeContact();
+    if (_ac0 && _ac0.pack) {
+      const liveAny = ['moments', 'letters', 'peerPhotos', 'tarots', 'favs', 'sounds'].some(k => (Array.isArray(state[k]) ? state[k].length : !!state[k]));
+      if (liveAny) { try { roleStash(); } catch (e) {} } else { roleRestore(_ac0); }
+    }
     syncActiveContact(); bgChatter();
   } catch (e) {}
+  /* 删掉的朋友圈：不管从哪份数据恢复，都不要再冒出来（角色数据恢复之后再过一遍） */
+  try { momApplyTombstones(); } catch (e) {}
   /* 好友申请：重开页面也继续（他删/我删之后他会来加，我拒绝了就一直发） */
   try {
     const st = state.settings;
