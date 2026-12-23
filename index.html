@@ -2656,7 +2656,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225r</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225s</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5870,10 +5870,12 @@ function maybePeerShot() {   /* 他偶尔截屏聊天记录：全随机，不给
   try {
     if (!state || !state.settings) return;
     if (call) return;
-    if (Date.now() - peerShotCool < 30 * 60 * 1000) return;
+    const __lastShot = +(state.settings.__lastShot || 0);
+    if (Date.now() - __lastShot < 120 * 60 * 1000) return;   /* 截屏最少隔 2 小时 */
     const shotP = state.settings.peerShotProb == null ? 1 : +state.settings.peerShotProb;  // 截屏概率默认 2%
     if (Math.random() * 100 >= shotP) return;
     peerShotCool = Date.now();
+    try { state.settings.__lastShot = Date.now(); save(); } catch (e) {}
     const nm = (state.settings.peer && state.settings.peer.name) || '梦角';
     const txts = [nm + ' 截屏了聊天记录', nm + ' 截屏了这段对话，说要留着', nm + ' 截屏了你刚说的话', nm + ' 截了张聊天截图，存起来了'];
     setTimeout(() => {
@@ -14317,7 +14319,7 @@ function peerPostMoment(manual, photo) {
       text = c.text; c.uses = (c.uses || 0) + 1;
     }
   }
-  if (!manual && Math.random() < 0.25) {
+  if (!manual && Math.random() < 0.06) {   /* 发朋友圈时顺手截图：低概率 */
     setTimeout(function () {
       try {
         Promise.resolve(snapChatToPhoto()).then(function (shot) {
@@ -15971,7 +15973,7 @@ function catchUpOffline() {
     if (s.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (s.surveyProb == null ? 5 : +s.surveyProb)) hits.push('survey');
     if (s.patOn && freqCd('pat', 30) && Math.random() * 100 < (s.patProb == null ? 15 : +s.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (s.cardProb == null ? 3 : +s.cardProb)) hits.push('card');
-    if (freqCd('burn', 30) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 半小时一次 */
+    if (freqCd('burn', 120) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 最少隔 2 小时 */
     if (freqCd('favclean', 600) && Math.random() * 100 < 8) { freqMark('favclean'); try { peerCleanFav(); } catch (e) {} }
     if (hits.length && pool.length) {
       const pick2 = hits[Math.floor(Math.random() * hits.length)];
@@ -16056,7 +16058,7 @@ function scheduleProactive() {
     if (ss.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (ss.surveyProb == null ? 5 : +ss.surveyProb)) hits.push('survey');
     if (ss.patOn && freqCd('pat', 30) && Math.random() * 100 < (ss.patProb == null ? 15 : +ss.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (ss.cardProb == null ? 3 : +ss.cardProb)) hits.push('card');
-    if (freqCd('burn', 30) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 半小时一次 */
+    if (freqCd('burn', 120) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 最少隔 2 小时 */
     if (freqCd('favclean', 600) && Math.random() * 100 < 8) { freqMark('favclean'); try { peerCleanFav(); } catch (e) {} }
     if (freqCd('delme', 720) && Math.random() * 100 < (ss.peerDelMeProb == null ? 3 : +ss.peerDelMeProb)) {
       freqMark('delme');
