@@ -2660,7 +2660,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225v</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225w</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5809,6 +5809,22 @@ function sendCardToChat(id) {
   save();
   try { renderChat(true); scrollBottom(); } catch (e) {}
   try { triggerReply('send'); } catch (e) {}
+}
+/* 他把学到的字卡真的发到聊天里（优先「学我讲话」这组） */
+function peerSendLearnedCard() {
+  try {
+    const learned = state.cards.filter(c => c && c.text && !c.blocked && c.group === '学我讲话');
+    const all = state.cards.filter(c => c && c.text && !c.blocked);
+    let pool = learned.length ? (Math.random() < 0.75 || !all.length ? learned : all) : all;
+    if (!pool.length) return false;
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    state.messages.push({ id: uid(), from: 'peer', mid: null, kind: 'cardmsg', text: c.text, cardId: c.id, t: Date.now(), read: true, quote: null });
+    c.uses = (c.uses || 0) + 1;
+    if (curApp === 'chat' && !document.hidden) { state.unread = 0; renderChat(true); scrollBottom(); }
+    else { state.unread = (state.unread || 0) + 1; updateBadge(); }
+    save();
+    return true;
+  } catch (e) { return false; }
 }
 function mimicMaybe() {
   const s = state.settings;
@@ -16000,6 +16016,7 @@ function catchUpOffline() {
     if (s.patOn && freqCd('pat', 30) && Math.random() * 100 < (s.patProb == null ? 15 : +s.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (s.cardProb == null ? 3 : +s.cardProb)) hits.push('card');
     if (freqCd('burn', 240) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 最少隔 4 小时 */
+    if (freqCd('cardmsg', 60) && Math.random() * 100 < 6) hits.push('cardmsg');
     if (freqCd('favclean', 600) && Math.random() * 100 < 8) { freqMark('favclean'); try { peerCleanFav(); } catch (e) {} }
     if (hits.length && pool.length) {
       const pick2 = hits[Math.floor(Math.random() * hits.length)];
@@ -16008,6 +16025,7 @@ function catchUpOffline() {
       try {
         atTime(tt, function () {
           if (pick2 === 'card') peerSendCard();
+          else if (pick2 === 'cardmsg') peerSendLearnedCard();
           else if (pick2 === 'burn') peerSendBurn();
           else if (pick2 === 'pay') peerSendPay();
           else if (pick2 === 'pat') doPat('peer');
@@ -16085,6 +16103,7 @@ function scheduleProactive() {
     if (ss.patOn && freqCd('pat', 30) && Math.random() * 100 < (ss.patProb == null ? 15 : +ss.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (ss.cardProb == null ? 3 : +ss.cardProb)) hits.push('card');
     if (freqCd('burn', 240) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 最少隔 4 小时 */
+    if (freqCd('cardmsg', 60) && Math.random() * 100 < 6) hits.push('cardmsg');
     if (freqCd('favclean', 600) && Math.random() * 100 < 8) { freqMark('favclean'); try { peerCleanFav(); } catch (e) {} }
     if (freqCd('delme', 720) && Math.random() * 100 < (ss.peerDelMeProb == null ? 3 : +ss.peerDelMeProb)) {
       freqMark('delme');
@@ -16095,6 +16114,7 @@ function scheduleProactive() {
       const pick2 = hits[Math.floor(Math.random() * hits.length)];
       freqMark(pick2);
       if (pick2 === 'card') peerSendCard();
+      else if (pick2 === 'cardmsg') peerSendLearnedCard();
       else if (pick2 === 'burn') peerSendBurn();
       else if (pick2 === 'pay') peerSendPay();
       else if (pick2 === 'pat') doPat('peer');
