@@ -2853,7 +2853,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232h</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232i</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4446,6 +4446,31 @@ function stkAni(x) {
   try { return guessFrameCount(stkSrc(x)) > 1; } catch (e) { return false; }
 }
 function stkSrc(x) { return (x && (x.src || x.thumb)) || ''; }
+/* 所有能用上的表情：我收藏的单个表情 + 每个合辑（专辑）里的表情，按 src 去重 */
+function allStickerItems() {
+  const out = [], seen = {};
+  const push = (st, pack) => {
+    try {
+      const src = stkSrc(st); if (!src) return;
+      const k = st.id || src; if (seen[k]) return;
+      seen[k] = 1;
+      out.push({ id: st.id || ('x' + out.length), src, pack: pack || '' });
+    } catch (e) {}
+  };
+  (state.stickers || []).forEach(st => push(st, ''));
+  ((state && state.stickerPacks) || []).forEach(pk => (pk.items || []).forEach(st => push(st, pk.name || '合辑')));
+  return out;
+}
+function allStickerGroups() {
+  const groups = [];
+  const singles = allStickerItems().filter(x => !x.pack);
+  if (singles.length) groups.push({ name: '我的表情', items: singles });
+  ((state && state.stickerPacks) || []).forEach(pk => {
+    const items = allStickerItems().filter(x => x.pack === (pk.name || '合辑'));
+    if (items.length) groups.push({ name: pk.name || '合辑', items });
+  });
+  return groups;
+}
 function makeStkThumb(src, maxW) {
   return new Promise(res => {
     try {
@@ -7053,29 +7078,34 @@ function ppPaintStk() {
   th.innerHTML = (st && st.src) ? '<img src="' + esc(st.src) + '" alt="">' : '＋';
 }
 function ppOpenStk() {
-  var list = (state.stickers || []);
+  var groups = allStickerGroups();
+  var total = groups.reduce(function (a, g) { return a + g.items.length; }, 0);
   var sel = ppSt.stk && ppSt.stk.id;
   var cells = '<div class="pp-cv-grid">'
     + '<button class="pp-cv-cell' + (!ppSt.stk ? ' on' : '') + '" data-shact="sk:none"><span class="def" style="background:var(--surface2);color:var(--ink3);font-weight:400;font-size:.72rem">不添加</span></button>'
-    + list.map(function (st) {
-      return '<button class="pp-cv-cell' + (sel === st.id ? ' on' : '') + '" data-shact="sk:' + st.id + '"><img src="' + esc(stkSrc(st)) + '" alt="" style="object-fit:contain;background:var(--surface2)"></button>';
-    }).join('')
-    + '</div>';
-  if (!list.length) {
-    openSheet('<div class="sh-h">红包表情</div><div class="sh-h" style="font-size:.76rem;color:var(--ink3);font-weight:400;margin:-6px 4px 12px">还没收藏表情。先去聊天里收藏几个表情包，再来挑。</div><button class="btn ghost wide" data-shclose>好</button>', null);
+    + '</div>'
+    + groups.map(function (g) {
+      return '<div class="sh-h" style="font-size:.7rem;color:var(--ink3);font-weight:400;margin:8px 4px 6px">' + esc(g.name) + '</div><div class="pp-cv-grid">'
+        + g.items.map(function (st) {
+          return '<button class="pp-cv-cell' + (sel === st.id ? ' on' : '') + '" data-shact="sk:' + st.id + '"><img src="' + esc(st.src) + '" alt="" style="object-fit:contain;background:var(--surface2)"></button>';
+        }).join('')
+        + '</div>';
+    }).join('');
+  if (!total) {
+    openSheet('<div class="sh-h">红包表情</div><div class="sh-h" style="font-size:.76rem;color:var(--ink3);font-weight:400;margin:-6px 4px 12px">还没有表情包。先去「我 → 表情」里加，单个表情和整套合辑都能用在红包上。</div><button class="btn ghost wide" data-shclose>好</button>', null);
     return;
   }
-  openSheet('<div class="sh-h">红包表情</div><div class="sh-h" style="font-size:.74rem;color:var(--ink3);font-weight:400;margin:-6px 4px 10px">选一个表情，会一起显示在红包详情里</div>'
+  openSheet('<div class="sh-h">红包表情</div><div class="sh-h" style="font-size:.74rem;color:var(--ink3);font-weight:400;margin:-6px 4px 10px">选一个表情，会一起显示在红包详情里 · 共 ' + total + ' 个，合辑里的也能用</div>'
     + cells + '<button class="btn ghost wide" data-shclose>取消</button>', function (act) {
     if (!act || act.slice(0, 3) !== 'sk:') return;
     var v = act.slice(3);
     if (v === 'none') {
       ppSt.stk = null; state.settings.rpStk = null;
     } else {
-      var st = (state.stickers || []).find(function (x) { return x.id === v; });
+      var st = allStickerItems().find(function (x) { return x.id === v; });
       if (!st) return;
-      ppSt.stk = { id: st.id, src: stkSrc(st) };
-      state.settings.rpStk = { id: st.id, src: stkSrc(st) };
+      ppSt.stk = { id: st.id, src: st.src };
+      state.settings.rpStk = { id: st.id, src: st.src };
     }
     save(); ppPaintStk(); closeSheet();
   });
@@ -16640,9 +16670,11 @@ function renderMdPend() {
 }
 function renderMdStkPop() {
   const pop = $('#mdStkPop'); if (!pop) return;
-  const list = state.stickers || [];
-  pop.innerHTML = (list.length
-    ? `<div class="md-stk-h">点一张，直接当评论发出去</div><div class="md-stk-g">${list.map(st => `<button class="md-stk-i" data-mdstk="${st.id}"><img src="${stkSrc(st)}" alt=""></button>`).join('')}</div>`
+  const groups = allStickerGroups();
+  const total = groups.reduce((a, g) => a + g.items.length, 0);
+  pop.innerHTML = (total
+    ? `<div class="md-stk-h">点一张，直接当评论发出去 · 共 ${total} 个</div>`
+      + groups.map(g => `<div class="md-stk-h" style="opacity:.45;margin-top:2px">${esc(g.name)}</div><div class="md-stk-g">${g.items.map(st => `<button class="md-stk-i" data-mdstk="${st.id}"><img src="${esc(st.src)}" alt=""></button>`).join('')}</div>`).join('')
     : `<div class="md-stk-h">还没有表情包，先从相册加一张</div>`)
     + `<button class="md-stk-add" id="mdStkAdd">＋ 从相册加一张</button>`;
   pop.classList.toggle('on', mdStkOpen);
@@ -16793,8 +16825,8 @@ $('#mdStkPop').addEventListener('click', e => {
     return;
   }
   const b = e.target.closest('[data-mdstk]'); if (!b) return;
-  const st = (state.stickers || []).find(x => x.id === b.dataset.mdstk);
-  if (st) sendMoSticker(stkSrc(st));
+  const st = allStickerItems().find(x => x.id === b.dataset.mdstk);
+  if (st) sendMoSticker(st.src);
 });
 $('#moBody').addEventListener('click', e => {
   { const pa = e.target.closest('.mo-pinarrow,[data-mopinall]'); if (pa) { openPinAllPage(pa.getAttribute('data-mopinall') === 'peer' ? 'peer' : 'mine'); return; } }
@@ -19963,7 +19995,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1232h';
+window.__BUILD = '1232i';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
