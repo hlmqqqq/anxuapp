@@ -2765,7 +2765,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230f</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230g</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5867,10 +5867,19 @@ inputEl.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendOwn(); }
 });
 let failCount = 0, failBarT = 0;
+/* 发不出去时点红叹号/提示条：按「谁在黑名单里」说清楚 */
+function failTip() {
+  const s = state.settings;
+  if (s.blockedByMe) return '对方在黑名单里，解除后才能发消息。';
+  if (s.deletedByMe) return '你已删除对方，加回好友才能发消息。';
+  if (s.blockedByPeer) return '消息已发出，但被对方拒收了。';
+  if (s.deletedByPeer) return '对方开启了朋友验证，你还不是他（她）朋友。';
+  return '消息已发出，但被对方拒收了。';
+}
 document.addEventListener('click', e => {
-  if (e.target.closest('.failx')) { try { tipDialog('', '消息已发出，但被对方拒收了。', '确定'); } catch (err) {} return; }
+  if (e.target.closest('.failx')) { try { tipDialog('', failTip(), '确定'); } catch (err) {} return; }
   if (!e.target.closest('#failBar')) return;
-  try { tipDialog('', '消息已发出，但被对方拒收了。', '确定'); } catch (err) {}
+  try { tipDialog('', failTip(), '确定'); } catch (err) {}
 });
 function showFailBar() {
   failCount++;
@@ -5887,7 +5896,7 @@ function rejectIfBlocked(m) {
   if (m) { m.fail = true; m.read = false; }
   try { showFailBar(); } catch (e) {}
   pushRejected(); try { renderChat(true); } catch (e) {}
-  if (s.blockedByMe) { try { toast('你在黑名单里，解除后才能发消息'); } catch (e) {} }
+  if (s.blockedByMe) { try { toast('对方在黑名单里，解除后才能发消息'); } catch (e) {} }
   return true;
 }
 function pushRejected() {   /* 微信里不会逐条插系统提示：只留红叹号 + 顶部黑条 */ }
@@ -14334,7 +14343,8 @@ function blkEntries() {
     cs.forEach(c => {
       const f = c.flags || {};
       const isCur = c.id === activeContactId();
-      const blocked = !!(f.blockedByMe) || (isCur && !!state.settings.blockedByMe);
+      /* 当前这个人以设置里的为准；他把我拉黑不算「我拉黑的人」，不进我的黑名单 */
+      const blocked = isCur ? !!state.settings.blockedByMe : !!f.blockedByMe;
       if (!blocked) return;
       const nm = isCur ? (state.settings.peer && state.settings.peer.name) || c.name : c.name;
       const av = isCur ? (state.settings.peer && state.settings.peer.avatar) || c.avatar : c.avatar;
@@ -19243,7 +19253,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230f';
+window.__BUILD = '1230g';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
