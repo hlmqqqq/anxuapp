@@ -813,7 +813,14 @@ body.ep-open #btnSend{display:none!important}
 
 /* 通讯录页 / 新的朋友 / 申请详情 / 黑名单 / 群聊 */
 .wx-ctwrap{flex:1;display:flex;min-height:0}
-.wx-idx{flex:0 0 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.64rem;color:var(--ink3);letter-spacing:1px;line-height:1.5;padding:4px 0}
+.wx-idx{flex:0 0 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.7rem;color:var(--ink3);letter-spacing:1px;line-height:1.55;padding:6px 0;touch-action:none;-webkit-user-select:none;user-select:none}
+.wx-idx span{display:block;padding:0 1px;transition:transform .12s}
+.wx-idx span.on{color:#07C160;font-weight:700;transform:scale(1.18)}
+.wx-lthdr{position:sticky;top:0;z-index:2;background:var(--bg);padding:9px 16px 4px;letter-spacing:0;font-weight:600}
+.wx-idxbub{position:absolute;right:44px;top:50%;width:52px;height:52px;margin-top:-26px;border-radius:12px;background:rgba(120,120,124,.92);color:#fff;display:grid;place-items:center;font-size:1.5rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s;box-shadow:0 6px 18px rgba(0,0,0,.18);z-index:6}
+.wx-idxbub.on{opacity:1}
+.wx-idxbub:after{content:"";position:absolute;right:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left-color:rgba(120,120,124,.92);border-right:0}
+.wx-ctwrap{position:relative}
 
 .setlist{background:var(--surface);border-radius:12px;overflow:hidden;margin:0 0 10px}
 .setrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 16px;background:var(--surface);font-size:.95rem;text-align:left}
@@ -2655,6 +2662,7 @@ html.cv-doc body{background:transparent}
       <div class="wx-ctwrap">
         <div class="wx-scroll" id="wxContacts"></div>
         <div class="wx-idx" id="wxIdx"></div>
+        <div class="wx-idxbub" id="wxIdxBub"><b>L</b></div>
       </div>
     </div>
     <div class="wx-page" id="wxPage-newfriends">
@@ -2691,7 +2699,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1229c</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230a</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -13960,6 +13968,17 @@ function peerDeleteMe() {
   clearTimeout(peerReaskT);
   peerReaskT = setTimeout(() => { try { if (!isPeerFriend()) peerAskFriend(); } catch (e) {} }, rndInt(8, 20) * 1000);
 }
+/* 汉字拼音首字母表（GB2312 常用字，字符+首字母成对拼接） */
+var PY_PAIRS = '一Y丁D七Q万W丈Z三S上S下X丌J不B与Y丐G丑C专Z且Q丕P世S丘Q丙B业Y丛C东D丝S丞C丢D两L严Y丧S丨G个G丫Y丬Q中Z丰F串C临L丶Z丸W丹D为W主Z丽L举J丿P乃N久J乇T么M义Y之Z乌W乍Z乎H乏F乐L乒P乓P乔Q乖G乘C乙Y乜M九J乞Q也Y习X乡X书S乩J买M乱L乳R乾Q了L予Y争Z事S二E亍C于Y亏K云Y互H亓Q五W井J亘G亚Y些X亟J亠T亡W亢K交J亥H亦Y产C亨H亩M享X京J亭T亮L亲Q亳B亵X人R亻R亿Y什S仁R仂L仃D仄Z仅J仆P仇C仉Z今J介J仍R从C仑L仓C仔Z仕S他T仗Z付F仙X仝T仞R仟Q仡G代D令L以Y仨S仪Y仫M们M仰Y仲Z仳P仵W件J价J任R份F仿F企Q伉K伊Y伍W伎J伏F伐F休X众Z优Y伙H会H伛Y伞S伟W传C伢Y伤S伥C伦L伧C伪W伫Z伯B估G伲N伴B伶L伸S伺C似S伽G佃D但D位W低D住Z佐Z佑Y体T何H佗T佘S余Y佚Y佛F作Z佝G佞N佟T你N佣Y佤W佥Q佧K佩P佬L佯Y佰B佳J佴E佶J佻T佼J佾Y使S侃K侄Z侈C侉K例L侍S侏Z侑Y侔M侗D供G依Y侠X侣L侥J侦Z侧C侨Q侩K侪C侬N侮W侯H侵Q便B促C俄E俅Q俊J俎Z俏Q俐L俑Y俗S俘F俚L俜P保B俞Y俟Q信X俣Y俦C俨Y俩L俪L俭J修X俯F俱J俳P俸F俺A俾B倌G倍B倏S倒D倔J倘T候H倚Y倜T借J倡C倥K倦J倨J倩Q倪N倬Z倭W倮L债Z值Z倾Q偃Y假J偈J偌R偎W偏P偕X做Z停T健J偬Z偶O偷T偻L偾F偿C傀G傅F傈L傍B傣D傥T傧B储C傩N催C傲A傺C傻S像X僖X僚L僦J僧S僬J僭J僮T僳S僵J僻P儆J儇X儋D儒R儡L儿E兀W允Y元Y兄X充C兆Z先X光G克K免M兑D兔T兕S兖Y党D兜D兢J入R全Q八B公G六L兮X兰L共G关G兴X兵B其Q具J典D兹Z养Y兼J兽S冀J冁C冂J内N冈G冉R册C再Z冒M冕M冖M冗R写X军J农N冠G冢Z冤Y冥M冫B冬D冯F冰B冱H冲C决J况K冶Y冷L冻D冼X冽L净J凄Q准Z凇S凉L凋D凌L减J凑C凛L凝N几J凡F凤F凫F凭P凯K凰H凳D凵Q凶X凸T凹A出C击J凼D函H凿Z刀D刁D刂D刃R分F切Q刈Y刊K刍C刎W刑X划H刖Y列L刘L则Z刚G创C初C删S判P刨P利L别B刭J刮G到D刳K制Z刷S券Q刹S刺C刻K刽G刿G剀K剁D剂J剃T削X剌L前Q剐G剑J剔T剖P剜W剞J剡S剥B剧J剩S剪J副F割G剽P剿J劁Q劂J劈P劐H劓Y力L劝Q办B功G加J务W劢M劣L动D助Z努N劫J劬Q劭S励L劲J劳L劾H势S勃B勇Y勉M勋X勐M勒L勖X勘K募M勤Q勰X勹B勺S勾G勿W匀Y包B匆C匈X匍P匏P匐F匕B化H北B匙S匚F匝Z匠J匡K匣X匦G匪F匮K匹P区Q医Y匾B匿N十S千Q卅S升S午W卉H半B华H协X卑B卒Z卓Z单D卖M南N博B卜B卞B卟B占Z卡K卢L卣Y卤L卦G卧W卩J卫W卮Z卯M印Y危W即J却Q卵L卷J卸X卺J卿Q厂C厄E厅T历L厉L压Y厌Y厍S厕C厘L厚H厝C原Y厢X厣Y厥J厦S厨C厩J厮S厶S去Q县X叁S参C又Y叉C及J友Y双S反F发F叔S取Q受S变B叙X叛P叟S叠D口K古G句J另L叨D叩K只Z叫J召Z叭B叮D可K台T叱C史S右Y叵P叶Y号H司S叹T叻L叼D叽J吁X吃C各G吆Y合H吉J吊D同T名M后H吏L吐T向X吒Z吓X吕L吖Y吗M君J吝L吞T吟Y吠F吡B吣Q否F吧B吨D吩F含H听T吭K吮S启Q吱Z吲Y吴W吵C吸X吹C吻W吼H吾W呀Y呃E呆D呈C告G呋F呐N呒W呓Y呔D呕O呖L呗B员Y呙G呛Q呜W呢N呤L呦Y周Z呱G呲C味W呵H呶N呷G呸P呻S呼H命M咀J咂Z咄D咆P咋Z和H咎J咏Y咐F咒Z咔K咕G咖K咙L咚D咛N咝S咣G咤Z咦Y咧L咨Z咩M咪M咫Z咬Y咭J咯G咱Z咳K咴H咸X咻X咽Y咿Y哀A品P哂S哄H哆D哇W哈H哉Z哌P响X哎A哏G哐K哑Y哒D哓X哔B哕H哗H哙K哚D哜J哝N哞M哟Y哥G哦O哧C哨S哩L哪N哭K哮X哲Z哳Z哺B哼H哽G哿G唁Y唆S唇C唉A唏X唐T唑Z唔W唛M唠L唢S唣Z唤H唧J唪F唬H售S唯W唰S唱C唳L唷Y唼S唾T唿H啁Z啃K啄Z商S啉L啊A啐C啕T啖D啜C啡F啤P啥S啦L啧Z啪P啬S啭Z啮N啵B啶D啷L啸X啻C啼T啾J喀K喁Y喂W喃N善S喇L喈J喉H喊H喋D喏N喑Y喔O喘C喙H喜X喝H喟K喧X喱L喳Z喵M喷P喹K喻Y喽L喾K嗄A嗅X嗉S嗌A嗍S嗑K嗒D嗓S嗔C嗖S嗜S嗝G嗟J嗡W嗣S嗤C嗥H嗦S嗨H嗪Q嗫N嗬H嗯N嗲D嗳A嗵T嗷A嗽S嗾S嘀D嘁Q嘈C嘉J嘌P嘎G嘏G嘘X嘛M嘞L嘟D嘣B嘤Y嘧M嘬C嘭P嘱Z嘲C嘴Z嘶S嘹L嘻X嘿H噌C噍J噎Y噔D噗P噘J噙Q噜L噢O噤J器Q噩E噪Z噫Y噬S噱J噶G噻S噼P嚅R嚆H嚎H嚏T嚓C嚣X嚯H嚷R嚼J囊N囔N囗W囚Q四S囝J回H囟X因Y囡N团T囤D囫H园Y困K囱C围W囵L囹L固G国G图T囿Y圃P圄Y圆Y圈Q圉Y圊Q圜H土T圣S在Z圩W圪G圬W圭G圮P圯Y地D圳Z圹K场C圻Q圾J址Z坂B均J坊F坌B坍T坎K坏H坐Z坑K块K坚J坛T坜L坝B坞W坟F坠Z坡P坤K坦T坨T坩G坪P坫D坭N坯P坳A坶M坷K坻C坼C垂C垃L垄L垅L垆L型X垌D垒L垓G垛D垠Y垡F垢G垣Y垤D垦K垧S垩E垫D垭Y垮K垲K垴N垸Y埂G埃A埋M城C埏S埒L埔P埕C埘S埙X埚G埝N域Y埠B埤P埭D埯A埴Z埸Y培P基J埽S堀K堂T堆D堇J堋P堍T堑Q堕D堙Y堞D堠H堡B堤D堪K堰Y堵D塄L塌T塍C塑S塔T塘T塞S塥G填T塬Y塾S墀C墁M境J墅S墉Y墒S墓M墙Q墚L增Z墟X墨M墩D墼J壁B壅Y壑H壕H壤R士S壬R壮Z声S壳K壶H壹Y夂Z处C备B复F夏X夔K夕X外W夙S多D夜Y够G夤Y夥H大D天T太T夫F夭Y央Y夯H失S头T夷Y夸K夹J夺D夼K奁L奂H奄Y奇Q奈N奉F奋F奎K奏Z契Q奔B奕Y奖J套T奘Z奚X奠D奢S奥A女N奴N奶N奸J她T好H妁S如R妃F妄W妆Z妇F妈M妊R妍Y妒D妓J妖Y妗J妙M妞N妣B妤Y妥T妨F妩W妪Y妫G妮N妯Z妲D妹M妻Q妾Q姆M姊Z始S姐J姑G姒S姓X委W姗S姘P姚Y姜J姝S姣J姥L姨Y姬J姹C姻Y姿Z威W娃W娄L娅Y娆R娇J娈L娉P娌L娑S娓W娘N娜N娟J娠S娣D娥E娩M娱Y娲W娴X娶Q娼C婀E婆P婉W婊B婕J婚H婢B婧J婪L婴Y婵C婶S婷T婺W婿X媒M媚M媛Y媪A媲P媳X媵Y媸C媾G嫁J嫂S嫉J嫌X嫒A嫔P嫖P嫘L嫜Z嫠L嫡D嫣Y嫦C嫩N嫫M嫱Q嬉X嬖B嬗S嬲N嬴Y嬷M孀S子Z孑J孓J孔K孕Y字Z存C孙S孚F孛B孜Z孝X孟M孢B季J孤G孥N学X孩H孪L孬N孰S孱C孳Z孵F孺R孽N宀M宁N它T宄G宅Z宇Y守S安A宋S完W宏H宓M宕D宗Z官G宙Z定D宛W宜Y宝B实S宠C审S客K宣X室S宥Y宦H宪X宫G宰Z害H宴Y宵X家J宸C容R宽K宾B宿S寂J寄J寅Y密M寇K富F寐M寒H寓Y寝Q寞M察C寡G寤W寥L寨Z寮L寰H寸C对D寺S寻X导D寿S封F射S将J尉W尊Z小X少S尔E尕G尖J尘C尚S尜G尝C尢Y尤Y尥L尧Y尬G就J尴G尸S尹Y尺C尻K尼N尽J尾W尿N局J屁P层C居J屈Q屉T届J屋W屎S屏P屐J屑X展Z屙E属S屠T屡L屣X履L屦J屮C屯T山S屹Y屺Q屿Y岁S岂Q岈Y岌J岍Q岐Q岑C岔C岖Q岗G岘X岙A岚L岛D岜B岢K岣G岩Y岫X岬J岭L岱D岳Y岵H岷M岸A岽D岿K峁M峄Y峋X峒D峙Z峡X峤J峥Z峦L峨E峪Y峭Q峰F峻J崂L崃L崆K崇C崎Q崔C崖Y崛J崞G崤X崦Y崧S崩B崭Z崮G崴W崽Z崾Y嵇J嵊S嵋M嵌Q嵘R嵛Y嵝L嵩S嵫Z嵬W嵯C嵴J嶂Z嶙L嶝D嶷Y巅D巍W巛C川C州Z巡X巢C工G左Z巧Q巨J巩G巫W差C巯Q己J已Y巳S巴B巷X巽X巾J币B市S布B帅S帆F师S希X帏W帐Z帑T帔P帕P帖T帘L帙Z帚Z帛B帜Z帝D带D帧Z席X帮B帱C帷W常C帻Z帼G帽M幂M幄W幅F幌H幔M幕M幛Z幞F幡F幢C干G平P年N并B幸X幺Y幻H幼Y幽Y广G庀P庄Z庆Q庇B床C庋G序X庐L庑W库K应Y底D庖P店D庙M庚G府F庞P废F庠X庥X度D座Z庭T庳B庵A庶S康K庸Y庹T庾Y廉L廊L廑J廒A廓K廖L廛C廨X廪L廴Y延Y廷T建J廾G廿N开K弁B异Y弃Q弄N弈Y弊B弋Y式S弑S弓G引Y弗F弘H弛C弟D张Z弥M弦X弧H弩N弪J弭M弯W弱R弹D强Q弼B彀G彐J归G当D录L彖T彗H彘Z彝Y彡S形X彤T彦Y彩C彪B彬B彭P彰Z影Y彳C彷P役Y彻C彼B往W征Z徂C径J待D徇X很H徉Y徊H律L後H徐X徒T徕L得D徘P徙X徜C御Y徨H循X徭Y微W徵Z德D徼J徽H心X忄X必B忆Y忉D忌J忍R忏C忐T忑T忒T忖C志Z忘W忙M忝T忠Z忡C忤W忧Y忪S快K忭B忮Z忱C念N忸N忻X忽H忾K忿F怀H态T怂S怃W怄O怅C怆C怊C怍Z怎Z怏Y怒N怔Z怕P怖B怙H怛D怜L思S怠D怡Y急J怦P性X怨Y怩N怪G怫F怯Q怵C总Z怼D怿Y恁N恂X恃S恋L恍H恐K恒H恕S恙Y恚H恝J恢H恣Z恤X恧N恨H恩E恪K恫D恬T恭G息X恰Q恳K恶E恸T恹Y恺K恻C恼N恽Y恿Y悃K悄Q悉X悌T悍H悒Y悔H悖B悚S悛Q悝K悟W悠Y患H悦Y您N悫Q悬X悭Q悯M悱F悲B悴C悸J悻X悼D情Q惆C惊J惋W惑H惕T惘W惚H惜X惝C惟W惠H惦D惧J惨C惩C惫B惬Q惭C惮D惯G惰D想X惴Z惶H惹R惺X愀Q愁C愆Q愈Y愉Y愍M愎B意Y愕E愚Y感G愠Y愣L愤F愦K愧K愫S愿Y慈C慊Q慌H慎S慑S慕M慝T慢M慧H慨K慰W慵Y慷K憋B憎Z憔Q憝D憧C憨H憩Q憬J憷C憾H懂D懈X懊A懋M懑M懒L懔L懦N懵M懿Y戆G戈G戊W戋J戌X戍S戎R戏X成C我W戒J戕Q或H戗Q战Z戚Q戛J戟J戡K戢J戤G戥D截J戬J戮L戳C戴D户H戽H戾L房F所S扁B扃J扇S扈H扉F手S扌S才C扎Z扑P扒B打D扔R托T扛K扣K扦Q执Z扩K扪M扫S扬Y扭N扮B扯C扰R扳B扶F批P扼E找Z承C技J抄C抉J把B抑Y抒S抓Z投T抖D抗K折Z抚F抛P抟T抠K抡L抢Q护H报B抨P披P抬T抱B抵D抹M抻C押Y抽C抿M拂F拄Z担D拆C拇M拈N拉L拊F拌B拍P拎L拐G拒J拓T拔B拖T拗A拘J拙Z拚P招Z拜B拟N拢L拣J拥Y拦L拧N拨B择Z括K拭S拮J拯Z拱G拳Q拴S拶Z拷K拼P拽Z拾S拿N持C挂G指Z挈Q按A挎K挑T挖W挚Z挛L挝W挞T挟X挠N挡D挢J挣Z挤J挥H挨A挪N挫C振Z挲S挹Y挺T挽W捂W捃J捅T捆K捉Z捋L捌B捍H捎S捏N捐J捕B捞L损S捡J换H捣D捧P捩L捭B据J捱A捶C捷J捺N捻N掀X掂D掇D授S掉D掊P掌Z掎J掏T掐Q排P掖Y掘J掠L探T掣C接J控K推T掩Y措C掬J掭T掮Q掰B掳L掴G掷Z掸D掺C掼G掾Y揄Y揆K揉R揍Z揎X描M提T插C揖Y揞A揠Y握W揣C揩K揪J揭J揲D援Y揶Y揸Z揽L揿Q搀C搁G搂L搅J搋C搌Z搏B搐C搓C搔S搛J搜S搞G搠S搡S搦N搪T搬B搭D搴Q携X搽C搿G摁E摄S摅S摆B摇Y摈B摊T摒B摔S摘Z摞L摧C摩M摭Z摸M摹M摺Z撂L撄Y撅J撇P撑C撒S撕S撖H撙Z撞Z撤C撩L撬Q播B撮C撰Z撵N撷X撸L撺C撼H擀G擂L擅S操C擎Q擐H擒Q擗P擘B擞S擢Z擤X擦C攀P攉H攒Z攘R攥Z攫J攮N支Z攴P攵P收S攸Y改G攻G放F政Z故G效X敉M敌D敏M救J敕C敖A教J敛L敝B敞C敢G散S敦D敫J敬J数S敲Q整Z敷F文W斋Z斌B斐F斑B斓L斗D料L斛H斜X斟Z斡W斤J斥C斧F斩Z斫Z断D斯S新X方F於Y施S旁P旃Z旄M旅L旆P旋X旌J旎N族Z旒L旖Y旗Q无W既J日R旦D旧J旨Z早Z旬X旭X旮G旯L旰G旱H时S旷K旺W昀Y昂A昃Z昆K昊H昌C明M昏H易Y昔X昕X昙T昝Z星X映Y春C昧M昨Z昭Z是S昱Y昴M昵N昶C昼Z显X晁C晃H晋J晌S晏Y晒S晓X晔Y晕Y晖H晗H晚W晟C晡B晤W晦H晨C普P景J晰X晴Q晶J晷G智Z晾L暂Z暄X暇X暌K暑S暖N暗A暝M暧A暨J暮M暴B暹X暾T曙S曛X曜Y曝P曦X曩N曰Y曲Q曳Y更G曷H曹C曼M曾C替T最Z月Y有Y朊R朋P服F朐Q朔S朕Z朗L望W朝C期Q朦M木M未W末M本B札Z术S朱Z朴P朵D机J朽X杀S杂Z权Q杆G杈C杉S杌W李L杏X材C村C杓B杖Z杜D杞Q束S杠G条T来L杨Y杩M杪M杭H杯B杰J杲G杳Y杵C杷P杼Z松S板B极J构G枇P枉W枋F析X枕Z林L枘R枚M果G枝Z枞C枢S枣Z枥L枧J枨C枪Q枫F枭X枯K枰P枳Z枵X架J枷J枸G柁D柃L柄B柏B某M柑G柒Q染R柔R柘Z柙X柚Y柜G柝T柞Z柠N柢D查C柩J柬J柯K柰N柱Z柳L柴C柽C柿S栀Z栅Z标B栈Z栉Z栊L栋D栌L栎L栏L树S栓S栖Q栗L栝G校X栩X株Z栲K栳L样Y核H根G格G栽Z栾L桀J桁H桂G桃T桄G桅W框K案A桉A桊J桌Z桎Z桐T桑S桓H桔J桕J桠Y桡R桢Z档D桤Q桥Q桦H桧G桨J桩Z桫S桴F桶T桷J梁L梃T梅M梆B梏G梓Z梗G梢S梦M梧W梨L梭S梯T械X梳S梵F检J棂L棉M棋Q棍G棒B棕Z棘J棚P棠T棣D森S棰C棱L棵K棹Z棺G棼F椁G椅Y椋L植Z椎C椐J椒J椟D椠Q椤L椭T椰Y椴D椹S椽C椿C楂Z楔X楗J楚C楝L楞L楠N楣M楦X楫J楮C楱Z楷K楸Q楹Y楼L榀P概G榄L榆Y榇C榈L榉J榍X榔L榕R榘J榛Z榜B榧F榨Z榫S榭X榱C榴L榷Q榻T槁G槊S槌C槎C槐H槔G槛K槟B槠Z槭Q槲H槽C槿J樊F樗C樘T樟Z模M樨X横H樯Q樱Y樵Q樽Z樾Y橄G橇Q橐T橘J橙C橛J橡X橥Z橱C橹L橼Y檀T檄X檎Q檐Y檑L檗B檠Q檩L檫C檬M欠Q次C欢H欣X欤Y欧O欲Y欷X欹Y欺Q款K歃S歆X歇X歉Q歌G歙S止Z正Z此C步B武W歧Q歪W歹D死S歼J殁M殂C殃Y殄T殆D殇S殉X殊S残C殍P殒Y殓L殖Z殚D殛J殡B殪Y殳S殴O段D殷Y殿D毁H毂G毅Y毋W母M每M毒D毓Y比B毕B毖B毗P毙B毛M毡Z毪M毫H毯T毳C毵S毹S毽J氅C氆P氇L氍Q氏S氐D民M氓M气Q氕P氖N氘D氙X氚C氛F氟F氡D氢Q氤Y氦H氧Y氨A氩Y氪K氮D氯L氰Q氲Y水S氵S永Y氽T汀T汁Z求Q汆C汇H汉H汊C汐X汔Q汕S汗H汛X汜S汝R汞G江J池C污W汤T汨M汩G汪W汰T汲J汴B汶W汹X汽Q汾F沁Q沂Y沃W沅Y沆H沈S沉C沌D沏Q沐M沓D沔M沙S沛P沟G没M沣F沤O沥L沦L沧C沩W沪H沫M沭S沮J沱T沲T河H沸F油Y治Z沼Z沽G沾Z沿Y泄X泅Q泉Q泊P泌M泐L泓H泔G法F泖M泗S泛F泞N泠L泡P波B泣Q泥N注Z泪L泫X泮P泯M泰T泱Y泳Y泵B泶X泷L泸L泺L泻X泼P泽Z泾J洁J洄H洇Y洋Y洌L洎J洒S洗X洙Z洚J洛L洞D津J洧W洪H洫X洮T洱E洲Z洳R洵X洹H活H洼W洽Q派P流L浃J浅Q浆J浇J浈Z浊Z测C浍H济J浏L浑H浒H浓N浔X浙Z浚J浜B浞Z浠X浣H浦P浩H浪L浮F浯W浴Y海H浸J浼M涂T涅N消X涉S涌Y涎X涑S涓J涔C涕T涛T涝L涞L涟L涠W涡W涣H涤D润R涧J涨Z涩S涪F涫G涮S涯Y液Y涵H涸H涿Z淀D淄Z淅X淆X淇Q淋L淌T淑S淖N淘T淙C淝F淞S淠P淡D淤Y淦G淫Y淬C淮H深S淳C混H淹Y添T淼M清Q渊Y渌L渍Z渎D渐J渑M渔Y渖S渗S渚Z渝Y渠Q渡D渣Z渤B渥W温W渫X渭W港G渲X渴K游Y渺M湃P湄M湍T湎M湓P湔J湖H湘X湛Z湟H湫J湮Y湾W湿S溃K溅J溆X溉G溏T源Y溘K溜L溟M溢Y溥P溧L溪X溯S溱Q溲S溴X溶R溷H溺N溻T溽R滁C滂P滇D滋Z滏F滑H滓Z滔T滕T滗B滚G滞Z滟Y滠S满M滢Y滤L滥L滦L滨B滩T滴D滹H漂P漆Q漉L漏L漓L演Y漕C漠M漤L漩X漪Y漫M漭M漯L漱S漳Z漶H漾Y潆Y潇X潋L潍W潘P潜Q潞L潢H潦L潭T潮C潲S潴Z潸S潺C潼T澄C澈C澉G澌S澍S澎P澜L澡Z澧L澳A澶C澹D激J濂L濉S濑L濒B濞B濠H濡R濮P濯Z瀑P瀚H瀛Y瀣X瀵F瀹Y灌G灏H灞B火H灬B灭M灯D灰H灵L灶Z灸J灼Z灾Z灿C炀Y炅J炉L炊C炎Y炒C炔Q炕K炖D炙Z炜W炝Q炫X炬J炭T炮P炯J炱T炳B炷Z炸Z点D炻S炼L炽C烀H烁S烂L烃T烈L烊Y烘H烙L烛Z烟Y烤K烦F烧S烨Y烩H烫T烬J热R烯X烷W烹P烽F焉Y焊H焐W焓H焕H焖M焘D焙B焚F焦J焯C焰Y焱Y然R煅D煊X煌H煎J煜Y煞S煤M煦X照Z煨W煮Z煲B煳H煸B煺T煽S熄X熊X熏X熔R熘L熙X熟S熠Y熨Y熬A熳M熵S熹X燃R燎L燔F燕Y燠Y燥Z燧S燮X燹X爆B爝J爨C爪Z爬P爰Y爱A爵J父F爷Y爸B爹D爻Y爽S爿P片P版B牌P牍D牒D牖Y牙Y牛N牝P牟M牡M牢L牦M牧M物W牮J牯G牲S牵Q特T牺X牾W牿G犀X犁L犄J犊D犋J犍J犏P犒K犟J犬Q犭Q犯F犰Q犴A状Z犷G犸M犹Y狁Y狂K狃N狄D狈B狍P狎X狐H狒F狗G狙J狞N狠H狡J狨R狩S独D狭X狮S狯K狰Z狱Y狲S狳Y狴B狷J狸L狺Y狻S狼L猁L猃X猊N猎L猓G猕M猖C猗Y猛M猜C猝C猞S猡L猢H猥W猩X猪Z猫M猬W献X猱N猴H猷Y猸M猹C猾H猿Y獍J獐Z獒A獗J獠L獬X獭T獯X獾H玄X率L玉Y王W玎D玑J玖J玛M玟W玢B玩W玫M玮W环H现X玲L玳D玷D玺X玻B珀P珂K珈J珉M珊S珍Z珏J珐F珑L珙G珞L珠Z珥E珧Y珩H班B珲H球Q琅L理L琉L琊Y琏L琐S琚J琛C琢Z琥H琦Q琨K琪Q琬W琮C琰Y琳L琴Q琵P琶P琼Q瑁M瑕X瑗Y瑙N瑚H瑛Y瑜Y瑞R瑟S瑭T瑰G瑶Y瑷A瑾J璀C璁C璃L璇X璋Z璎Y璐L璜H璞P璧B璨C璩Q璺W瓒Z瓜G瓞D瓠H瓢P瓣B瓤R瓦W瓮W瓯O瓴L瓶P瓷C瓿B甄Z甍M甏B甑Z甓P甘G甙D甚S甜T生S甥S用Y甩S甫F甬Y甭B甯N田T由Y甲J申S电D男N甸D町T画H甾Z畀B畅C畈F畋T界J畎Q畏W畔P留L畚B畛Z畜C略L畦Q番F畲S畴C畸J畹W畿J疃T疆J疋P疏S疑Y疒N疔D疖J疗L疙G疚J疝S疟N疠L疡Y疣Y疤B疥J疫Y疬L疮C疯F疰Z疱P疲P疳G疴K疵C疸D疹Z疼T疽J疾J痂J痃X痄Z病B症Z痈Y痉J痊Q痍Y痒Y痔Z痕H痖Y痘D痛T痞P痢L痣Z痤C痦W痧S痨L痪H痫X痰T痱F痴C痹B痼G痿W瘀Y瘁C瘃Z瘅D瘊H瘌L瘐Y瘕J瘗Y瘘L瘙S瘛C瘟W瘠J瘢B瘤L瘥C瘦S瘩D瘪B瘫T瘭B瘰L瘳C瘴Z瘵Z瘸Q瘼M瘾Y瘿Y癀H癃L癌A癍B癔Y癖P癜D癞L癣X癫D癯Q癸G登D白B百B皂Z的D皆J皇H皈G皋G皎J皑A皓H皖W皙X皤P皮P皱Z皲J皴C皿M盂Y盅Z盆P盈Y益Y盍H盎A盏Z盐Y监J盒H盔K盖G盗D盘P盛S盟M盥G目M盯D盱X盲M直Z相X盹D盼P盾D省S眄M眇M眈D眉M看K眍K眙Y眚S真Z眠M眢Y眦Z眨Z眩X眭S眯M眵C眶K眷J眸M眺T眼Y着Z睁Z睃S睇D睐L睑J睚Y睛J睡S睢S督D睥P睦M睨N睫J睬C睹D睽K睾G睿R瞀M瞄M瞅C瞌K瞍S瞎X瞑M瞒M瞟P瞠C瞢M瞥P瞧Q瞩Z瞪D瞬S瞰K瞳T瞵L瞻Z瞽G瞿Q矍J矗C矛M矜J矢S矣Y知Z矧S矩J矫J矬C短D矮A石S矶J矸G矽X矾F矿K砀D码M砂S砉H砌Q砍K砑Y砒P研Y砖Z砗C砘D砚Y砜F砝F砟Z砣T砥D砦Z砧Z砩F砬L砭B砰P破P砷S砸Z砹A砺L砻L砼T砾L础C硅G硇N硌G硎X硐D硒X硕S硖X硗Q硝X硪W硫L硬Y硭M确Q硷J硼P碇D碉D碌L碍A碎S碑B碓D碗W碘D碚B碛Q碜C碟D碡D碣J碥B碧B碰P碱J碲D碳T碴C碹X碾N磁C磅B磉S磊L磋C磐P磔Z磕K磙G磨M磬Q磲Q磴D磷L磺H礁J礅D礓J礞M礤C礴B示S礻S礼L社S祀S祁Q祆X祈Q祉Z祓F祖Z祗Z祚Z祛Q祜H祝Z神S祟S祠C祢M祥X祧T票P祭J祯Z祷D祸H祺Q禀B禁J禄L禅C禊X福F禚Z禧X禳R禹Y禺Y离L禽Q禾H秀X私S秃T秆G秉B秋Q种Z科K秒M秕B秘M租Z秣M秤C秦Q秧Y秩Z秫S秭Z积J称C秸J移Y秽H稀X稂L稃F稆L程C稍S税S稔R稗B稚Z稞K稠C稣S稳W稷J稹Z稻D稼J稽J稿G穆M穑S穗S穰R穴X究J穷Q穸X穹Q空K穿C窀Z突T窃Q窄Z窆B窈Y窍Q窑Y窒Z窕T窖J窗C窘J窜C窝W窟K窠K窥K窦D窨X窬Y窭J窳Y窿L立L竖S站Z竞J竟J章Z竣J童T竦S竭J端D竹Z竺Z竽Y竿G笃D笄J笆B笈J笊Z笋S笏H笑X笔B笕J笙S笛D笞C笠L笤T笥S符F笨B笪D笫Z第D笮Z笱G笳J笸P笺J笼L笾B筅X筇Q等D筋J筌Q筏F筐K筑Z筒T答D策C筘K筚B筛S筝Z筠Y筢P筮S筱X筲S筵Y筷K筹C筻G签Q简J箅B箍G箐Q箔B箕J算S箜K箝Q管G箢Y箦Z箧Q箨T箩L箪D箫X箬R箭J箱X箴Z箸Z篁H篆Z篇P篌H篑K篓L篙G篚F篝G篡C篥L篦B篪C篮L篱L篷P篼D篾M簇C簋G簌S簏L簖D簟D簦D簧H簪Z簸B簿B籀Z籁L籍J米M籴D类L籼X籽Z粉F粑B粒L粕P粗C粘Z粜T粝L粞X粟S粢Z粤Y粥Z粪F粮L粱L粲C粳J粹C粼L粽Z精J糁S糅R糇H糈X糊H糌Z糍C糕G糖T糗Q糙C糜M糟Z糠K糨J糯N糸M系X紊W素S索S紧J紫Z累L絮X絷Z綦Q綮Q縻M繁F繇Y纂Z纛D纟S纠J纡Y红H纣Z纤X纥G约Y级J纨W纩K纪J纫R纬W纭Y纯C纰P纱S纲G纳N纵Z纶L纷F纸Z纹W纺F纽N纾S线X绀G绁X绂F练L组Z绅S细X织Z终Z绉Z绊B绋F绌C绍S绎Y经J绐D绑B绒R结J绔K绕R绗H绘H给G绚X绛J络L绝J绞J统T绠G绡X绢J绣X绥S绦T继J绨T绩J绪X绫L续X绮Q绯F绰C绱S绲G绳S维W绵M绶S绷B绸C绺L绻Q综Z绽Z绾W绿L缀Z缁Z缂K缃X缄J缅M缆L缇T缈M缉J缋H缌S缍D缎D缏B缑G缒Z缓H缔D缕L编B缗M缘Y缙J缚F缛R缜Z缝F缟G缠C缡L缢Y缣J缤B缥P缦M缧L缨Y缩S缪M缫S缬X缭L缮S缯Z缰J缱Q缲Q缳H缴J缵Z缶F缸G缺Q罂Y罄Q罅X罐G网W罔W罕H罗L罘F罚F罟G罡G罢B罨Y罩Z罪Z置Z罱L署S罴P罹L罾Z羁J羊Y羌Q美M羔G羚L羝D羞X羟Q羡X群Q羧S羯J羰T羲X羸L羹G羼C羽Y羿Y翁W翅C翊Y翌Y翎L翔X翕X翘Q翟D翠C翡F翥Z翦J翩P翮H翰H翱A翳Y翻F翼Y耀Y老L考K耄M者Z耆Q耋D而E耍S耐N耒L耔Z耕G耖C耗H耘Y耙B耜S耠H耢L耥T耦O耧L耨N耩J耪P耱M耳E耵D耶Y耷D耸S耻C耽D耿G聂N聃D聆L聊L聋L职Z聍N聒G联L聘P聚J聩K聪C聱A聿Y肀Y肃S肄Y肆S肇Z肉R肋L肌J肓H肖X肘Z肚D肛G肜R肝G肟W肠C股G肢Z肤F肥F肩J肪F肫Z肭N肮A肯K肱G育Y肴Y肷Q肺F肼J肽T肾S肿Z胀Z胁X胂S胃W胄Z胆D背B胍G胎T胖P胗Z胙Z胚P胛J胜S胝Z胞B胡H胤Y胥X胧L胨D胩K胪L胫J胬N胭Y胯K胰Y胱G胲H胳G胴D胶J胸X胺A胼P能N脂Z脆C脉M脊J脍K脎S脏Z脐Q脑N脒M脓N脔L脖B脘W脚J脞C脬P脯P脱T脲N脶L脸L脾P腆T腈J腊L腋Y腌Y腐F腑F腓F腔Q腕W腙Z腚D腠C腥X腧S腩N腭E腮S腰Y腱J腴Y腹F腺X腻N腼M腽W腾T腿T膀B膂L膈G膊B膏G膑B膘B膛T膜M膝X膣Z膦L膨P膪C膳S膺Y膻S臀T臁L臂B臃Y臆Y臊S臌G臣C臧Z自Z臬N臭C至Z致Z臻Z臼J臾Y舀Y舁Y舂C舄X舅J舆Y舌S舍S舐S舒S舔T舛C舜S舞W舟Z舡C舢S舣Y舨B航H舫F般B舭B舯Z舰J舱C舳Z舴Z舵D舶B舷X舸G船C舻L舾X艄S艇T艉W艋M艏S艘S艚C艟C艨M艮G良L艰J色S艳Y艴F艹C艺Y艽J艾A艿N节J芄W芈M芊Q芋Y芍S芎Q芏D芑Q芒M芗X芘P芙F芜W芝Z芟S芡Q芤K芥J芦L芨J芩Q芪Q芫Y芬F芭B芮R芯X芰J花H芳F芴W芷Z芸Y芹Q芽Y芾F苁C苄B苇W苈L苊E苋X苌C苍C苎Z苏S苑Y苒R苓L苔T苕S苗M苘Q苛K苜M苞B苟G苠M苡Y苣J苤P若R苦K苫S苯B英Y苴J苷G苹P苻F茁Z茂M范F茄J茅M茆M茇B茈C茉M茌C茎J茏L茑N茔Y茕Q茗M茚Y茛G茜Q茧J茨C茫M茬C茭J茯F茱Z茳J茴H茵Y茶C茸R茹R茺C茼T荀X荃Q荆J荇X草C荏R荐J荑T荒H荔L荚J荛R荜B荞Q荟H荠J荡D荣R荤H荥X荦L荧Y荨X荩J荪S荫Y荬M荭H荮Z药Y荷H荸B荻D荼T荽S莅L莆P莉L莎S莒J莓M莘S莛T莜Y莞G莠Y莨L莩F莪E莫M莰K莱L莲L莳S莴W莶X获H莸Y莹Y莺Y莼C莽M菀W菁J菅J菇G菊J菌J菏H菔F菖C菘S菜C菝B菟T菠B菡H菥X菩P菪D菰G菱L菲F菸Y菹J菽S萁Q萃C萄T萆B萋Q萌M萍P萎W萏D萑H萘N萜T萝L萤Y营Y萦Y萧X萨S萱X萸Y萼E落L葆B葑F著Z葙X葚R葛G葜Q葡P董D葩P葫H葬Z葭J葱C葳W葵K葶T葸X葺Q蒂D蒇C蒈K蒉K蒋J蒌L蒎P蒗L蒙M蒜S蒡B蒯K蒲P蒴S蒸Z蒹J蒺J蒽E蒿H蓁Z蓄X蓉R蓊W蓍S蓐R蓑S蓓B蓖B蓝L蓟J蓠L蓣Y蓥Y蓦M蓬P蓰X蓼L蓿X蔌S蔑M蔓M蔗Z蔚W蔟C蔡C蔫N蔬S蔷Q蔸D蔹L蔺L蔻K蔼A蔽B蕃F蕈X蕉J蕊R蕖Q蕙H蕞Z蕤R蕨J蕲Q蕴Y蕹W蕺J蕻H蕾L薄B薅H薇W薏Y薛X薜B薤X薨H薪X薮S薯S薰X薷R薹T藁G藉J藏C藐M藓X藕O藜L藤T藩F藻Z藿H蘅H蘑M蘖N蘧Q蘩F蘸Z蘼M虍H虎H虏L虐N虑L虔Q虚X虞Y虢G虫C虬Q虮J虱S虹H虺H虻M虼G虽S虾X虿C蚀S蚁Y蚂M蚊W蚋R蚌B蚍P蚓Y蚕C蚜Y蚝H蚣G蚤Z蚧J蚨F蚩C蚪D蚬X蚯Q蚰Y蚱Z蚴Y蚵H蚶H蚺R蛀Z蛄G蛆Q蛇S蛉L蛊G蛋D蛎L蛏C蛐Q蛑M蛔H蛘Y蛙W蛛Z蛞K蛟J蛤H蛩Q蛭Z蛮M蛰Z蛱J蛲N蛳S蛴Q蛸S蛹Y蛾E蜀S蜂F蜃S蜇Z蜈W蜉F蜊L蜍C蜒Y蜓T蜕T蜗W蜘Z蜚F蜜M蜞Q蜡L蜢M蜣Q蜥X蜩T蜮Y蜱P蜴Y蜷Q蜻Q蜾G蜿W蝇Y蝈G蝉C蝌K蝎X蝓Y蝗H蝙B蝠F蝣Y蝤Q蝥M蝮F蝰K蝴H蝶D蝻N蝼L蝽C蝾R螂L螃P螅X螈Y螋S融R螓Q螗T螟M螨M螫S螬C螭C螯A螳T螵P螺L螽Z蟀S蟆M蟊M蟋X蟑Z蟒M蟓X蟛P蟠P蟥H蟪H蟮S蟹X蟾C蠃L蠊L蠓M蠕R蠖H蠛M蠡L蠢C蠲J蠹D蠼Q血X衄N衅X行X衍Y衔X街J衙Y衡H衢Q衣Y衤Y补B表B衩C衫S衬C衮G衰S衲N衷Z衽R衾Q衿J袁Y袂M袄A袅N袈J袋D袍P袒T袖X袜W袢P袤M被B袭X袱F袷J袼G裁C裂L装Z裆D裉K裎C裒P裔Y裕Y裘Q裙Q裟S裢L裣L裤K裥J裨B裰D裱B裳S裴P裸L裹G裼T裾J褂G褊B褐H褒B褓B褙B褚C褛L褡D褥R褪T褫C褰Q褴L褶Z襁Q襄X襞B襟J襦R襻P西X要Y覃T覆F见J观G规G觅M视S觇C览L觉J觊J觋X觌D觎Y觏G觐J觑Q角J觖J觚G觜Z觞S解J觥G触C觫S觯Z觳H言Y訇H訾Z詈L詹Z誉Y誊T誓S謇J謦Q警J譬P讠Y计J订D讣F认R讥J讦J讧H讨T让R讪S讫Q训X议Y讯X记J讲J讳H讴O讵J讶Y讷N许X讹E论L讼S讽F设S访F诀J证Z诂G诃H评P诅Z识S诈Z诉S诊Z诋D诌Z词C诎Q诏Z译Y诒Y诓K诔L试S诖G诗S诘J诙H诚C诛Z诜S话H诞D诟G诠Q诡G询X诣Y诤Z该G详X诧C诨H诩X诫J诬W语Y诮Q误W诰G诱Y诲H诳K说S诵S诶E请Q诸Z诹Z诺N读D诼Z诽F课K诿W谀Y谁S谂S调D谄C谅L谆Z谇S谈T谊Y谋M谌C谍D谎H谏J谐X谑X谒Y谓W谔E谕Y谖X谗C谘Z谙A谚Y谛D谜M谝P谟M谠D谡S谢X谣Y谤B谥S谦Q谧M谨J谩M谪Z谫J谬M谭T谮Z谯Q谰L谱P谲J谳Y谴Q谵Z谶C谷G豁H豆D豇J豉S豌W豕S豚T象X豢H豪H豫Y豳B豸Z豹B豺C貂D貅X貉H貊M貌M貔P貘M贝B贞Z负F贡G财C责Z贤X败B账Z货H质Z贩F贪T贫P贬B购G贮Z贯G贰E贱J贲B贳S贴T贵G贶K贷D贸M费F贺H贻Y贼Z贽Z贾J贿H赀Z赁L赂L赃Z资Z赅G赆J赇Q赈Z赉L赊S赋F赌D赍J赎S赏S赐C赓G赔P赕D赖L赘Z赙F赚Z赛S赜Z赝Y赞Z赠Z赡S赢Y赣G赤C赦S赧N赫H赭Z走Z赳J赴F赵Z赶G起Q趁C趄J超C越Y趋Q趑Z趔L趟T趣Q趱Z足Z趴P趵B趸D趺F趼J趾Z趿T跃Y跄Q跆T跋B跌D跎T跏J跑P跖Z跗F跚S跛B距J跞L跟G跣X跤J跨K跪G跫Q跬K路L跳T践J跷Q跸B跹X跺D跻J跽J踅X踉L踊Y踌C踏T踔C踝H踞J踟C踢T踣B踩C踪Z踬Z踮D踯Z踱D踵Z踹C踺J踽J蹀D蹁P蹂R蹄T蹇J蹈D蹉C蹊Q蹋T蹑N蹒P蹙C蹦B蹩B蹬D蹭C蹯F蹰C蹲D蹴C蹶J蹼P蹿C躁Z躅Z躇C躏L躐L躔C躜Z躞X身S躬G躯Q躲D躺T軎W车C轧Y轨G轩X轫R转Z轭E轮L软R轰H轱G轲K轳L轴Z轵Z轶Y轷H轸Z轹L轺Y轻Q轼S载Z轾Z轿J辁Q辂L较J辄Z辅F辆L辇N辈B辉H辊G辋W辍C辎Z辏C辐F辑J输S辔P辕Y辖X辗N辘L辙Z辚L辛X辜G辞C辟P辣L辨B辩B辫B辰C辱R辶C边B辽L达D迁Q迂Y迄Q迅X过G迈M迎Y运Y近J迓Y返F迕W还H这Z进J远Y违W连L迟C迢T迤Y迥J迦J迨D迩E迪D迫P迭D迮Z述S迳J迷M迸B迹J追Z退T送S适S逃T逄P逅H逆N选X逊X逋B逍X透T逐Z逑Q递D途T逖T逗D通T逛G逝S逞C速S造Z逡Q逢F逦L逭H逮D逯L逵K逶W逸Y逻L逼B逾Y遁D遂S遄C遇Y遍B遏E遐X遑H遒Q道D遗Y遘G遛L遢T遣Q遥Y遨A遭Z遮Z遴L遵Z遽J避B邀Y邂X邃S邈M邋L邑Y邓D邕Y邗H邙M邛Q邝K邡F邢X那N邦B邪X邬W邮Y邯H邰T邱Q邳P邴B邵S邶B邸D邹Z邺Y邻L邾Z郁Y郄Q郅Z郇H郊J郎L郏J郐K郑Z郓Y郗X郛F郜G郝H郡J郢Y郦L郧Y部B郫P郭G郯T郴C郸D都D郾Y鄂E鄄J鄙B鄞Y鄢Y鄣Z鄯S鄱P鄹Z酃L酆F酉Y酊D酋Q酌Z配P酎Z酏Y酐G酒J酗X酚F酝Y酞T酡T酢C酣H酤G酥S酩M酪L酬C酮T酯Z酰X酱J酲C酴T酵J酶M酷K酸S酹L酽Y酾S酿N醅P醇C醉Z醋C醌K醍T醐H醑X醒X醚M醛Q醢H醣T醪L醭B醮J醯X醴L醵J醺X采C釉Y释S里L重Z野Y量L金J釜F鉴J銎Q銮L鋈W錾Z鍪M鎏L鏊A鏖A鐾B鑫X钅J钆G钇Y针Z钉D钊Z钋P钌L钍T钎Q钏C钐S钒F钓D钔M钕N钗C钙G钚B钛T钜J钝D钞C钟Z钠N钡B钢G钣B钤Q钥Y钦Q钧J钨W钩G钪K钫F钬H钭T钮N钯B钰Y钱Q钲Z钳Q钴G钵B钶K钷P钸B钹B钺Y钻Z钼M钽T钾J钿D铀Y铁T铂B铃L铄S铅Q铆M铈S铉X铊T铋B铌N铍P铎D铐K铑L铒E铕Y铖C铗J铘Y铙N铛D铜T铝L铞D铟Y铠K铡Z铢Z铣X铤D铥D铧H铨Q铩S铪H铫D铬G铭M铮Z铯S铰J铱Y铲C铳C铴T铵A银Y铷R铸Z铹L铺P铼L铽T链L铿K销X锁S锂L锃Z锄C锅G锆G锇E锈X锉C锊L锋F锌X锍L锎K锏J锐R锑T锒L锓Q锔J锕A锖Q锗Z锘N错C锚M锛B锝D锞K锟K锡X锢G锣L锤C锥Z锦J锨X锩J锪H锫P锬T锭D键J锯J锰M锱Z锲Q锴K锵Q锶S锷E锸C锹Q锺Z锻D锼S锾H锿A镀D镁M镂L镄F镅M镆M镇Z镉G镊N镌J镍N镎N镏L镐G镑B镒Y镓J镔B镖B镗T镘M镙L镛Y镜J镝D镞Z镟X镡C镢J镣L镤P镥L镦D镧L镨P镩C镪Q镫D镬H镭L镯Z镰L镱Y镲C镳B镶X长Z门M闩S闪S闫Y闭B问W闯C闰R闱W闲X闳H间J闵M闶K闷M闸Z闹N闺G闻W闼T闽M闾L阀F阁G阂H阃K阄J阅Y阆L阈Y阉Y阊C阋X阌W阍H阎Y阏E阐C阑L阒Q阔K阕Q阖H阗T阙Q阚H阜F阝F队D阡Q阢W阪B阮R阱J防F阳Y阴Y阵Z阶J阻Z阼Z阽D阿A陀T陂B附F际J陆L陇L陈C陉X陋L陌M降J限X陔G陕S陛B陟Z陡D院Y除C陧N陨Y险X陪P陬Z陲C陴P陵L陶T陷X隅Y隆L隈W隋S隍H随S隐Y隔G隗K隘A隙X障Z隧S隰X隳H隶L隹Z隼S隽J难N雀Q雁Y雄X雅Y集J雇G雉Z雌C雍Y雎J雏C雒L雕D雠C雨Y雩Y雪X雯W雳L零L雷L雹B雾W需X霁J霄X霆T震Z霈P霉M霍H霎S霏F霓N霖L霜S霞X霪Y霭A霰X露L霸B霹P霾M青Q靓J靖J静J靛D非F靠K靡M面M靥Y革G靳J靴X靶B靼D鞅Y鞋X鞍A鞑D鞒Q鞔M鞘Q鞠J鞣R鞫J鞭B鞯J鞲G鞴B韦W韧R韩H韪W韫Y韬T韭J音Y韵Y韶S页Y顶D顷Q顸H项X顺S须X顼X顽W顾G顿D颀Q颁B颂S颃H预Y颅L领L颇P颈J颉J颊J颌H颍Y颏K颐Y频P颓T颔H颖Y颗K题T颚E颛Z颜Y额E颞N颟M颠D颡S颢H颤C颥R颦P颧Q风F飑B飒S飓J飕S飘P飙B飚B飞F食S飧S飨X餍Y餐C餮T饔Y饕T饣S饥J饧T饨T饩X饪R饫Y饬C饭F饮Y饯J饰S饱B饲S饴Y饵E饶R饷X饺J饼B饽B饿E馀Y馁N馄H馅X馆G馇C馈K馊S馋C馍M馏L馐X馑J馒M馓S馔Z馕N首S馗K馘G香X馥F馨X马M驭Y驮T驯X驰C驱Q驳B驴L驵Z驶S驷S驸F驹J驺Z驻Z驼T驽N驾J驿Y骀D骁X骂M骄J骅H骆L骇H骈P骊L骋C验Y骏J骐Q骑Q骒K骓Z骖C骗P骘Z骚S骛W骜A骝L骞Q骟S骠B骡L骢C骣C骤Z骥J骧X骨G骰T骱J骶D骷K骸H骺H骼G髀B髁K髂Q髅L髋K髌B髑D髓S高G髟B髡K髦M髫T髭Z髯R髹X髻J鬃Z鬈Q鬏J鬓B鬟H鬣L鬯C鬲G鬻Y鬼G魁K魂H魃B魄P魅M魇Y魈X魉L魍W魏W魑C魔M鱼Y鱿Y鲁L鲂F鲅B鲆P鲇N鲈L鲋F鲍B鲎H鲐T鲑G鲒J鲔W鲕E鲚J鲛J鲜X鲞X鲟X鲠G鲡L鲢L鲣J鲤L鲥S鲦T鲧G鲨S鲩H鲫J鲭Q鲮L鲰Z鲱F鲲K鲳C鲴G鲵N鲶N鲷D鲸J鲺S鲻Z鲼F鲽D鳃S鳄E鳅Q鳆F鳇H鳊B鳋S鳌A鳍Q鳎T鳏G鳐Y鳓L鳔B鳕X鳖B鳗M鳘M鳙Y鳜G鳝S鳞L鳟Z鳢L鸟N鸠J鸡J鸢Y鸣M鸥O鸦Y鸨B鸩Z鸪G鸫D鸬L鸭Y鸯Y鸱C鸲Q鸳Y鸵T鸶S鸷Z鸸E鸹G鸺X鸽G鸾L鸿H鹁B鹂L鹃J鹄G鹅E鹆Y鹇X鹈T鹉W鹊Q鹋M鹌A鹎B鹏P鹑C鹕H鹗E鹘G鹚C鹛M鹜W鹞Y鹣J鹤H鹦Y鹧Z鹨L鹩L鹪J鹫J鹬Y鹭L鹰Y鹱H鹳G鹾C鹿L麂J麇J麈Z麋M麒Q麓L麝S麟L麦M麴Q麸F麻M麽M麾H黄H黉H黍S黎L黏N黑H黔Q默M黛D黜C黝Y黟Y黠X黢Q黥Q黧L黩D黪C黯A黹Z黻F黼F黾M鼋Y鼍T鼎D鼐N鼓G鼗T鼙P鼠S鼢F鼬Y鼯W鼷X鼹Y鼻B鼽Q鼾H齄Z齐Q齑J齿C龀C龃J龄L龅B龆T龇Z龈K龉Y龊C龋Q龌W龙L龚G龛K龟G龠Y';
+function contactLetter(n) {
+  var c = String(n || '').trim().charAt(0);
+  if (!c) return '#';
+  if (/[A-Za-z]/.test(c)) return c.toUpperCase();
+  if (!/[\u4e00-\u9fff]/.test(c)) return '#';
+  var i = PY_PAIRS.indexOf(c);
+  if (i >= 0 && i % 2 === 0) return PY_PAIRS.charAt(i + 1);
+  return '#';
+}
 function wxLetterOf(n) {
   const c = String(n || '').trim().charAt(0).toUpperCase();
   return /[A-Z]/.test(c) ? c : '#';
@@ -13979,15 +13998,21 @@ function renderWxContacts() {
     <button class="wx-row" data-ct="wxwork">${ic('<path d="M5 7h14v10.4H5z"/><path d="M8.4 10.4h7.2M8.4 13.4h4.6"/>', '#3B9BF0')}<span class="wx-lb">企业微信联系人</span><i>›</i></button>
   </div>`;
   ensureContacts();
-  const list = state.contacts.filter(c => !c.isGroup && contactIsFriend(c)).map(c => {
+  const items = state.contacts.filter(c => !c.isGroup && contactIsFriend(c)).map(c => {
     const on = c.id === activeContactId();
     const cNm = on ? (s.peer.name || c.name) : c.name;
     const cAv = on ? s.peer.avatar : c.avatar;
     const un = on ? (state.unread || 0) : (c.unread || 0);
-    return `<button class="wx-row" data-ccid="${c.id}">${avatarHTML({ name: cNm, avatar: cAv })}<span class="wx-lb">${esc(cNm)}</span>${un ? '<i class="wx-rdot" style="margin-left:auto;margin-right:8px;position:static;transform:none"></i>' : ''}<i>›</i></button>`;
-  }).join('');
-  html += `<div class="wx-group"><div class="wx-addh">${fr ? '联系人' : '说明'}</div>${list}
-    <button class="wx-row" data-ct="newone"><span class="wx-lb" style="color:var(--ink3);font-size:.84rem;font-weight:400">＋ 添加联系人</span><i>›</i></button></div>`;
+    return { nm: cNm, L: contactLetter(cNm), row: `<button class="wx-row" data-ccid="${c.id}">${avatarHTML({ name: cNm, avatar: cAv })}<span class="wx-lb">${esc(cNm)}</span>${un ? '<i class="wx-rdot" style="margin-left:auto;margin-right:8px;position:static;transform:none"></i>' : ''}<i>›</i></button>` };
+  });
+  const gmap = {};
+  items.forEach(it => { (gmap[it.L] = gmap[it.L] || []).push(it); });
+  const letters = Object.keys(gmap).filter(l => l !== '#').sort();
+  if (gmap['#']) letters.push('#');
+  const secHtml = letters.map(L => `<div class="wx-group wx-lgrp" data-lt="${L}"><div class="wx-addh wx-lthdr">${L}</div>` +
+    gmap[L].sort((a, b) => a.nm.localeCompare(b.nm, 'zh-Hans-CN')).map(it => it.row).join('') + `</div>`).join('');
+  html += secHtml;
+  html += `<div class="wx-group"><button class="wx-row" data-ct="newone"><span class="wx-lb" style="color:var(--ink3);font-size:.84rem;font-weight:400">＋ 添加联系人</span><i>›</i></button></div>`;
   if (!fr) {
     html += `<div class="wx-group"><div class="wx-row"><span class="wx-lb" style="color:var(--ink3);font-size:.84rem;font-weight:400">${esc(nm)} 不在你的通讯录里，他会来重新加你</span></div></div>`;
   }
@@ -13996,7 +14021,81 @@ function renderWxContacts() {
   }
   ct.innerHTML = html;
   const idx = $('#wxIdx');
-  if (idx) idx.innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(c => `<span>${c}</span>`).join('');
+  if (idx) {
+    idx.innerHTML = letters.map(l => `<span data-lt="${l}">${l}</span>`).join('');
+    idx.style.display = letters.length > 1 ? '' : 'none';
+    bindWxIdx();
+    markWxIdxLetter(null);
+  }
+}
+/* ---- 通讯录首字母索引：按住/滑动跳到对应分组 ---- */
+var wxIdxOn = false, wxIdxHideT = 0, wxIdxScrollT = 0;
+function wxIdxLetterAt(y) {
+  var idx = $('#wxIdx'); if (!idx) return null;
+  var sps = [].slice.call(idx.querySelectorAll('span'));
+  var best = null, bd = 1e9;
+  sps.forEach(function (sp) {
+    var r = sp.getBoundingClientRect(), c = r.top + r.height / 2;
+    var d = Math.abs(y - c);
+    if (d < bd) { bd = d; best = sp.getAttribute('data-lt'); }
+  });
+  return best;
+}
+function markWxIdxLetter(L, bubble) {
+  var idx = $('#wxIdx'); if (!idx) return;
+  [].slice.call(idx.querySelectorAll('span')).forEach(function (sp) {
+    sp.classList.toggle('on', !!L && sp.getAttribute('data-lt') === L);
+  });
+  var bub = $('#wxIdxBub');
+  if (!bub) return;
+  if (bubble && L) {
+    bub.querySelector('b').textContent = L;
+    bub.classList.add('on'); bub.classList.remove('hide');
+    clearTimeout(wxIdxHideT); wxIdxHideT = setTimeout(function () { bub.classList.remove('on'); }, 420);
+  } else if (!bubble) { bub.classList.remove('on'); }
+}
+function wxJumpLetter(L) {
+  var ct = $('#wxContacts'); if (!ct || !L) return;
+  var g = ct.querySelector('.wx-lgrp[data-lt="' + L + '"]'); if (!g) return;
+  var hdr = g.querySelector('.wx-lthdr') || g;
+  var top = hdr.getBoundingClientRect().top - ct.getBoundingClientRect().top + ct.scrollTop;
+  ct.scrollTop = Math.max(0, top - 2);
+  markWxIdxLetter(L, true);
+}
+function bindWxIdx() {
+  var idx = $('#wxIdx'); if (!idx || idx.__bound) return;
+  idx.__bound = true;
+  var ct = $('#wxContacts');
+  function onMove(e) {
+    var y = (e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY);
+    var L = wxIdxLetterAt(y);
+    if (L) wxJumpLetter(L);
+    if (e.cancelable) e.preventDefault();
+  }
+  idx.addEventListener('touchstart', function (e) { wxIdxOn = true; onMove(e); }, { passive: false });
+  idx.addEventListener('touchmove', function (e) { if (!wxIdxOn) wxIdxOn = true; onMove(e); }, { passive: false });
+  idx.addEventListener('touchend', function () { wxIdxOn = false; markWxIdxLetter(null); });
+  idx.addEventListener('touchcancel', function () { wxIdxOn = false; markWxIdxLetter(null); });
+  idx.addEventListener('mousedown', function (e) { wxIdxOn = true; onMove(e); });
+  idx.addEventListener('mousemove', function (e) { if (wxIdxOn) onMove(e); });
+  idx.addEventListener('mouseup', function () { wxIdxOn = false; markWxIdxLetter(null); });
+  idx.addEventListener('mouseleave', function () { wxIdxOn = false; markWxIdxLetter(null); });
+  if (ct && !ct.__sc) {
+    ct.__sc = true;
+    ct.addEventListener('scroll', function () {
+      if (wxIdxOn) return;
+      clearTimeout(wxIdxScrollT);
+      wxIdxScrollT = setTimeout(function () {
+        var ct2 = $('#wxContacts'); if (!ct2) return;
+        var y = ct2.getBoundingClientRect().top + 6, L = null;
+        [].slice.call(ct2.querySelectorAll('.wx-lgrp')).forEach(function (g) {
+          var r = g.getBoundingClientRect();
+          if (r.top <= y + 4) L = g.getAttribute('data-lt');
+        });
+        markWxIdxLetter(L, false);
+      }, 120);
+    }, { passive: true });
+  }
 }
 let fqCur = null;
 function renderNewFriends() {
@@ -18682,7 +18781,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1229c';
+window.__BUILD = '1230a';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
