@@ -2637,7 +2637,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1224e</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225f</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -17388,19 +17388,170 @@ $('#btnExportAll').addEventListener('click', () => {
 });
 $('#btnImportAll').addEventListener('click', () => {
   pickFile('.json,application/json', async f => {
+    let obj = null, bytes = 0;
     try {
       const txt = await readAsText(f);
-      const obj = JSON.parse(txt);
-      if (!obj || !obj.settings) { toast('文件格式不对'); return; }
-      askConfirm('导入全部数据', '当前所有数据将被文件内容覆盖。', '导入', () => {
-        clearReplyTimers();
-        state = mergeDeep(clone(DEFAULTS), obj);
-        saveNow(); applyAll(); afterImport();
-        toast('已导入');
-      });
-    } catch (e) { toast('文件解析失败'); }
+      bytes = txt.length;
+      obj = JSON.parse(txt);
+    } catch (e) { toast('文件解析失败'); return; }
+    if (!obj || typeof obj !== 'object' || !obj.settings) { toast('文件格式不对'); return; }
+    const info = importShape(obj);
+    askConfirm('导入全部数据',
+      `将导入 ${info.cnt} 位梦角、${info.msgs} 条聊天、${info.moms} 条朋友圈。当前数据会被覆盖（覆盖前自动留一份备份）。`,
+      '导入', () => { importAllApply(obj, bytes); });
   });
 });
+
+/* 统计一份备份里都有什么（只读，不动当前数据） */
+function importShape(obj) {
+  const o = obj || {};
+  const contacts = Array.isArray(o.contacts) ? o.contacts : [];
+  let msgs = 0, moms = 0;
+  if (contacts.length) {
+    contacts.forEach(c => {
+      const st = (c.pack && c.pack.st) || {};
+      moms += Array.isArray(st.moments) ? st.moments.length : 0;
+    });
+    const ts = o.threadStore && typeof o.threadStore === 'object' ? o.threadStore : {};
+    Object.keys(ts).forEach(k => { if (Array.isArray(ts[k])) msgs += ts[k].length; });
+    if (!msgs && Array.isArray(o.messages)) msgs = o.messages.length;
+  } else {
+    msgs = Array.isArray(o.messages) ? o.messages.length : 0;
+    moms = Array.isArray(o.moments) ? o.moments.length : 0;
+  }
+  return { cnt: contacts.length || 1, msgs, moms };
+}
+
+/* 备份里偶尔把数组存成对象/空字典，导入后 .map 会崩，这里统一矫正成数组 */
+function importArr(v) {
+  if (Array.isArray(v)) return v;
+  if (v && typeof v === 'object') {
+    const vals = Object.values(v);
+    return vals.filter(x => x !== undefined && x !== null);
+  }
+  return [];
+}
+const IMPORT_LIST_KEYS = ['moments', 'letters', 'peerPhotos', 'tarots', 'favs', 'sounds', 'cards', 'groups', 'members', 'stickers', 'stickerPacks', 'friendReqs', 'messages', 'threads'];
+/* 把任意版本的备份整理成当前多角色结构（旧版没有 contacts/threadStore） */
+function importNormalize(obj) {
+  const src = clone(obj);
+  if (!Array.isArray(src.contacts)) src.contacts = [];
+  if (!src.threadStore || typeof src.threadStore !== 'object' || Array.isArray(src.threadStore)) src.threadStore = {};
+  if (!src.contacts.length) {
+    const p = (src.settings && src.settings.peer) || {};
+    const st = src.settings || {};
+    const one = {
+      id: 'c0', name: p.name || '梦角', avatar: p.avatar || null, wxid: p.wxid || '', region: p.region || '',
+      status: st.peerStatus || '', sign: st.peerSign || '', fr: true, everAdded: true, unread: 0,
+      peer: Object.assign({}, p)
+    };
+    one.pack = {
+      st: { moments: src.moments || [], letters: src.letters || [], peerPhotos: src.peerPhotos || [], tarots: src.tarots || [], favs: src.favs || [], sounds: src.sounds || [] },
+      se: { peerCover: st.peerCover || '' }
+    };
+    src.contacts = [one];
+    src.activeCid = 'c0';
+    if (Array.isArray(src.messages)) src.threadStore['c0'] = src.messages;
+  }
+  src.contacts.forEach(c => {
+    if (!c || typeof c !== 'object') return;
+    if (!c.pack || typeof c.pack !== 'object') c.pack = {};
+    if (!c.pack.st || typeof c.pack.st !== 'object') c.pack.st = {};
+    if (!c.pack.se || typeof c.pack.se !== 'object') c.pack.se = {};
+  });
+  src.contacts = src.contacts.filter(c => c && c.id);
+  if (!src.contacts.length) return null;
+  if (!src.activeCid || !src.contacts.some(c => c.id === src.activeCid)) src.activeCid = src.contacts[0].id;
+  const acId = src.activeCid;
+  let hasAny = false;
+  Object.keys(src.threadStore).forEach(k => { if (Array.isArray(src.threadStore[k]) && src.threadStore[k].length) hasAny = true; });
+  if (!hasAny && Array.isArray(src.messages) && src.messages.length) src.threadStore[acId] = src.messages;
+  /* 单角色旧备份：朋友圈/收藏可能在顶层，搬进角色包里 */
+  if (src.contacts.length === 1) {
+    const pk = src.contacts[0].pack.st;
+    ['moments', 'letters', 'peerPhotos', 'tarots', 'favs', 'sounds'].forEach(k => {
+      const top = src[k];
+      if (Array.isArray(top) && top.length && (!Array.isArray(pk[k]) || !pk[k].length)) pk[k] = top;
+    });
+    if (src.settings && src.settings.peerCover && !src.contacts[0].pack.se.peerCover) src.contacts[0].pack.se.peerCover = src.settings.peerCover;
+  }
+  IMPORT_LIST_KEYS.forEach(k => {
+    if (k === 'threads') return;
+    if (src[k] !== undefined && src[k] !== null) src[k] = importArr(src[k]);
+  });
+  Object.keys(src.threadStore).forEach(k => { src.threadStore[k] = importArr(src.threadStore[k]); });
+  src.contacts.forEach(c => {
+    IMPORT_LIST_KEYS.forEach(k => { if (c.pack.st[k] !== undefined && c.pack.st[k] !== null) c.pack.st[k] = importArr(c.pack.st[k]); });
+    if (c.isGroup && !Array.isArray(c.members)) c.members = importArr(c.members);
+  });
+  if (src.settings) {
+    ['cvBgs', 'cvFigs', 'forms', 'surveys', 'peerFavs', 'patSuffixes', 'events'].forEach(k => {
+      if (src.settings[k] !== undefined && src.settings[k] !== null) src.settings[k] = importArr(src.settings[k]);
+    });
+    if (src.settings.cal) ['events', 'sent'].forEach(k => {
+      if (src.settings.cal[k] !== undefined && src.settings.cal[k] !== null) src.settings.cal[k] = importArr(src.settings.cal[k]);
+    });
+  }
+  src.__roleSplitDone = true;
+  return src;
+}
+
+/* 导入专用：只补缺省字段，不整体深拷贝（几十 MB 的备份不能复制好几份，iPhone 会崩） */
+function importMerge(src) {
+  const out = src;
+  Object.keys(DEFAULTS).forEach(k => {
+    if (out[k] === undefined) out[k] = clone(DEFAULTS[k]);
+  });
+  out.settings = mergeDeep(clone(DEFAULTS.settings), (out.settings && typeof out.settings === 'object') ? out.settings : {});
+  return out;
+}
+function importSave(big) {
+  try { state.__ts = Date.now(); } catch (e) {}
+  /* 几十 MB 的备份不做 JSON.stringify（会直接卡死/闪退），只写浏览器数据库 */
+  if (!big) {
+    try {
+      const ok = lsWrite(false);
+      if (!ok) { try { localStorage.removeItem(LS_KEY); } catch (e) {} }
+    } catch (e) {}
+  } else {
+    try { localStorage.removeItem(LS_KEY); } catch (e) {}
+  }
+  try { kvSet('state', state); } catch (e) {}
+  try { kvSet('settings', { __t: state.__ts || Date.now(), s: clone(state.settings) }); } catch (e) {}
+  try { snapSave(false); } catch (e) {}
+}
+async function importAllApply(obj, bytes) {
+  /* 空壳文件（只有 settings）不能拿来覆盖：那就是「导入把数据清空」 */
+  const chk = importShape(obj);
+  const realContacts = Array.isArray(obj.contacts) ? obj.contacts.filter(c => c && c.id).length : 0;
+  if (!realContacts && !chk.msgs && !chk.moms) { toast('这个文件里没有聊天或朋友圈，已取消导入'); return; }
+  const src = importNormalize(obj);
+  if (!src) { toast('文件里没有可导入的角色数据'); return; }
+  const prev = state;                    /* 只留引用，不复制 */
+  const wantMsgs = (src.threadStore[src.activeCid] || []).length;
+  const wantCnt = src.contacts.length;
+  try {
+    clearReplyTimers();
+    state = importMerge(src);
+    ensureContacts();
+    const a = activeContact(); if (a && a.pack) roleRestore(a);
+    syncActiveContact();
+    importSave((bytes || 0) > 4 * 1024 * 1024);
+  } catch (e) {
+    try { state = prev; importSave((bytes || 0) > 4 * 1024 * 1024); applyAll(); } catch (e2) {}
+    toast('导入出错，已保留原来的数据');
+    return;
+  }
+  const gotMsgs = Array.isArray(state.messages) ? state.messages.length : 0;
+  const gotCnt = Array.isArray(state.contacts) ? state.contacts.length : 0;
+  if (gotCnt < wantCnt || (wantMsgs && gotMsgs === 0)) {
+    try { state = prev; ensureContacts(); importSave((bytes || 0) > 4 * 1024 * 1024); applyAll(); } catch (e) {}
+    toast('导入不完整，已保留原来的数据');
+    return;
+  }
+  applyAll(); afterImport();
+  toast('已导入 ' + gotCnt + ' 位梦角、' + gotMsgs + ' 条聊天');
+}
 $('#btnExportTxt').addEventListener('click', exportCardsTxt);
 $('#btnImportTxt').addEventListener('click', importCardsTxt);
 $('#btnReset').addEventListener('click', () => {
