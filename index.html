@@ -2637,7 +2637,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1224a</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1224c</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5775,7 +5775,8 @@ async function snapShotWith(msgs, cid) {
   try {
     if (Array.isArray(msgs) && msgs.length) state.messages = msgs;
     const c = cid ? contactById(cid) : null;
-    if (c && !c.isGroup) state.settings.peer = { name: c.name, avatar: c.avatar || null };
+    /* 当前在聊的人：用「我给他设的备注」和头像；别人用他自己的名字和头像 */
+    if (c && !c.isGroup && c.id !== activeContactId()) state.settings.peer = { name: c.name, avatar: c.avatar || null };
     return await snapChatToPhoto(null, true);
   } catch (e) { return null; }
   finally { state.messages = savedMsgs; state.settings.peer = savedPeer; }
@@ -5792,13 +5793,14 @@ function shotMsgsNow() {
 }
 /* 备注 / 头像改过之后，把之前的截图卡片按新名字重画一遍 */
 let __shotBusy = false;
-function pruneShotItems() {
+function pruneShotItems() { /* 截图卡片不限量，保留全部 */ }
+function trimPeerPhotos() {
   try {
     const ph = state.peerPhotos || [];
-    const shots = ph.filter(x => x && x.shot);
-    if (shots.length <= 10) return;
-    const keep = new Set(shots.slice(0, 10).map(x => x.id));
-    state.peerPhotos = ph.filter(x => !x.shot || keep.has(x.id));
+    const others = ph.filter(x => !(x && x.shot));
+    if (others.length <= 40) return;
+    const keepIds = new Set(others.slice(0, 40).map(x => x.id));
+    state.peerPhotos = ph.filter(x => (x && x.shot) || keepIds.has(x.id));
   } catch (e) {}
 }
 function refreshShotCards(cb) {
@@ -5846,7 +5848,7 @@ function maybePeerShot() {   /* 他偶尔截屏聊天记录：全随机，不给
       try {
         Promise.resolve(snapChatToPhoto()).then(function (shot) {
           try { sysMsg(shot ? (nm + ' 截了张聊天截图，存进他的收藏了') : txts[Math.floor(Math.random() * txts.length)]); } catch (e) {}
-          try { if (shot) { state.peerPhotos = state.peerPhotos || []; state.peerPhotos.unshift({ id: uid(), src: shot, t: Date.now(), shot: 1, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() }); if (state.peerPhotos.length > 40) state.peerPhotos.length = 40; save(); } } catch (e) {}
+          try { if (shot) { state.peerPhotos = state.peerPhotos || []; state.peerPhotos.unshift({ id: uid(), src: shot, t: Date.now(), shot: 1, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() }); try { trimPeerPhotos(); } catch (e) {} save(); } } catch (e) {}
           try { sfxPlay(); } catch (e) {}
           if (shot && Math.random() < 0.5) {
             setTimeout(function () {
@@ -8129,8 +8131,7 @@ async function snapChatToPhoto(msgsOverride, noStore) {
     if (!noStore) {
       state.peerPhotos = state.peerPhotos || [];
       state.peerPhotos.unshift({ id: uid(), src: url, t: Date.now(), shot: 1, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
-      if (state.peerPhotos.length > 40) state.peerPhotos.length = 40;
-      try { pruneShotItems(); } catch (e) {}
+      try { trimPeerPhotos(); } catch (e) {}
       try { save(); } catch (e) {}
     }
     return url;
@@ -14004,8 +14005,7 @@ function autoChatShotPost(storeOnly) {
       try {
         state.peerPhotos = state.peerPhotos || [];
         state.peerPhotos.unshift({ id: uid(), src: shot, t: Date.now(), shot: 1, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
-        if (state.peerPhotos.length > 40) state.peerPhotos.length = 40;
-        try { pruneShotItems(); } catch (e) {}
+        try { trimPeerPhotos(); } catch (e) {}
       } catch (e) {}
       try { sysMsg(nm2 + ' 截了张聊天截图，存进他的收藏了'); } catch (e) {}
       try { save(); } catch (e) {}
