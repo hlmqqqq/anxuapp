@@ -4937,7 +4937,7 @@ const PLUS_SVG = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 function senderOf(m) {
   const s = state.settings;
   if (m.from === 'me') return s.me.name || '我';
-  if (m.from === 'member') { const mem = state.members.find(x => x.id === m.mid); return mem ? mem.name : '群员'; }
+  if (m.from === 'member') { const mem = (state.members || []).find(x => x.id === m.mid); return mem ? mem.name : '群员'; }
   return s.peer.name || '对方';
 }
 
@@ -4968,7 +4968,7 @@ function msgHTML(m) {
   let person;
   if (mine) person = { name: s.me.name || '我', avatar: s.me.avatar };
   else if (m.from === 'member') {
-    const mem = state.members.find(x => x.id === m.mid);
+    const mem = (state.members || []).find(x => x.id === m.mid);
     person = mem ? { name: mem.name, avatar: mem.avatar } : { name: '群员', avatar: null };
   } else person = { name: s.peer.name || '对方', avatar: s.peer.avatar };
   const showAv = mine ? s.showMyAvatar : s.showPeerAvatar;
@@ -5133,7 +5133,7 @@ function msgHTML(m) {
 function typingHTML() {
   const s = state.settings;
   let person = { name: s.peer.name || '对方', avatar: s.peer.avatar };
-  if (typing.who) { const mem = state.members.find(x => x.id === typing.who); if (mem) person = { name: mem.name, avatar: mem.avatar }; }
+  if (typing.who) { const mem = (state.members || []).find(x => x.id === typing.who); if (mem) person = { name: mem.name, avatar: mem.avatar }; }
   return `<div class="msg peer typing">` +
     (s.showPeerAvatar ? avatarHTML(person, 'sm') : '') +
     `<div class="stack">` +
@@ -12663,7 +12663,7 @@ function quoteSrcText(q) {
 function quoteSrcName(q) {
   const s = state.settings;
   if (q.from === 'me') return s.me.name || '我';
-  if (q.from === 'member') { const mem = state.members.find(x => x.id === q.mid); return mem ? mem.name : '群员'; }
+  if (q.from === 'member') { const mem = (state.members || []).find(x => x.id === q.mid); return mem ? mem.name : '群员'; }
   return s.peer.name || '对方';
 }
 function syncQuoteBar() {
@@ -14436,7 +14436,7 @@ function renderMoDetail() {
   if (fixed) { try { save(); } catch (e) {} }
   moCmts = all;
   const peerNm = s.peer.name || '对方';
-  const nmOf = c => (c.from === 'me' ? meNm : (c.from === 'member' ? ((state.members.find(x => x.id === c.mid) || {}).name || '群员') : peerNm));
+  const nmOf = c => (c.from === 'me' ? meNm : (c.from === 'member' ? (((state.members || []).find(x => x.id === c.mid) || {}).name || '群员') : peerNm));
   const line = (c) => {
     const to = c.to ? all.find(x => x.id === c.to) : null;
     const extra = (c.imgs || []).map(o => `<img class="md-stkim" src="${esc(animUrl(o.src))}" alt="">`).join('')
@@ -14765,7 +14765,7 @@ function markOwnRead() {
 }
 function pickTypingWho() {
   const s = state.settings;
-  if (s.groupOn && state.members.length) return state.members[Math.floor(Math.random() * state.members.length)].id;
+  if (s.groupOn && (state.members || []).length) return state.members[Math.floor(Math.random() * (state.members || []).length)].id;
   return null;
 }
 function triggerReply(source) {
@@ -14903,6 +14903,12 @@ function keyUpWait(fn) {
   /* 键盘开着也只等一小会儿，不再等到你收起键盘才出现 */
   setTimeout(go, 1200);
 }
+/* 兜底：他回复流程异常中断时，别把「正在回」永久锁死 */
+setInterval(() => {
+  try {
+    if (typeof replying !== 'undefined' && replying && !(replyTimers && replyTimers.length)) { replying = false; try { typing.on = false; } catch (e) {} }
+  } catch (e) {}
+}, 15000);
 /* 兜底：键盘被收起（失焦或视口恢复全高）时，把排队的内容放出来 */
 setInterval(() => {
   if (!__keyQ.length) return;
@@ -14927,7 +14933,7 @@ function deliverNow(text, cardId, depth) {
   const s = state.settings;
   const msg = { id: uid(), from: 'peer', mid: null, text, t: Date.now(), read: true, quote: null };
   if (cardId) msg.cardId = cardId;
-  if (s.groupOn && state.members.length) {
+  if (s.groupOn && (state.members || []).length) {
     let cand = state.members.filter(m => m.id !== state.__lastMem);
     if (!cand.length) cand = state.members;
     const m = cand[Math.floor(Math.random() * cand.length)];
@@ -14946,7 +14952,7 @@ function deliverNow(text, cardId, depth) {
   try { if (call && $('#ccPanel') && $('#ccPanel').classList.contains('on')) ccRender(); } catch (e) {}
   /* 群聊：另一位成员接着说一句，各说各的、不重复同一句 */
   try {
-    if (!depth && s.groupOn && state.members.length && Math.random() < 0.4) {
+    if (!depth && s.groupOn && (state.members || []).length && Math.random() < 0.4) {
       setTimeout(() => {
         try {
           const pool = activeCards().filter(c => !c.blocked && String(c.text || '').trim() !== String(text || '').trim());
@@ -15101,7 +15107,7 @@ function catchUpOffline() {
         picked.forEach(c => {
           c.uses = (c.uses || 0) + 1;
           const msg = { id: uid(), from: 'peer', mid: null, text: c.text, t: tt, read: true, quote: null };
-          if (s.groupOn && state.members.length) { const mb = state.members[Math.floor(Math.random() * state.members.length)]; msg.from = 'member'; msg.mid = mb.id; }
+          if (s.groupOn && (state.members || []).length) { const mb = state.members[Math.floor(Math.random() * (state.members || []).length)]; msg.from = 'member'; msg.mid = mb.id; }
           state.messages.push(msg);
           added++; tt += rndInt(4, 70) * 1000;
         });
@@ -16288,10 +16294,8 @@ function importCardsTxt() {
 
 /* ---------------- 角色 / 群聊 ---------------- */
 function ensureMembers() {
-  if (state.settings.groupOn && !state.members.length) {
-    state.members = ['青岚', '白露', '南风'].map(n => ({ id: uid(), name: n, avatar: null }));
-    save(); renderRoles(); if (curApp === 'chat') { renderChatHeader(); renderChat(); }
-  }
+  if (!Array.isArray(state.members)) state.members = [];
+  if (state.settings.groupOn && !state.members.length) { state.settings.groupOn = false; save(); }
 }
 
 function openSignEditor(who) {
@@ -16420,7 +16424,7 @@ function renderRoles() {
   if (psg) psg.textContent = s.peerSign || '未设置';
   if (msg) msg.textContent = s.mySign || '未设置';
   try { renderMomentSign(); } catch (e) {}
-  $('#memberList').innerHTML = state.members.map(m => `
+  $('#memberList').innerHTML = (state.members || []).map(m => `
     <div class="row mrow" data-mid="${m.id}">
       <button class="avatar md avatar-btn" data-mav="${m.id}">${m.avatar ? `<img src="${m.avatar}" alt="">` : PLUS_SVG}</button>
       <input class="inp flex mname-in" data-mname="${m.id}" value="${esc(m.name)}" placeholder="名字" maxlength="12">
@@ -16541,7 +16545,7 @@ $('#meName').addEventListener('input', e => { state.settings.me.name = e.target.
 $('#memberList').addEventListener('click', e => {
   const av = e.target.closest('[data-mav]');
   if (av) {
-    const m = state.members.find(x => x.id === av.dataset.mav); if (!m) return;
+    const m = (state.members || []).find(x => x.id === av.dataset.mav); if (!m) return;
     openAvatarSheet('群员头像',
       () => m.name,
       () => m.avatar,
@@ -16876,6 +16880,9 @@ async function init() {
   } else state = seedState();
   /* 多联系人：初始化 + 后台照常发消息 */
   try {
+    if (!Array.isArray(state.members)) state.members = [];
+    /* 旧版占位群成员（青岚/白露/南风，没有绑定角色）清掉：没有真实群成员就等于没有群 */
+    if (state.members.some(m => !m || !m.cid)) { state.members = []; state.settings.groupOn = false; }
     ensureContacts(); migrateLegacyRoleData(); reclaimLegacyData();
     const _ac0 = activeContact(); if (_ac0 && _ac0.pack) roleRestore(_ac0);
     syncActiveContact(); bgChatter();
