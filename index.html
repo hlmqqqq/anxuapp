@@ -2805,7 +2805,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230s</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230t</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -9155,47 +9155,6 @@ function openLetterWrite(quote, replyTo) {
       chipOn('ltRd', act);
       return;
     }
-    if (act === 'vis') {
-      const cur = postPriv && postVis.type === 'all' ? 'priv' : postVis.type;
-      const opts = [['all', '公开', '所有人都能看到'], ['priv', '私密', '仅自己可见'], ['part', '部分可见', '只给选中的人看'], ['exclude', '不给谁看', '选中的人看不到']];
-      openSheet(`<div class="sh-h">谁可以看</div><div class="sh-list">${opts.map(o => `<button data-shact="vis:${o[0]}"><span>${o[1]}<i style="display:block;font-size:.72rem;color:var(--ink3);font-style:normal">${o[2]}</i></span>${cur === o[0] ? '✓' : ''}</button>`).join('')}</div><button class="btn ghost wide" data-shact="back">返回</button>`, a2 => {
-        if (a2 === 'back') { openPostComposer(); return; }
-        if (!a2 || a2.indexOf('vis:') !== 0) return;
-        const t = a2.slice(4);
-        if (t === 'all' || t === 'priv') { postVis = { type: t, ids: [] }; postPriv = (t === 'priv'); openPostComposer(); return; }
-        const openPick = function (t) {
-          let cs = []; try { cs = (state.contacts || []).filter(c => c && !c.isGroup); } catch (e) { cs = []; }
-          postVis.ids = postVis.ids || [];
-          const rows = cs.map(c => `<button data-shact="vsel:${c.id}"><span>${esc(c.name)}</span><i style="font-style:normal;color:#576b95">${postVis.ids.indexOf(c.id) >= 0 ? '✓' : ''}</i></button>`).join('');
-          openSheet(`<div class="sh-h">${t === 'part' ? '谁可以看' : '不给谁看'}</div>${rows ? `<div class="sh-list">${rows}</div>` : '<div class="sh-sub" style="padding:0 6px 12px;color:var(--ink3)">通讯录里还没有好友</div>'}<button class="btn solid wide" data-shact="visok">完成</button><button class="btn ghost wide" data-shact="back">返回</button>`, a3 => {
-            if (!a3) return;
-            if (a3 === 'back') { openPostComposer(); return; }
-            if (a3 === 'visok') { postVis.type = t; postPriv = false; openPostComposer(); return; }
-            if (a3.indexOf('vsel:') === 0) {
-              const id = a3.slice(5);
-              const k = postVis.ids.indexOf(id);
-              if (k >= 0) postVis.ids.splice(k, 1); else postVis.ids.push(id);
-              openPick(t); return;
-            }
-          });
-        };
-        openPick(t);
-      });
-      return;
-    }
-    if (act === 'at') {
-      let cs = []; try { cs = (state.contacts || []).filter(c => c && !c.isGroup); } catch (e) { cs = []; }
-      const rows = cs.map(c => `<button data-shact="atp:${c.id}"><span>${esc(c.name)}</span></button>`).join('');
-      openSheet(`<div class="sh-h">提到谁</div>${rows ? `<div class="sh-list">${rows}</div>` : '<div class="sh-sub" style="padding:0 6px 12px;color:var(--ink3)">通讯录里还没有好友</div>'}<button class="btn ghost wide" data-shact="back">返回</button>`, a2 => {
-        if (a2 && a2.indexOf('atp:') === 0) {
-          const c = (state.contacts || []).find(x => x && x.id === a2.slice(4));
-          if (c && c.name) postText = (postText ? postText.replace(/\s+$/, '') + ' ' : '') + '@' + c.name + ' ';
-          openPostComposer(); return;
-        }
-        if (a2 === 'back') openPostComposer();
-      });
-      return;
-    }
     if (act === 'pick') {
       openCardPicker(pool, 0, txt => {
         const ta = $('#ltTa'); if (ta) ta.value = (ta.value ? ta.value + '\n' : '') + txt;
@@ -15070,7 +15029,7 @@ function renderFeed() {
     if (post.peerLiked) likers.push(post.__nm || nm);
     return `<div class="fd-post${post.pin ? ' is-pin' : ''}" data-mo="${post.id}">
       <div class="fd-ava"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${av}</div>
-      <div class="fd-main"><div class="fd-nm2"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}${post.priv ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><rect x="5.2" y="10.4" width="13.6" height="8.4" rx="1.4"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/></svg>私密</span>' : (post.vis && post.vis.type === 'part' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>部分可见</span>' : (post.vis && post.vis.type === 'exclude' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>不给谁看</span>' : ''))}</div>${post.text ? `<div class="fd-tx">${moAtHtml(post.text)}</div>` : ''}${songCardHtml(post.song)}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del" aria-label="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M4.8 7h14.4"/><path d="M9.6 7V5.4h4.8V7"/><path d="M6.6 7l.9 11.1h9l.9-11.1"/><path d="M10 10.2v5.4M14 10.2v5.4"/></svg></button></span></span>
+      <div class="fd-main"><div class="fd-nm2"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}${post.priv ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><rect x="5.2" y="10.4" width="13.6" height="8.4" rx="1.4"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/></svg>私密</span>' : (post.vis && post.vis.type === 'part' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>仅谁可见</span>' : (post.vis && post.vis.type === 'exclude' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>仅谁不可见</span>' : ''))}</div>${post.text ? `<div class="fd-tx">${moAtHtml(post.text)}</div>` : ''}${songCardHtml(post.song)}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del" aria-label="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M4.8 7h14.4"/><path d="M9.6 7V5.4h4.8V7"/><path d="M6.6 7l.9 11.1h9l.9-11.1"/><path d="M10 10.2v5.4M14 10.2v5.4"/></svg></button></span></span>
       ${likers.length ? `<div class="fd-likes">♡ ${esc(likers.join('、'))}</div>` : ''}
       ${cm ? `<div class="fd-cmts">${cm}</div>` : ''}</div></div>`;
   }).join('')}</div></div>`).join('') : '');
@@ -15336,8 +15295,8 @@ let postVis = { type: 'all', ids: [] };
 function postVisLabel(v) {
   v = v || { type: 'all', ids: [] };
   if (v.type === 'priv') return '私密（仅自己可见）';
-  if (v.type === 'part') return '部分可见' + (v.ids && v.ids.length ? '（' + v.ids.length + '人）' : '');
-  if (v.type === 'exclude') return '不给谁看' + (v.ids && v.ids.length ? '（' + v.ids.length + '人）' : '');
+  if (v.type === 'part') return '仅谁可见' + (v.ids && v.ids.length ? '（' + v.ids.length + '人）' : '');
+  if (v.type === 'exclude') return '仅谁不可见' + (v.ids && v.ids.length ? '（' + v.ids.length + '人）' : '');
   return '公开';
 }
 function openPostComposer(priv) {
@@ -15357,6 +15316,47 @@ function openPostComposer(priv) {
     <button class="btn ghost wide" data-shact="song">分享一首歌</button>
     <button class="btn solid wide" data-shact="send">发表</button>
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
+    if (act === 'vis') {
+      const cur = postPriv && postVis.type === 'all' ? 'priv' : postVis.type;
+      const opts = [['all', '公开', '所有人都能看到'], ['priv', '私密', '仅自己可见'], ['part', '仅谁可见', '只有选中的好友能看到'], ['exclude', '仅谁不可见', '选中的好友看不到']];
+      openSheet(`<div class="sh-h">谁可以看</div><div class="sh-list">${opts.map(o => `<button data-shact="vis:${o[0]}"><span>${o[1]}<i style="display:block;font-size:.72rem;color:var(--ink3);font-style:normal">${o[2]}</i></span>${cur === o[0] ? '✓' : ''}</button>`).join('')}</div><button class="btn ghost wide" data-shact="back">返回</button>`, a2 => {
+        if (a2 === 'back') { openPostComposer(); return; }
+        if (!a2 || a2.indexOf('vis:') !== 0) return;
+        const t = a2.slice(4);
+        if (t === 'all' || t === 'priv') { postVis = { type: t, ids: [] }; postPriv = (t === 'priv'); openPostComposer(); return; }
+        const openPick = function (t) {
+          let cs = []; try { cs = (state.contacts || []).filter(c => c && !c.isGroup); } catch (e) { cs = []; }
+          postVis.ids = postVis.ids || [];
+          const rows = cs.map(c => `<button data-shact="vsel:${c.id}"><span>${esc(c.name)}</span><i style="font-style:normal;color:#576b95">${postVis.ids.indexOf(c.id) >= 0 ? '✓' : ''}</i></button>`).join('');
+          openSheet(`<div class="sh-h">${t === 'part' ? '仅谁可见' : '仅谁不可见'}</div>${rows ? `<div class="sh-list">${rows}</div>` : '<div class="sh-sub" style="padding:0 6px 12px;color:var(--ink3)">通讯录里还没有好友</div>'}<button class="btn solid wide" data-shact="visok">完成</button><button class="btn ghost wide" data-shact="back">返回</button>`, a3 => {
+            if (!a3) return;
+            if (a3 === 'back') { openPostComposer(); return; }
+            if (a3 === 'visok') { postVis.type = t; postPriv = false; openPostComposer(); return; }
+            if (a3.indexOf('vsel:') === 0) {
+              const id = a3.slice(5);
+              const k = postVis.ids.indexOf(id);
+              if (k >= 0) postVis.ids.splice(k, 1); else postVis.ids.push(id);
+              openPick(t); return;
+            }
+          });
+        };
+        openPick(t);
+      });
+      return;
+    }
+    if (act === 'at') {
+      let cs = []; try { cs = (state.contacts || []).filter(c => c && !c.isGroup); } catch (e) { cs = []; }
+      const rows = cs.map(c => `<button data-shact="atp:${c.id}"><span>${esc(c.name)}</span></button>`).join('');
+      openSheet(`<div class="sh-h">提到谁</div>${rows ? `<div class="sh-list">${rows}</div>` : '<div class="sh-sub" style="padding:0 6px 12px;color:var(--ink3)">通讯录里还没有好友</div>'}<button class="btn ghost wide" data-shact="back">返回</button>`, a2 => {
+        if (a2 && a2.indexOf('atp:') === 0) {
+          const c = (state.contacts || []).find(x => x && x.id === a2.slice(4));
+          if (c && c.name) postText = (postText ? postText.replace(/\s+$/, '') + ' ' : '') + '@' + c.name + ' ';
+          openPostComposer(); return;
+        }
+        if (a2 === 'back') openPostComposer();
+      });
+      return;
+    }
     if (act === 'pick') {
       const pool = activeCards().slice(0, 40);
       openSheet(`<div class="sh-h">挑一句</div><div class="sh-list">${pool.map((c, i) => `<button data-shact="use:${i}"><span>${esc(c.text)}</span></button>`).join('')}</div><button class="btn ghost wide" data-shclose>取消</button>`, a2 => {
@@ -19657,7 +19657,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230s';
+window.__BUILD = '1230t';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
