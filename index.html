@@ -107,10 +107,11 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:
 #splash.ring .sp-arc{opacity:1}
 #splash.ecg .sp-orb{opacity:0;transform:scale(1.25)}
 @keyframes spSpin{to{transform:rotate(360deg)}}
-.sp-gate{position:absolute;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:3;font-size:1.06rem;letter-spacing:.24em;text-indent:.24em;color:rgba(17,18,20,.92);padding:15px 24px 15px 30px;border-radius:99px;white-space:nowrap;opacity:0;animation:gateIn 1.2s ease 4.4s forwards,gateBreath 2.6s ease-in-out 5.6s infinite;transition:background .2s}
+.sp-gate{position:absolute;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:3;font-size:1.06rem;letter-spacing:.24em;text-indent:.24em;color:rgba(17,18,20,.92);padding:15px 24px 15px 30px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity 1.1s ease,background .2s}
 .sp-gate:active{background:rgba(17,18,20,.06);transform:translate(-50%,-50%) scale(.94)}
 #splash .sp-orb{display:none}
 @keyframes gateIn{to{opacity:1}}
+#splash.gateOn .sp-gate{opacity:1;animation:gateBreath 2.6s ease-in-out 1.3s infinite}
 @keyframes gateBreath{0%,100%{opacity:.42}50%{opacity:1}}
 
 /* ========== 主屏幕 ========== */
@@ -2655,7 +2656,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225n</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225p</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -17797,10 +17798,13 @@ function startSplash() {
   /* 一滴雨落下 → 三圈涟漪慢慢散开，只演一次 */
   const cx = Math.round(W / 2);
   const waterY = Math.round(H * 0.63);
-  const FALL = 1250;        /* 落下用时 */
-  const TOTAL = 5300;      /* 整段时长，结束后停在白屏 */
-  const startAt = performance.now();
-  let done = false;
+  const FALL = 1250;        /* 落下用时：和最初版本一致 */
+  const RIPPLE = 2600;     /* 单圈涟漪散开时长 */
+  const RING_GAP = 220;    /* 三圈之间的间隔 */
+  const TEXT_AT = FALL + RING_GAP * 2 + RIPPLE;   /* 涟漪散完才出文字 */
+  const TOTAL = TEXT_AT + 900;
+  let startAt = 0;          /* 第一帧真正画出来之后才开始计时，避免开头被吞掉 */
+  let done = false, shownGate = false;
 
   const paintWhite = () => { ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H); };
   paintWhite();
@@ -17809,7 +17813,9 @@ function startSplash() {
 
   const frame = (now) => {
     if (entered || done) return;
+    if (!startAt) { startAt = now + 220; paintWhite(); raf = requestAnimationFrame(frame); return; }
     const t = now - startAt;
+    if (t < 0) { paintWhite(); raf = requestAnimationFrame(frame); return; }
     paintWhite();
 
     /* 落下的雨滴 */
@@ -17839,9 +17845,9 @@ function startSplash() {
     const rt = t - FALL;
     if (rt > 0) {
       for (let k = 0; k < 3; k++) {
-        const kt = rt - k * 220;
+        const kt = rt - k * RING_GAP;
         if (kt <= 0) continue;
-        const p = Math.min(1, kt / 2600);
+        const p = Math.min(1, kt / RIPPLE);
         const r = 8 + p * (152 + k * 46);
         const alpha = Math.max(0, 0.42 * (1 - p) * (1 - k * 0.22));
         if (alpha <= 0.002) continue;
@@ -17853,6 +17859,7 @@ function startSplash() {
       }
     }
 
+    if (!shownGate && t >= TEXT_AT) { shownGate = true; try { sp.classList.add('gateOn'); } catch (e) {} }
     if (t > TOTAL) { done = true; paintWhite(); return; }
     raf = requestAnimationFrame(frame);
   };
