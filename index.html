@@ -2656,7 +2656,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225x</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225z</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5887,7 +5887,7 @@ function maybePeerShot() {   /* 他偶尔截屏聊天记录：全随机，不给
     if (!state || !state.settings) return;
     if (call) return;
     if (!shotReady()) return;   /* 截屏最少隔 4 小时 */
-    const shotP = state.settings.peerShotProb == null ? 1 : +state.settings.peerShotProb;  // 截屏概率默认 2%
+    const shotP = state.settings.peerShotProb == null ? 13 : +state.settings.peerShotProb;  // 截屏概率默认 13%（平均 1–2 天两三次）
     if (Math.random() * 100 >= shotP) return;
     peerShotCool = Date.now();
     shotMark();
@@ -14337,7 +14337,7 @@ function peerPostMoment(manual, photo) {
       text = c.text; c.uses = (c.uses || 0) + 1;
     }
   }
-  if (!manual && shotReady() && Math.random() < 0.06) {   /* 发朋友圈时顺手截图：低概率 · 最少隔 4 小时 */
+  if (!manual && shotReady() && Math.random() < 0.15) {   /* 发朋友圈时顺手截图 · 最少隔 4 小时 */
     setTimeout(function () {
       try {
         var __shotAt = Date.now();
@@ -15560,6 +15560,21 @@ function peerSendBurn() {
   try { save(); } catch (e) {}
   return true;
 }
+/* 看完之后：随机（不是固定）怀疑你截了图，只说一句话 */
+function burnShotSuspect(m) {
+  try {
+    if (!m || m.__askShot) return;
+    if (Math.random() * 100 >= 25) return;
+    m.__askShot = 1;
+    if (!state.settings || state.settings.blockedByPeer || state.settings.blockedByMe) return;
+    if (typeof lockActive === 'function' && lockActive()) return;
+    setTimeout(function () {
+      try {
+        peerSayRandom(['你截图了？', '你刚才是不是截屏了', '截我屏了吧你', '别存，看完就没了', '这张不许留着', '看到了就删掉，别截图', '说，是不是又截屏了']);
+      } catch (e) {}
+    }, rndInt(2000, 4500));
+  } catch (e) {}
+}
 let burnInlineT = null;
 function openBurnInline(id) {
   const m = (state.messages || []).find(x => x.id === id);
@@ -15575,6 +15590,7 @@ function openBurnInline(id) {
       const mm = (state.messages || []).find(x => x.id === id);
       if (mm) { mm.burned = true; mm.text = null; mm.burnOpened = false; }
       save(); renderChat();
+      try { burnShotSuspect(mm); } catch (e) {}
     } catch (e) {}
   }, 25000);
 }
@@ -15584,6 +15600,7 @@ function sweepBurnInline() {
   (state.messages || []).forEach(m => {
     if (m && m.kind === 'burn' && m.burnMode === 'inline' && !m.burned && m.burnOpened && m.burnEndAt && Date.now() > m.burnEndAt) {
       m.burned = true; m.text = null; m.burnOpened = false; ch = true;
+      try { burnShotSuspect(m); } catch (e) {}
     }
   });
   if (ch) { try { save(); } catch (e) {} }
@@ -15605,12 +15622,7 @@ function openBurnMsg(id) {
     try { save(); } catch (e) {}
     try { wrap.remove(); } catch (e) {}
     try { renderChat(); } catch (e) {}
-    /* 看完之后有很小概率怀疑你截屏，只出一句台词，不联动锁屏 */
-    try {
-      if (Math.random() < 0.12 && state.settings && !state.settings.blockedByPeer && !lockActive()) {
-        setTimeout(() => { try { peerSayRandom(['你截图了？', '别存，看完就没了。', '这张不许留着。']); } catch (e) {} }, 3200);
-      }
-    } catch (e) {}
+    try { burnShotSuspect(m); } catch (e) {}
   };
   wrap.querySelector('.bv-btn').addEventListener('click', done);
   wrap.addEventListener('click', e => { if (e.target === wrap) done(); });
@@ -15993,7 +16005,7 @@ function catchUpOffline() {
     if (s.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (s.surveyProb == null ? 5 : +s.surveyProb)) hits.push('survey');
     if (s.patOn && freqCd('pat', 30) && Math.random() * 100 < (s.patProb == null ? 15 : +s.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (s.cardProb == null ? 3 : +s.cardProb)) hits.push('card');
-    if (freqCd('burn', 240) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 最少隔 4 小时 */
+    if (freqCd('burn', 240) && Math.random() * 100 < 13) hits.push('burn');   /* 与截图同档：13% · 最少隔 4 小时 */
     if (freqCd('favclean', 600) && Math.random() * 100 < 8) { freqMark('favclean'); try { peerCleanFav(); } catch (e) {} }
     if (hits.length && pool.length) {
       const pick2 = hits[Math.floor(Math.random() * hits.length)];
@@ -16078,7 +16090,7 @@ function scheduleProactive() {
     if (ss.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (ss.surveyProb == null ? 5 : +ss.surveyProb)) hits.push('survey');
     if (ss.patOn && freqCd('pat', 30) && Math.random() * 100 < (ss.patProb == null ? 15 : +ss.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (ss.cardProb == null ? 3 : +ss.cardProb)) hits.push('card');
-    if (freqCd('burn', 240) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 最少隔 4 小时 */
+    if (freqCd('burn', 240) && Math.random() * 100 < 13) hits.push('burn');   /* 与截图同档：13% · 最少隔 4 小时 */
     if (freqCd('favclean', 600) && Math.random() * 100 < 8) { freqMark('favclean'); try { peerCleanFav(); } catch (e) {} }
     if (freqCd('delme', 720) && Math.random() * 100 < (ss.peerDelMeProb == null ? 3 : +ss.peerDelMeProb)) {
       freqMark('delme');
@@ -18105,7 +18117,7 @@ async function init() {
        const d2 = { peerMusProb: 2, peerMusNextProb: 2, peerMusPauseProb: 2, peerMusModeProb: 1 };
        Object.keys(d2).forEach(function (k) { if (st.mus[k] != null && +st.mus[k] > d2[k]) st.mus[k] = d2[k]; });
      }
-     if (st.peerShotProb != null && +st.peerShotProb > 1) st.peerShotProb = 1;
+     if (st.peerShotProb != null && +st.peerShotProb <= 1) st.peerShotProb = 13;
      st.freqSlow = 1; save();
    } } catch (e) {}
    try { const st = state.settings; if (!st.freqMin30) { if (st.momGap != null && +st.momGap > 30) st.momGap = 30; st.freqMin30 = 1; save(); } } catch (e) {}
