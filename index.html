@@ -2803,7 +2803,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230q</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230r</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -14750,7 +14750,7 @@ function openFeedPeer(cid) {
   try { renderFeed(); } catch (e) {}
 }
 function openFeed(mode, from) {
-  feedMode = mode === 'peer' ? 'peer' : 'me';
+  feedMode = mode === 'peer' ? 'peer' : (mode === 'browse' ? 'browse' : 'me');
   feedFrom = from || '';
   const fsec = $('#feed'); if (fsec) fsec.classList.toggle('fd-peer', feedMode === 'peer');
   try { ensureMoments(); } catch (e) {} state.moUnread = false; try { save(); } catch (e) {} try { syncTabDots(); } catch (e) {} renderFeed(); $('#feed').classList.add('open'); }
@@ -14949,8 +14949,9 @@ function renderFeed() {
   const covSrc = vc ? (vSe.peerCover || vc.cover || null) : (peer ? s.peerCover : s.myCover);
   try {
     const cb = document.getElementById('fdCoverBtn'), cam = document.getElementById('fdCam');
-    if (cb) cb.style.display = vc ? 'none' : '';
-    if (cam) cam.style.display = vc ? 'none' : '';
+    const hideChrome = !!vc || feedMode === 'browse';
+    if (cb) cb.style.display = hideChrome ? 'none' : '';
+    if (cam) cam.style.display = hideChrome ? 'none' : '';
   } catch (e) {}
   const cv = $('#fdCover'); if (cv) cv.style.backgroundImage = covSrc ? `url("${covSrc}")` : '';
   const who = $('#fdWho');
@@ -14968,17 +14969,21 @@ function renderFeed() {
   try { refreshShotCards(function (n) { if (n) { try { renderFeed(); } catch (e) {} } }); } catch (e) {}
   try { ensureMultiAuthorFeed(); } catch (e) {}
   const merged = feedAllMoments();
-  const vFiltered = vc ? merged.filter(x => x.cid === vc.id) : merged;
+  const browse = feedMode === 'browse';
+  let vFiltered;
+  if (vc) vFiltered = merged.filter(x => x.cid === vc.id && !x.mine);
+  else if (browse) vFiltered = merged;
+  else vFiltered = merged.filter(x => x.mine);
   let list = vFiltered.map(x => Object.assign({}, x.post, { __nm: x.nm, __av: x.av, __cid: x.cid, __mine: x.mine }));
   if (list.length > 80) list = list.slice(0, 80);
-  if (!list.length) { body.innerHTML = `<div class="mo-empty">${vc ? '他的朋友圈还是空的' : '朋友圈还是空的'}</div>`; return; }
-  const fpins = list.filter(p => p.pin && pinIsMine(p));
-  const ftimeline = list.filter(p => !(p.pin && pinIsMine(p)));
+  if (!list.length) { body.innerHTML = `<div class="mo-empty">${vc ? '他的朋友圈还是空的' : (browse ? '朋友圈还是空的' : '你还没有发过朋友圈')}</div>`; return; }
+  /* 置顶：个人朋友圈才有置顶行，且只显示这个人的；浏览页没有置顶行 */
+  const fpins = browse ? [] : (vc ? list.filter(p => p.pin && !pinIsMine(p)) : list.filter(p => p.pin && pinIsMine(p)));
+  const ftimeline = list;
   const todayBar = `<div class="fd-todaybar"><button class="tb" data-fdnew="1"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6"><path d="M4 8.6h3.4l1.4-2.2h6.4l1.4 2.2H20v9.8H4z"/><circle cx="12" cy="13" r="3.1"/></svg>发表</button><button class="tb" data-fdnew="priv"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6"><rect x="5" y="10" width="14" height="9" rx="1.6"/><path d="M8.4 10V7.6a3.6 3.6 0 0 1 7.2 0v2.4"/></svg>私密发表</button></div>`;
   const fgroups = moDayGroups(ftimeline);
-  body.innerHTML = moPinStrip(fpins, 'data-mopin', '置顶', 'mine') + todayBar
-  /* 硬保险：我的朋友圈里绝不出现他的置顶行 */
-  try { body.querySelectorAll('.mo-pinrow').forEach(r => { const lb = r.querySelector('.mo-pinlab'); if (lb && lb.classList.contains('peer')) r.remove(); }); } catch (e) {} + (fgroups.length ? fgroups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(post => {
+  const pinRow = browse || !fpins.length ? '' : moPinStrip(fpins, 'data-mopin', '置顶', vc ? 'peer' : 'mine');
+  body.innerHTML = pinRow + todayBar + (fgroups.length ? fgroups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(post => {
     const mine = !!post.__mine;
     const nm2 = post.__nm || (mine ? meNm : nm);
     const avSrc = post.__av;
@@ -14988,8 +14993,8 @@ function renderFeed() {
     if (post.liked) likers.push(meNm);
     if (post.peerLiked) likers.push(post.__nm || nm);
     return `<div class="fd-post${post.pin ? ' is-pin' : ''}" data-mo="${post.id}">
-      <div class="fd-ava"${mine ? '' : ` data-fdpeer="${post.__cid || ''}"`}>${av}</div>
-      <div class="fd-main"><div class="fd-nm2"${mine ? '' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}${post.priv ? '<span class="mo-pintag">私密</span>' : ''}</div>${post.text ? `<div class="fd-tx">${esc(post.text)}</div>` : ''}${songCardHtml(post.song)}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del">删除</button></span></span>
+      <div class="fd-ava"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${av}</div>
+      <div class="fd-main"><div class="fd-nm2"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}${post.priv ? '<span class="mo-pintag">私密</span>' : ''}</div>${post.text ? `<div class="fd-tx">${esc(post.text)}</div>` : ''}${songCardHtml(post.song)}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del">删除</button></span></span>
       ${likers.length ? `<div class="fd-likes">♡ ${esc(likers.join('、'))}</div>` : ''}
       ${cm ? `<div class="fd-cmts">${cm}</div>` : ''}</div></div>`;
   }).join('')}</div></div>`).join('') : '');
@@ -15109,9 +15114,9 @@ function moPinStrip(pins, attr, label, kind) {
     return `<div class="mo-pincard" ${attr}="${p.id}">${inner}</div>`;
   }).join('');
   const kd = kind === 'peer' ? 'peer' : 'mine';
-  const lb = label || (kd === 'peer' ? '他置顶' : '置顶');
+  const lb = label || '置顶';
   const more = pins.length > MO_PIN_MAX ? `还有 ${pins.length - MO_PIN_MAX} 条${kd === 'peer' ? '他的' : ''}置顶` : '';
-  return `<div class="mo-pinrow"><span class="mo-pinlab${kd === 'peer' ? ' peer' : ''}">${lb}</span><div class="mo-pins">${cards}</div><i class="mo-pinarrow" data-mopinall="${kd}">›</i></div>` + (more ? `<div class="mo-more" data-mopinall="${kd}" style="padding:0 18px 12px;font-size:.76rem;color:var(--ink3)">${more} · 点这里看全部</div>` : '');
+  return `<div class="mo-pinrow"><span class="mo-pinlab" data-pinkind="${kd}">${lb}</span><div class="mo-pins">${cards}</div><i class="mo-pinarrow" data-mopinall="${kd}">›</i></div>` + (more ? `<div class="mo-more" data-mopinall="${kd}" style="padding:0 18px 12px;font-size:.76rem;color:var(--ink3)">${more} · 点这里看全部</div>` : '');
 }
 /* 当前所有置顶条数（多条上限 5） */
 function moPinCount() {
@@ -15132,7 +15137,7 @@ let pinAllKind = 'mine';
 function renderPinAllPage() {
   const body = $('#pinAllBody'); if (!body) return;
   const ttl = $('#pinAllTitle');
-  if (ttl) ttl.textContent = pinAllKind === 'peer' ? '他置顶的' : '我的置顶';
+  if (ttl) ttl.textContent = '置顶';
   const arr = pinAllList(pinAllKind);
   if (!arr.length) { body.innerHTML = ''; return; }
   let out = '', lastY = null;
@@ -15473,6 +15478,8 @@ $('#fdBody').addEventListener('click', e => {
   const lpPost = e.target.closest('.fd-post[data-mo]');
   if (lpPost && lpPost.__lp && Date.now() - lpPost.__lp < 700) return;
   const pv2 = e.target.closest('[data-fdpeer]');
+  const my2 = e.target.closest('[data-fdmy]');
+  if (my2) { openFeed('me'); return; }
   if (pv2) { openFeedPeer(pv2.getAttribute('data-fdpeer')); return; }
   const op = e.target.closest('[data-fdop]');
   if (op) {
@@ -15835,7 +15842,7 @@ $('#wxTabs').addEventListener('click', e => {
   const b = e.target.closest('[data-wxtab]'); if (!b) return;
   const t = b.dataset.wxtab;
   $$('#wxTabs button').forEach(x => x.classList.toggle('on', x === b));
-  if (t === 'discover') { try { state.moUnread = false; save(); syncTabDots(); } catch (er) {} openWxTab('chats'); openFeed(); return; }
+  if (t === 'discover') { try { state.moUnread = false; save(); syncTabDots(); } catch (er) {} openWxTab('chats'); openFeed('browse'); return; }
   openWxTab(t);
 });
 $('#app-wx').addEventListener('click', e => {
@@ -15844,7 +15851,7 @@ $('#app-wx').addEventListener('click', e => {
   if (e.target.closest('#wxConvPeer')) { wxFrom = true; openApp('chat'); return; }
   if (e.target.closest('#wxContactPeer')) { wxFrom = true; openApp('chat'); openChatProfile(); return; }
   const fdsg = e.target.closest('[data-fdsign]'); if (fdsg) { openSignEditor(fdsg.dataset.fdsign === 'peer' ? 'peer' : 'me'); return; }
-  if (e.target.closest('#wxMomentsEntry')) { openFeed(); return; }
+  if (e.target.closest('#wxMomentsEntry')) { openFeed('me'); return; }
   const ed = e.target.closest('[data-wxedit]');
   if (ed) {
     const k = ed.dataset.wxedit;
@@ -15861,7 +15868,7 @@ $('#app-wx').addEventListener('click', e => {
   const m = e.target.closest('[data-wxme]');
   if (m) {
     const k = m.dataset.wxme;
-    if (k === 'moments') openFeed();
+    if (k === 'moments') openFeed('me');
     else if (k === 'stk') { try { openStickerList(); } catch (e2) { openStickerSheet(); } }
     else if (k === 'settings') { closeApp(); openApp('look'); }
     else if (k === 'fav') { openFavs(); }
@@ -19562,7 +19569,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230q';
+window.__BUILD = '1230r';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
