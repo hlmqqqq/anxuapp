@@ -2855,7 +2855,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232t</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232u</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -7653,10 +7653,24 @@ function ckAnswerText(id, txt) {
 window.NIGHT_LOCK_LINES = ['几点了还不睡', '这个点还醒着，是打算把自己熬坏？', '手机放下，闭眼', '还不睡？眼睛不要了？', '这么晚还找我，先去睡', '再刷下去明天就起不来了'];
 let nightLockMode = false;
 function nightHourNow() { try { return (new Date()).getHours(); } catch (e) { return 12; } }
-function nightNow() { return nightHourNow() >= 0 && nightHourNow() < 6; }
+/* 夜间锁屏时段：0–1 点轻锁 1~3 次（每次最长 5 分钟）；1–5 点频繁重锁（每次至少 30 分钟） */
+function nightWindow() {
+  const h = nightHourNow();
+  if (h === 0) return { key: 'early', prob: 78, minSec: 60, maxSec: 300, maxPerHour: 3, gapSec: 9 * 60 };
+  if (h >= 1 && h < 5) return { key: 'late', prob: 97, minSec: 1800, maxSec: 3600, maxPerHour: 99, gapSec: 100 };
+  return null;
+}
+function nightNow() { return !!nightWindow(); }
 function nightClockText() { try { const d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); } catch (e) { return '00:00'; } }
 function mmss(sec) { const m = Math.floor(sec / 60), s2 = sec % 60; return m + '分' + ('0' + s2).slice(-2) + '秒'; }
-function nightDur() { return rndInt(300, 3600); }
+function nightDur() {
+  const w = nightWindow();
+  if (!w) return rndInt(300, 3600);
+  const st = (state.__nightCnt = state.__nightCnt || {});
+  const h = nightHourNow();
+  if (st.h !== h) { st.h = h; st.n = 0; }
+  return rndInt(w.minSec, w.maxSec);
+}
 function nightLockRefresh() {
   const left = Math.max(0, Math.ceil((lockEnd - Date.now()) / 1000));
   const clk = $('#lkClock'); if (clk) clk.textContent = nightClockText();
@@ -7726,12 +7740,32 @@ function lockResume() {
 function maybeNightLock() {
   try {
     if (lockActive() || nightLockMode) return;
-    if (!nightNow()) return;
+    const w = nightWindow();
+    if (!w) return;
     if (state.settings.blockedByMe || state.settings.blockedByPeer) return;
     if (Date.now() - (+state.__nightUnlockAt || 0) < 50 * 1000) return;
-    if (Math.random() < 0.8) setTimeout(function () { try { startNightLock(); } catch (e) {} }, rndInt(900, 1800));
+    if (Date.now() < (+state.__nightNextAt || 0)) return;
+    const st = (state.__nightCnt = state.__nightCnt || {});
+    const h = nightHourNow();
+    if (st.h !== h) { st.h = h; st.n = 0; }
+    if (st.n >= w.maxPerHour) return;                       /* 0–1 点这一小时最多锁 3 次 */
+    if (Math.random() * 100 >= w.prob) return;
+    setTimeout(function () {
+      try {
+        if (lockActive() || nightLockMode) return;
+        startNightLock();
+        const st2 = (state.__nightCnt = state.__nightCnt || {});
+        st2.h = nightHourNow(); st2.n = (st2.n || 0) + 1;
+        state.__nightNextAt = Date.now() + w.gapSec * 1000;  /* 下一次至少隔这么久 */
+        save();
+      } catch (e) {}
+    }, rndInt(900, 1800));
   } catch (e) {}
 }
+/* 1–5 点：即使不动手，也隔一阵催一次睡觉 */
+setInterval(function () {
+  try { if (!document.hidden) maybeNightLock(); } catch (e) {}
+}, 70 * 1000);
 /* 锁屏期间整页都不许动：手势、点击、滚动全部吞掉，只有锁屏自己可交互 */
 function lockAllInput(on) {
   try { document.documentElement.classList.toggle('locked', !!on); document.body.classList.toggle('locked', !!on); } catch (e) {}
@@ -20140,7 +20174,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1232t';
+window.__BUILD = '1232u';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
