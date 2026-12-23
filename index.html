@@ -2849,7 +2849,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232a</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232b</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -12535,6 +12535,55 @@ function calSay(kind, title) {
   bumpUnread(); if (curApp === 'chat') renderChat(true); updateBadge();
   try { notifyPeer(text); } catch (e) {}
 }
+/* 生日 / 纪念日 当天：他发一条相关的朋友圈并 @我 */
+const CAL_MOM_BIRTH = [
+  '生日快乐。蛋糕记得给我留一块。',
+  '生日快乐。今年也许愿了吧，我在。',
+  '又长大一岁，别总让人操心。生日快乐。',
+  '生日快乐。今天你最大，剩下的都交给我。'
+];
+const CAL_MOM_ANNIV = [
+  '今天是什么日子，我记得。',
+  '一年一年，都算数。',
+  '这一天我记着的，从第一年开始。',
+  '不用提醒，我也没忘。'
+];
+function calMomPost(ev, key) {
+  try {
+    if (!ev) return;
+    const c = ensureCal();
+    const mk = 'mom@' + ev.id + '@' + key;
+    if (c.sent.includes(mk)) return;
+    const me = (state.settings.me && state.settings.me.name) || '你';
+    const isBirth = ev.type === 'birth';
+    let body = '';
+    try {
+      const pool = calCardPool(ev.type);
+      if (pool.length && Math.random() < 0.55) {
+        const cc = pool[rndInt(0, pool.length - 1)];
+        if (cc && cc.text) { body = cc.text; cc.uses = (cc.uses || 0) + 1; }
+      }
+    } catch (e) {}
+    if (!body) { const arr = isBirth ? CAL_MOM_BIRTH : CAL_MOM_ANNIV; body = arr[rndInt(0, arr.length - 1)]; }
+    let tail = '';
+    if (!isBirth && ev.yearly) {
+      const y0 = +String(ev.date || '').slice(0, 4);
+      const n = (new Date().getFullYear() - y0) + 1;
+      if (y0 && n >= 2) tail = '「' + (ev.title || '纪念日') + '」第 ' + n + ' 年。';
+    } else if (isBirth) {
+      if (ev.title && ev.title.indexOf('生日') < 0) tail = '今天「' + ev.title + '」。';
+    }
+    const text = '@' + me + ' ' + body + (tail ? ' ' + tail : '');
+    state.moments = state.moments || [];
+    if ((state.moments || []).some(p => p.momEvent === mk)) return;
+    const post = { id: uid(), mine: false, text: text, imgs: [], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId(), momEvent: mk };
+    state.moments.push(post);
+    c.sent.push(mk); if (c.sent.length > 300) c.sent = c.sent.slice(-200);
+    state.moUnread = true; save();
+    try { syncTabDots(); } catch (e) {}
+    try { syncMomViews(); } catch (e) {}
+  } catch (e) {}
+}
 function checkCalReminders() {
   const s = state.settings;
   if (!s.calOn) return;
@@ -12549,7 +12598,7 @@ function checkCalReminders() {
     const k = ev.id + '@' + key;
     if (c.sent.includes(k)) return;
     c.sent.push(k); if (c.sent.length > 200) c.sent = c.sent.slice(-150);
-    setTimeout(() => calSay(ev.type, ev.title), rndInt(800, 2600));
+    setTimeout(() => { calSay(ev.type, ev.title); if (ev.type === 'birth' || ev.type === 'anniv') calMomPost(ev, key); }, rndInt(800, 2600));
   });
   const np = nextPeriod();
   if (np) {
@@ -19855,7 +19904,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1232a';
+window.__BUILD = '1232b';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
