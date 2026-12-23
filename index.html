@@ -2595,7 +2595,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223e</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1223f</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -7537,6 +7537,22 @@ function renderChatDetail() {
   $('#cdMute').classList.toggle('on', !!s.muted);
   $('#cdTop').classList.toggle('on', !!s.pinned);
   $('#cdRemind').classList.toggle('on', !!s.remind);
+  /* 群聊时，聊天详情里直接给出群资料与解散入口 */
+  const grp = !!(s.groupOn && mem.length);
+  let rowsBox = document.getElementById('cdGrpRows');
+  const bodyEl = document.querySelector('#chatDetail .cd-body');
+  if (bodyEl) {
+    if (!rowsBox) { rowsBox = document.createElement('div'); rowsBox.id = 'cdGrpRows'; const anchor = document.getElementById('cdMembers'); if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(rowsBox, anchor.nextSibling); else bodyEl.insertBefore(rowsBox, bodyEl.firstChild); }
+    if (grp) {
+      rowsBox.innerHTML = `<div class="cd-group">
+        <button class="cd-row" data-grn="1"><span>群聊名称</span><i style="color:var(--ink3);font-size:.82rem">${esc(s.groupName || '群聊')}</i><i>›</i></button>
+        <button class="cd-row" data-gav="1"><span>群头像</span><i style="color:var(--ink3);font-size:.82rem">${s.groupAvatar ? '已设置' : '未设置'}</i><i>›</i></button>
+        <button class="cd-row" data-gann="1"><span>群公告</span><i style="color:var(--ink3);font-size:.8rem;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.groupAnn || '未设置')}</i><i>›</i></button>
+        <button class="cd-row" data-gnick="1"><span>我在本群的昵称</span><i style="color:var(--ink3);font-size:.82rem">${esc(s.groupNick || ((s.me && s.me.name) || '我'))}</i><i>›</i></button>
+      </div>
+      <div class="cd-group"><button class="cd-row" data-gdiss="1"><span style="color:#E1504B;justify-content:center;display:flex">解散群聊</span></button></div>`;
+    } else rowsBox.innerHTML = '';
+  }
 }
 function openChatDetail() { renderChatDetail(); $('#chatDetail').classList.add('open'); }
 function closeChatDetail() { $('#chatDetail').classList.remove('open'); }
@@ -11892,6 +11908,70 @@ $('#cdCvSet').addEventListener('click', openCvSet);
 
 document.addEventListener('click', e => {
   if (e.target.closest('#cdAdd')) { openGroupCreate(); }
+});
+/* 聊天详情里的群资料操作（群名/群头像/群公告/昵称/解散） */
+document.addEventListener('click', e => {
+  if (!e.target.closest('#chatDetail')) return;
+  const s2 = state.settings;
+  const rn = e.target.closest('[data-grn]');
+  if (rn) {
+    promptDialog('群聊名称', s2.groupName || '群聊', v => {
+      const t = String(v || '').trim(); if (!t) return;
+      s2.groupName = t;
+      try { const ac = activeContact(); if (ac && ac.isGroup) ac.name = t; } catch (er) {}
+      save(); try { saveNow(); } catch (er) {}
+      try { renderChatDetail(); renderChatHeader(); renderGroups(); renderWx(); } catch (er) {}
+      toast('群名改好了');
+    });
+    return;
+  }
+  const gv = e.target.closest('[data-gav]');
+  if (gv) {
+    openAvatarSheet('群头像', () => s2.groupName || '群聊', () => s2.groupAvatar || null, v => {
+      s2.groupAvatar = v || null;
+      try { const ac = activeContact(); if (ac) { if (ac.isGroup) ac.gAvatar = s2.groupAvatar; else ac.grpAv = s2.groupAvatar; } } catch (er) {}
+      save(); try { saveNow(); } catch (er) {}
+      try { renderChatDetail(); renderChatHeader(); renderGroups(); renderWx(); } catch (er) {}
+    });
+    return;
+  }
+  const ga = e.target.closest('[data-gann]');
+  if (ga) {
+    promptDialog('群公告', s2.groupAnn || '', v => {
+      s2.groupAnn = String(v || '').trim();
+      try { const ac = activeContact(); if (ac && ac.isGroup) ac.ann = s2.groupAnn; } catch (er) {}
+      save(); try { saveNow(); } catch (er) {}
+      try { renderChatDetail(); renderGroups(); } catch (er) {}
+    });
+    return;
+  }
+  const gn = e.target.closest('[data-gnick]');
+  if (gn) {
+    promptDialog('我在本群的昵称', s2.groupNick || ((s2.me && s2.me.name) || '我'), v => {
+      s2.groupNick = String(v || '').trim();
+      try { const ac = activeContact(); if (ac && ac.isGroup) ac.nick = s2.groupNick; } catch (er) {}
+      save(); try { saveNow(); } catch (er) {}
+      try { renderChatDetail(); renderGroups(); } catch (er) {}
+    });
+    return;
+  }
+  const gd = e.target.closest('[data-gdiss]');
+  if (gd) {
+    askConfirm('解散群聊', '解散后这个群会消失，你和他各自原来的单聊都还在。', '解散', () => {
+      const act = activeContact();
+      if (act && act.isGroup) {
+        state.contacts = state.contacts.filter(c => c.id !== act.id);
+        delete state.threadStore[act.id];
+      }
+      state.members = []; s2.groupOn = false; s2.groupName = ''; s2.groupAnn = ''; s2.groupNick = ''; s2.groupAvatar = null;
+      save(); try { saveNow(); } catch (er) {}
+      const back = state.contacts.filter(c => !c.isGroup)[0];
+      if (back) switchContact(back.id, true);
+      try { renderChatDetail(); renderChatHeader(); renderChat(); renderWx(); renderWxContacts(); renderGroups(); } catch (er) {}
+      toast('群聊已解散');
+    });
+    return;
+  }
 });
 $('#cdBgSet').addEventListener('click', () => {
   openSheet(`<div class="sh-h">设置当前聊天背景</div>
