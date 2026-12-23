@@ -1428,7 +1428,7 @@ body.ep-open #btnSend{display:none!important}
 #app-chat .msg.hl .paycard{box-shadow:0 0 0 2px #fff,0 0 0 4px #FA9D3B}
 
 /* ---- 红包开启浮层（先 2） + 红包领取详情（后 3） ---- */
-#rpOpen{position:absolute;inset:0;z-index:86;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.62)}
+#rpOpen{position:absolute;inset:0;z-index:86;display:none;flex-direction:column;align-items:center;justify-content:center;background:transparent}
 #rpOpen.on{display:flex}
 .rpo-card{position:relative;width:80%;max-width:320px;height:70%;max-height:600px;border-radius:12px;background:linear-gradient(180deg,#EE5440 0%,#E2472F 55%,#DF4230 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px 70px;overflow:hidden;box-shadow:0 24px 60px -20px rgba(0,0,0,.6);text-align:center}
 .rpo-owner{display:flex;align-items:center;gap:8px;font-size:1.05rem;font-weight:600;letter-spacing:.03em}
@@ -1440,12 +1440,16 @@ body.ep-open #btnSend{display:none!important}
 .rpo-more{position:absolute;left:0;right:0;bottom:26px;font-size:.9rem;letter-spacing:.06em;color:rgba(255,255,255,.94);z-index:2}
 .rpo-arc{position:absolute;left:-10%;right:-10%;bottom:-130px;height:230px;border-radius:50%;background:rgba(255,255,255,.10);box-shadow:0 -2px 0 rgba(0,0,0,.05) inset;z-index:1;pointer-events:none}
 .rpo-card::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-165px;height:230px;border-radius:50%;background:#E2472F;z-index:1;pointer-events:none;opacity:.55}
-.rpo-x{margin-top:26px;width:48px;height:48px;border-radius:50%;border:2px solid #E9C77A;color:#E9C77A;display:grid;place-items:center}
+.rpo-x{margin-top:16px;width:36px;height:36px;border-radius:50%;border:0;color:#8B8B8B;background:rgba(255,255,255,.92);box-shadow:0 4px 14px rgba(0,0,0,.14);display:grid;place-items:center}
 .rpo-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#rpOpen{background:#000;justify-content:center;padding:calc(44px + env(safe-area-inset-top)) 0 calc(26px + env(safe-area-inset-bottom))}
-.rpo-xl{position:absolute;left:14px;top:calc(10px + env(safe-area-inset-top));width:38px;height:38px;border:0;background:transparent;display:grid;place-items:center;color:#fff;z-index:3}
+#rpOpen{background:transparent;justify-content:center;padding:calc(38px + env(safe-area-inset-top)) 0 calc(30px + env(safe-area-inset-bottom))}
+#rpOpen.on{animation:rpoIn .18s ease}
+@keyframes rpoIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.rpo-xl{position:absolute;left:14px;top:calc(10px + env(safe-area-inset-top));width:38px;height:38px;border:0;background:transparent;display:none;place-items:center;color:#fff;z-index:3}
+.rpo-cardx{position:absolute;right:8px;top:8px;z-index:4;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.26);color:#fff;display:grid;place-items:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.rpo-cardx svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .rpo-xl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
-.rpo-page{position:relative;width:86%;max-width:330px;height:100%;max-height:600px;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#F2F1EE,#EBE9E4);box-shadow:0 24px 60px -24px rgba(0,0,0,.8);display:block}
+.rpo-page{position:relative;width:76%;max-width:300px;aspect-ratio:3 / 4.1;max-height:66vh;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#F2F1EE,#EBE9E4);box-shadow:0 18px 44px -16px rgba(0,0,0,.38),0 2px 8px rgba(0,0,0,.08);display:block}
 .rpo-img{position:absolute;left:0;right:0;top:0;bottom:22%;background-size:cover;background-position:center top;background-repeat:no-repeat;background-color:#F0EEE9}
 .rpo-tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.16),rgba(0,0,0,0) 24%,rgba(0,0,0,0) 62%,rgba(0,0,0,.10));pointer-events:none}
 .rpo-tag{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:7px;padding-top:16px;font-size:.92rem;color:#8B4A32;text-shadow:0 1px 2px rgba(255,255,255,.7)}
@@ -1454,7 +1458,7 @@ body.ep-open #btnSend{display:none!important}
 .rpo-av .avatar{width:100%;height:100%;border-radius:0;border:0;background:transparent;color:#8B4A32;font-size:.62rem}
 .rpo-note{position:relative;z-index:2;margin-top:14px;text-align:center;font-size:1.06rem;letter-spacing:.04em;color:#B08542;text-shadow:0 1px 6px rgba(255,255,255,.85);padding:0 18px}
 .rpo-band{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,#F24B3D,#E23A2C)}
-.rpo-open{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:7.5%;width:82px;height:82px;border-radius:50%;border:0;background:radial-gradient(circle at 50% 34%,#F7E3BD,#E8C48D 62%,#DDB97F);color:#8A5327;font-size:1.75rem;font-weight:700;letter-spacing:.06em;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.7);-webkit-tap-highlight-color:transparent}
+.rpo-open{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:8%;width:68px;height:68px;border-radius:50%;border:0;background:radial-gradient(circle at 50% 34%,#F7E3BD,#E8C48D 62%,#DDB97F);color:#8A5327;font-size:1.75rem;font-weight:700;letter-spacing:.06em;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.7);-webkit-tap-highlight-color:transparent}
 .rpo-open:active{transform:translateX(-50%) scale(.95)}
 .rpo-open.on{animation:rpoPop .26s ease}
 @keyframes rpoPop{0%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}100%{transform:translateX(-50%) scale(1)}}
@@ -2757,7 +2761,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230d</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230e</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -3867,6 +3871,7 @@ html.cv-doc body{background:transparent}
   <div id="rpOpen">
     <button class="rpo-xl" data-rpo="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
     <div class="rpo-page" id="rpoCard">
+      <button class="rpo-cardx" data-rpo="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
       <div class="rpo-img" id="rpoImg"></div>
       <div class="rpo-tint"></div>
       <div class="rpo-tag"><span class="rpo-av" id="rpoAv"></span><b id="rpoOwner"></b></div>
@@ -7218,8 +7223,13 @@ function maybeResendAfterRefund() {
   const s = state.settings;
   if (s.blockedByMe || s.blockedByPeer) return;
   const alive = () => !state.settings.blockedByMe && !state.settings.blockedByPeer && !call;
-  const willSay = Math.random() < 0.62;
-  const willResend = Math.random() < 0.58;
+  /* 掷一次骰子：什么也不做 / 只说一句 / 又说又再发 / 不说只再发 */
+  const roll = Math.random();
+  let willSay = false, willResend = false;
+  if (roll < 0.28) { willSay = false; willResend = false; }
+  else if (roll < 0.62) { willSay = true; willResend = false; }
+  else if (roll < 0.86) { willSay = true; willResend = true; }
+  else { willSay = false; willResend = true; }
   if (willSay) setTimeout(() => { if (alive()) { try { peerSayRandom(REFUSE_SAY); } catch (e) {} } }, rndInt(600, 1600));
   if (willResend) setTimeout(() => { if (alive()) peerSendPay(); }, rndInt(willSay ? 2400 : 1600, willSay ? 4600 : 3600));
 }
@@ -19127,7 +19137,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230d';
+window.__BUILD = '1230e';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
