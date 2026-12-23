@@ -2691,7 +2691,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1228c</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1229a</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5558,11 +5558,33 @@ document.addEventListener('click', function (e) {
 /* 点图片看大图（收藏 / 朋友圈 / 发表框缩略图） */
 document.addEventListener('click', function (e) {
   const im = e.target.closest && e.target.closest('#sheet .pt img, #postThumbs .pt img, #moBody .mo-imgs img, .fd-body .fd-imgs img');
+  /* 收藏页里的图片：点一下是选中/取消选中，不弹大图（长按才看大图） */
+  if (im && im.closest('.pg-item')) return;
   if (im && im.src) {
     const box = document.getElementById('mvBox'); const big = document.getElementById('mvImg');
     if (box && big) { big.src = im.src; box.classList.add('on'); e.stopPropagation(); e.preventDefault(); }
   }
 }, true);
+/* 收藏页图片：长按看大图 */
+(function bindPgLongPress() {
+  let tmr = 0;
+  document.addEventListener('touchstart', function (e) {
+    const cell = e.target.closest && e.target.closest('#sheet .pg-item');
+    if (!cell) return;
+    const im = e.target.closest && e.target.closest('img');
+    if (!im || !im.src) return;
+    clearTimeout(tmr);
+    tmr = setTimeout(function () {
+      try {
+        const box = document.getElementById('mvBox'); const big = document.getElementById('mvImg');
+        if (box && big) { big.src = im.src; box.classList.add('on'); }
+      } catch (er) {}
+    }, 480);
+  }, { passive: true });
+  ['touchend', 'touchmove', 'touchcancel'].forEach(function (ev) {
+    document.addEventListener(ev, function () { clearTimeout(tmr); }, { passive: true });
+  });
+})();
 (function bindMvClose() {
   /* 用捕获阶段处理，叉、黑底、图本身点一下都能关 */
   document.addEventListener('click', function (e) {
