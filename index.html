@@ -2855,7 +2855,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232u</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232x</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4626,11 +4626,21 @@ function lsWrite(tryStrip) {
     return false;
   }
 }
+/* 当前会话的消息始终镜像进 threadStore，防止删除后旧副本被列表/切角色读回来 */
+function threadMirror() {
+  try {
+    if (!state || !state.threadStore) return;
+    const id = (typeof activeContactId === 'function' && activeContactId()) || state.activeCid;
+    if (!id) return;
+    state.threadStore[id] = state.messages || [];
+  } catch (e) {}
+}
 function save() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     const run = () => {
       try { roleStash(); } catch (e) {}
+      try { threadMirror(); } catch (e) {}
       try { state.__ts = Date.now(); } catch (e) {}
       try { if (!lsWrite(false)) console.warn('localStorage 已满，改用浏览器数据库保存'); } catch (e) {}
       try { gifPersistAll(); } catch (e) {}
@@ -4649,6 +4659,7 @@ try { window.addEventListener('pagehide', () => { try { saveNow(); } catch (e) {
 function saveNow() {
   clearTimeout(saveT);
   try { roleStash(); } catch (e) {}
+  try { threadMirror(); } catch (e) {}
   try { state.__ts = Date.now(); } catch (e) {}
   lsWrite(false);
   kvArts(false);
@@ -5755,8 +5766,10 @@ document.addEventListener('click', e => {
 function selDelete() {
   const n = selIds.size;
   if (!n) return;
+  try { msgDelAdd(Array.from(selIds)); } catch (e) {}
   state.messages = state.messages.filter(m => !selIds.has(m.id));
   try { save(); } catch (e) {}
+  try { saveNow(); } catch (e) {}
   selExit(); renderChat(true);
   toast('已删除 ' + n + ' 条消息');
 }
@@ -5942,9 +5955,11 @@ $('#msgs').addEventListener('click', e => {
   if (act) {
     const a = act.dataset.act;
     if (a === 'del') {
+      try { msgDelAdd([id]); } catch (e) {}
       state.messages = state.messages.filter(x => x.id !== id);
       if (activeMsg === id) activeMsg = null;
-      save(); renderChat(); if (curApp === 'data') renderDataInfo();
+      save(); try { saveNow(); } catch (e) {}
+      renderChat(); if (curApp === 'data') renderDataInfo();
     } else if (a === 'copy') {
       copyText(m.text); toast('已复制');
     } else if (a === 'tocard') {
@@ -8615,7 +8630,10 @@ $('#cdTop').addEventListener('click', () => { const s = state.settings; s.pinned
 $('#cdRemind').addEventListener('click', () => { const s = state.settings; s.remind = !s.remind; save(); renderChatDetail(); });
 $('#cdClear').addEventListener('click', () => {
   askConfirm('清空聊天记录', '所有消息将被删除，无法恢复。', '清空', () => {
-    clearReplyTimers(); state.messages = []; activeMsg = null; save(); renderChat(true); closeChatDetail();
+    clearReplyTimers(); state.messages = []; activeMsg = null;
+    try { const id = activeContactId(); msgClearMark(id); if (id && state.threadStore) state.threadStore[id] = []; } catch (e) {}
+    save(); try { saveNow(); } catch (e) {}
+    renderChat(true); closeChatDetail();
   });
 });
 $('#cdApply').addEventListener('click', () => {
@@ -13891,7 +13909,7 @@ $('#msgMenu').addEventListener('click', e => {
   if (a === 'grade_up') { gradeCard(m, true); closeMsgMenu(); return; }
   if (a === 'grade_down') { gradeCard(m, false); closeMsgMenu(); return; }
   if (a === 'copy') { copyText(m.text || (m.kind ? (m.kind === 'redpacket' ? '[红包]' : '[转账]') + ' ' + fmtMoney(m.amount) : '[图片]')); toast('已复制'); }
-  else if (a === 'del') { state.messages = state.messages.filter(x => x.id !== m.id); save(); renderChat(); toast('已删除'); }
+  else if (a === 'del') { try { msgDelAdd([m.id]); } catch (e) {} state.messages = state.messages.filter(x => x.id !== m.id); save(); try { saveNow(); } catch (e) {} renderChat(); toast('已删除'); }
   else if (a === 'recall') { doRecallMsg(m); }
   else if (a === 'quote') { pendingQuote = m.id; setTimeout(() => { try { syncQuoteBar(); const i = $('#input'); if (i) i.focus(); } catch (e) {} }, 30); toast('已引用，下一条消息会带上这句'); }
   else if (a === 'fav') {
@@ -16232,7 +16250,9 @@ $('#grpBody').addEventListener('click', e => {
   const gclr = e.target.closest('[data-gclr]');
   if (gclr) {
     askConfirm('清空聊天记录', '所有消息将被删除，无法恢复。', '清空', () => {
-      clearReplyTimers(); state.messages = []; activeMsg = null; save(); try { saveNow(); } catch (er) {}
+      clearReplyTimers(); state.messages = []; activeMsg = null;
+      try { const id = activeContactId(); msgClearMark(id); if (id && state.threadStore) state.threadStore[id] = []; } catch (er) {}
+      save(); try { saveNow(); } catch (er) {}
       renderChat(true); toast('已清空');
     });
     return;
@@ -16520,6 +16540,55 @@ function momDelAdd(id) {
     localStorage.setItem(LS_MOMDEL, JSON.stringify(list.slice(-400)));
   } catch (e) {}
   try { state.__momDel = momDelList(); } catch (e) {}
+}
+const LS_MSGDEL = 'echo_msg_del_v1';
+function msgDelList() {
+  try { return JSON.parse(localStorage.getItem(LS_MSGDEL) || '[]') || []; } catch (e) { return []; }
+}
+function msgDelAdd(ids) {
+  try {
+    const list = msgDelList();
+    (ids || []).forEach(id => { if (id != null) list.push(String(id)); });
+    localStorage.setItem(LS_MSGDEL, JSON.stringify(list.slice(-800)));
+  } catch (e) {}
+}
+function msgClearMark(cid, ts) {
+  try {
+    const m = JSON.parse(localStorage.getItem('echo_msg_clear_v1') || '{}') || {};
+    if (cid) m[cid] = ts || Date.now();
+    localStorage.setItem('echo_msg_clear_v1', JSON.stringify(m));
+  } catch (e) {}
+}
+function msgClearAt(cid) {
+  try {
+    const m = JSON.parse(localStorage.getItem('echo_msg_clear_v1') || '{}') || {};
+    return +(m[cid] || 0) || 0;
+  } catch (e) { return 0; }
+}
+/* 启动时统一过滤：删过的单条、以及清空之前的所有消息都不再复活 */
+function msgApplyTombstones() {
+  try {
+    const set = new Set(msgDelList());
+    const filt = (arr, cid) => {
+      if (!Array.isArray(arr)) return arr;
+      const cut = msgClearAt(cid);
+      return arr.filter(x => {
+        if (!x) return false;
+        if (set.has(String(x.id))) return false;
+        if (cut && (+x.ts || +x.t || 0) && (+x.ts || +x.t) < cut) return false;
+        return true;
+      });
+    };
+    let n = 0;
+    if (Array.isArray(state.messages)) { const l0 = state.messages.length; state.messages = filt(state.messages, state.activeCid); n += l0 - state.messages.length; }
+    if (state.threadStore && typeof state.threadStore === 'object') {
+      Object.keys(state.threadStore).forEach(k => {
+        const arr = state.threadStore[k]; if (!Array.isArray(arr)) return;
+        const l0 = arr.length; state.threadStore[k] = filt(arr, k); n += l0 - state.threadStore[k].length;
+      });
+    }
+    return n;
+  } catch (e) { return 0; }
 }
 /* 启动时把删掉的过滤掉：哪怕恢复到旧备份，也不会复活 */
 function momApplyTombstones() {
@@ -19629,8 +19698,8 @@ async function init() {
   cands.forEach(c => {
     if (!raw) { raw = c.v; rawSrc = c.src; return; }
     const dt = tsOf(c.v) - tsOf(raw);
-    if (dt > 60000) { raw = c.v; rawSrc = c.src; return; }   /* 明显更新的直接要 */
-    if (Math.abs(dt) <= 60000 && stateWeight(c.v) > stateWeight(raw)) { raw = c.v; rawSrc = c.src; }
+    if (dt > 2000) { raw = c.v; rawSrc = c.src; return; }   /* 更新的直接要（删了消息的也算更新） */
+    if (Math.abs(dt) <= 2000 && stateWeight(c.v) > stateWeight(raw)) { raw = c.v; rawSrc = c.src; }
   });
   if (raw && raw.settings) {
     state = mergeDeep(clone(DEFAULTS), raw);
@@ -19655,6 +19724,8 @@ async function init() {
   } catch (e) {}
   /* 删掉的朋友圈：不管从哪份数据恢复，都不要再冒出来（角色数据恢复之后再过一遍） */
   try { momApplyTombstones(); } catch (e) {}
+  /* 删掉的聊天消息：不管从哪份备份恢复，都不再冒出来 */
+  try { msgApplyTombstones(); } catch (e) {}
   /* 好友申请：重开页面也继续（他删/我删之后他会来加，我拒绝了就一直发） */
   try {
     const st = state.settings;
@@ -20174,7 +20245,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1232u';
+window.__BUILD = '1232x';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
