@@ -2735,6 +2735,10 @@ html.cv-doc body{background:transparent}
       <header class="wx-top"><button class="wx-back" id="fqBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>新的朋友</h2><span class="wx-topsp"></span></header>
       <div class="wx-scroll" id="fqBody"></div>
     </div>
+    <div class="wx-page" id="wxPage-black">
+      <header class="wx-top"><button class="wx-back" id="blkBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>黑名单</h2><span class="wx-topsp"></span></header>
+      <div class="wx-scroll" id="blkBody"></div>
+    </div>
     <div class="wx-page" id="wxPage-groups">
       <header class="wx-top"><button class="wx-back" id="grpBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>群聊</h2><span class="wx-topsp"></span></header>
       <div class="wx-scroll" id="grpBody"></div>
@@ -2761,7 +2765,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230e</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230f</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4149,7 +4153,7 @@ const DEFAULTS = {
     noReplyOn: false, noReplyProb: 30,
     quoteOn: false, quoteProb: 60,
     letterOn: true, letterProb: 6,
-    momOn: true, momProb: 8, momGap: 30, momImgProb: 18, momLikeProb: 72, momCmtProb: 80, momReplyProb: 65, peerPhotos: [],
+    momOn: true, momProb: 3, momGap: 30, momImgProb: 18, momLikeProb: 72, momCmtProb: 80, momReplyProb: 65, peerPhotos: [],
     stOn: true, stProb: 80, stMin: 5, stMax: 1440, rmOn: true, rmProb: 55, rmMin: 60,
     mimicOn: true, mimicProb: 25, peerFavProb: 32, letterReplyProb: 85, letterReplyMin: 20, letterSendDelay: 0,
     chainOn: false, chainSeps: '，。！？…～、', composeProb: 20, shareOn: true, shareProb: 3, notifySound: true,
@@ -4803,7 +4807,8 @@ function syncControls() {
     if (S.invMusProb == null) S.invMusProb = 3;
     if (S.invVidProb == null) S.invVidProb = 3;
     if (S.shareProb == null) S.shareProb = 3;
-    if (S.momProb == null) S.momProb = 8;
+    if (S.momProb == null) S.momProb = 3;
+    if (!S.momLow) { S.momLow = 1; if ((+S.momProb || 0) > 3) S.momProb = 3; }
     if (S.letterProb == null) S.letterProb = 6;
     if (S.payProb == null) S.payProb = 5;
     if (S.checkProb == null) S.checkProb = 3;
@@ -5876,10 +5881,13 @@ function showFailBar() {
   failBarT = setTimeout(() => { el.classList.remove('on'); failCount = 0; }, 3600);
 }
 function rejectIfBlocked(m) {
-  if (!state.settings.blockedByPeer) return false;
+  const s = state.settings;
+  /* 对方拉黑我、或我拉黑对方：我发的都发不出去（红叹号）；我拉黑时他照样能发 */
+  if (!s.blockedByPeer && !s.blockedByMe) return false;
   if (m) { m.fail = true; m.read = false; }
   try { showFailBar(); } catch (e) {}
   pushRejected(); try { renderChat(true); } catch (e) {}
+  if (s.blockedByMe) { try { toast('你在黑名单里，解除后才能发消息'); } catch (e) {} }
   return true;
 }
 function pushRejected() {   /* 微信里不会逐条插系统提示：只留红叹号 + 顶部黑条 */ }
@@ -6171,14 +6179,15 @@ function openBlockApplySheet() {
       sysMsg('你已解除拉黑，可以正常聊天了。'); toast('已解除拉黑');
     } else if (act === 'no') {
       st.peerBlockApply = false; save(); closeSheet();
-      sysMsg('你拒绝了对方的申请。');
       clearTimeout(peerApplyT);
       const mx2 = st.applyTimes == null ? 3 : +st.applyTimes;
-      if (st.applyLoop || (st.applyCount || 0) < mx2) {
+      const againSheet = (st.applyLoop || (st.applyCount || 0) < mx2) && Math.random() < 0.5;
+      sysMsg(againSheet ? '你拒绝了对方的申请。' : '你拒绝了对方的申请，对方没有再申请了。');
+      if (againSheet) {
         st.applyAt = Date.now() + peerApplyDelay(); save();
         schedulePeerApply();
       } else {
-        sysMsg('对方没有再申请了。', true);
+        st.applyAt = 0; save();
       }
     }
   });
@@ -7135,8 +7144,8 @@ function sendPay(from, kind, amount, note, src, cnt, cover, stk) {
         toast('对方还没收款，可以等对方收，也可以撤回');
       }
     }, rndInt(1500, 3000));
-    if (willTake && Math.random() < 0.55) setTimeout(() => { if (!state.settings.blockedByMe && !state.settings.blockedByPeer) peerSendPay(); }, rndInt(3500, 6000));
-    else if (willTake) setTimeout(() => { if (!replying && !state.settings.blockedByMe && !state.settings.blockedByPeer) triggerReply('send'); }, rndInt(1800, 2800));
+    if (willTake && Math.random() < 0.55) setTimeout(() => { if (!state.settings.blockedByPeer) peerSendPay(); }, rndInt(3500, 6000));
+    else if (willTake) setTimeout(() => { if (!replying && !state.settings.blockedByPeer) triggerReply('send'); }, rndInt(1800, 2800));
   } else {
     const nm = state.settings.peer.name || '对方';
     const amtTxt = '¥' + Number(amount || 0).toFixed(2);
@@ -7150,7 +7159,7 @@ function isThursdayNow() { return new Date().getDay() === 4; }
 function kfcDoneToday() { return (state.settings.__kfcDay || '') === new Date().toDateString(); }
 function peerSendPay() {
   const s = state.settings;
-  if (s.blockedByMe || s.blockedByPeer) return;
+  if (s.blockedByPeer) return;
   /* 疯狂星期四：只在这天出现，一天最多一次，固定 50 元 */
   if (isThursdayNow() && !kfcDoneToday() && Math.random() < 0.4) {
     state.settings.__kfcDay = new Date().toDateString(); save();
@@ -7221,8 +7230,8 @@ function peerSendPay() {
 const REFUSE_SAY = ['给你就收着', '拿着，别退', '让你收你就收着', '退什么退，收着', '给你的，收下', '别客气，收着吧', '不收我可要生气了'];
 function maybeResendAfterRefund() {
   const s = state.settings;
-  if (s.blockedByMe || s.blockedByPeer) return;
-  const alive = () => !state.settings.blockedByMe && !state.settings.blockedByPeer && !call;
+  if (s.blockedByPeer) return;
+  const alive = () => !state.settings.blockedByPeer && !call;
   /* 掷一次骰子：什么也不做 / 只说一句 / 又说又再发 / 不说只再发 */
   const roll = Math.random();
   let willSay = false, willResend = false;
@@ -11603,7 +11612,7 @@ function mediaTick() {
     const lastAt = Math.max(+(state.__lastMom || 0), +(state.__momDelCool || 0), +((s.__cd && s.__cd.momDel) || 0));
     if (!gap || Date.now() - lastAt >= gap) {
       const r0 = Math.random() * 100;
-      if (r0 < (s.momProb == null ? 8 : +s.momProb)) { peerPostMoment(false); return; }
+      if (moCapLeft() > 0 && r0 < (s.momProb == null ? 3 : +s.momProb)) { peerPostMoment(false); return; }
     }
   }
   if (s.shareOn !== false && freqCd('share', 30) && Math.random() * 100 < (s.shareProb == null ? 3 : +s.shareProb)) { freqMark('share'); if (peerShareVideo(true)) return; }
@@ -12893,7 +12902,7 @@ $('#cpMore').addEventListener('click', () => {
     if (act === 'perm' || act === 'rec' || act === 'report') { toast('这里先按微信的样子放着'); return; }
     if (act === 'star') { state.settings.peerStar = !state.settings.peerStar; save(); closeSheet(); toast(state.settings.peerStar ? '已设为星标朋友' : '已取消星标'); return; }
     if (act === 'blockme') {
-      if (!state.settings.blockedByMe) { closeSheet(); askConfirm('加入黑名单', '拉黑后，对方不会再回复你的消息，你也看不到他的朋友圈。', '加入', () => { doBlockByMe(); closeChatProfile(); closeChatDetail(); try { renderWxContacts(); } catch (e) {} }); }
+      if (!state.settings.blockedByMe) { closeSheet(); askConfirm('加入黑名单', '拉黑后他还能照常给你发消息，但你发不出去，也不能看他的朋友圈；解除后才回复正常。', '加入', () => { doBlockByMe(); closeChatProfile(); closeChatDetail(); try { renderWxContacts(); } catch (e) {} }); }
       else { state.settings.blockedByMe = false; state.settings.peerBlockApply = false; clearTimeout(peerApplyT); save(); closeSheet(); toast('已移出黑名单'); try { renderWxContacts(); refreshChat(); } catch (e) {} }
       return;
     }
@@ -14317,14 +14326,86 @@ function wxLetterOf(n) {
   const c = String(n || '').trim().charAt(0).toUpperCase();
   return /[A-Z]/.test(c) ? c : '#';
 }
+/* ---------------- 黑名单 ---------------- */
+function blkEntries() {
+  const out = [];
+  try {
+    const cs = (state.contacts || []).filter(c => !c.isGroup);
+    cs.forEach(c => {
+      const f = c.flags || {};
+      const isCur = c.id === activeContactId();
+      const blocked = !!(f.blockedByMe) || (isCur && !!state.settings.blockedByMe);
+      if (!blocked) return;
+      const nm = isCur ? (state.settings.peer && state.settings.peer.name) || c.name : c.name;
+      const av = isCur ? (state.settings.peer && state.settings.peer.avatar) || c.avatar : c.avatar;
+      out.push({ cid: isCur ? null : c.id, name: nm, avatar: av, apply: isCur && !!state.settings.peerBlockApply, cur: isCur });
+    });
+    if (!out.length && state.settings.blockedByMe) {
+      const p = state.settings.peer || {};
+      out.push({ cid: null, name: p.name || '梦角', avatar: p.avatar || null, apply: !!state.settings.peerBlockApply, cur: true });
+    }
+  } catch (e) {}
+  return out;
+}
+function renderBlkPage() {
+  const box = $('#blkBody'); if (!box) return;
+  const list = blkEntries();
+  if (!list.length) {
+    box.innerHTML = '<div style="padding:64px 0;text-align:center;color:var(--ink3);font-size:.88rem;line-height:1.8">黑名单是空的<br><span style="font-size:.76rem">把谁拉黑之后，就会出现在这里</span></div>';
+    return;
+  }
+  box.innerHTML = '<div class="wx-group">' + list.map(it => '<div class="wx-row" style="align-items:flex-start;padding:12px 14px">' +
+    avatarHTML({ name: it.name, avatar: it.avatar }) +
+    '<div style="flex:1;min-width:0"><div class="wx-lb" style="font-weight:600">' + esc(it.name) + '</div>' +
+    (it.apply ? '<div style="font-size:.76rem;color:var(--ink3);margin-top:5px">对方申请解除拉黑</div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" style="height:30px;padding:0 14px;font-size:.78rem" data-blkok="1">同意</button>' +
+      '<button class="btn ghost danger" style="height:30px;padding:0 14px;font-size:.78rem" data-blkno="1">拒绝</button></div>'
+      : '') +
+    '</div>' +
+    '<button class="wx-addbtn" style="background:var(--surface2);color:var(--ink);font-weight:500;flex:none" data-blkrm="' + (it.cid || '') + '">解除拉黑</button>' +
+    '</div>').join('') + '</div>';
+}
+function unblockPerson(cid) {
+  const s = state.settings;
+  if (cid) {
+    const c = (state.contacts || []).find(x => x.id === cid);
+    if (c && c.flags) c.flags.blockedByMe = false;
+    if (cid === activeContactId()) { s.blockedByMe = false; s.peerBlockApply = false; }
+  } else {
+    s.blockedByMe = false; s.peerBlockApply = false;
+  }
+  clearTimeout(peerApplyT);
+  save(); try { saveNow(); } catch (e) {}
+  try { renderBlkPage(); } catch (e) {}
+  try { renderWxContacts(); } catch (e) {}
+  try { renderChat(); } catch (e) {}
+  toast('已解除拉黑');
+}
+/* 拒绝解除申请：他可能不再申请，也可能过一会儿再来 */
+function refusePeerApplyFromBlack() {
+  const s = state.settings;
+  s.peerBlockApply = false;
+  clearTimeout(peerApplyT);
+  const mx = s.applyTimes == null ? 3 : +s.applyTimes;
+  const willAgain = (s.applyLoop || (s.applyCount || 0) < mx) && Math.random() < 0.5;
+  if (willAgain) { s.applyAt = Date.now() + peerApplyDelay(); save(); schedulePeerApply(); }
+  else { s.applyAt = 0; save(); }
+  save();
+  try { sysMsg(willAgain ? '你拒绝了对方的申请。' : '你拒绝了对方的申请，对方没有再申请了。'); } catch (e) {}
+  try { renderBlkPage(); } catch (e) {}
+  try { renderWxContacts(); } catch (e) {}
+  toast(willAgain ? '已拒绝，他可能还会来申请' : '已拒绝');
+}
 function renderWxContacts() {
   const ct = $('#wxContacts'); if (!ct) return;
   const s = state.settings, p = s.peer || {}, me = s.me || {};
   const nm = p.name || '梦角', fr = isPeerFriend(), bm = !!s.blockedByMe, pend = frPendingPeer();
+  const blkCount = blkEntries().length;
   const ic = (inner, color) => `<span class="wx-ic" style="background:${color}"><svg viewBox="0 0 24 24">${inner}</svg></span>`;
   let html = `<div class="wx-group">
     <button class="wx-row" data-ct="newfriends">${ic('<circle cx="10" cy="8.6" r="3.4"/><path d="M3.6 19.2c.6-3.2 3.1-5 6.4-5s5.8 1.8 6.4 5"/><path d="M16.2 11.2h4.2M18.3 9v4.4"/>', '#F5A623')}<span class="wx-lb">新的朋友</span>${pend ? '<i class="wx-rdot"></i>' : ''}<i>›</i></button>
     <button class="wx-row" data-ct="chatonly">${ic('<circle cx="12" cy="12" r="8.2"/><path d="M8.4 12.4c1 1.6 2.2 2.4 3.6 2.4s2.6-.8 3.6-2.4"/><circle cx="9.4" cy="9.4" r="1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="9.4" r="1" fill="currentColor" stroke="none"/>', '#F5A623')}<span class="wx-lb">仅聊天的朋友</span><i>›</i></button>
+    <button class="wx-row" data-ct="blacklist">${ic('<circle cx="12" cy="12" r="8.2"/><path d="M7.4 7.4l9.2 9.2"/><path d="M9.6 5.6a8.2 8.2 0 0 1 8.9 8.9"/>', '#8A8A8E')}<span class="wx-lb">黑名单</span>${blkCount ? '<span class="wx-addbtn" style="background:var(--surface2);color:var(--ink3);font-weight:500">' + blkCount + '</span>' : ''}<i>›</i></button>
     <button class="wx-row" data-ct="groups">${ic('<circle cx="9.6" cy="9" r="3"/><circle cx="15.8" cy="10.4" r="2.4"/><path d="M4.4 18.4c.5-2.6 2.6-4 5.2-4s4.7 1.4 5.2 4"/><path d="M15.4 18.4c.3-2 1.9-3.2 4-3.2"/>', '#2DBE7A')}<span class="wx-lb">群聊</span><i>›</i></button>
     <button class="wx-row" data-ct="tags">${ic('<path d="M11 4.4h7.4a1.6 1.6 0 0 1 1.6 1.6V13L12 21 3 12l8-7.6z"/><circle cx="16.2" cy="7.6" r="1.2" fill="currentColor" stroke="none"/>', '#2F6BEA')}<span class="wx-lb">标签</span><i>›</i></button>
     <button class="wx-row" data-ct="mp">${ic('<path d="M12 3.6l7.4 4.3v8.2L12 20.4 4.6 16.1V7.9z"/><path d="M8.4 12l2.6 2.6 4.6-5"/>', '#2F6BEA')}<span class="wx-lb">公众号</span><i>›</i></button>
@@ -14350,9 +14431,7 @@ function renderWxContacts() {
   if (!fr) {
     html += `<div class="wx-group"><div class="wx-row"><span class="wx-lb" style="color:var(--ink3);font-size:.84rem;font-weight:400">${esc(nm)} 不在你的通讯录里，他会来重新加你</span></div></div>`;
   }
-  if (bm) {
-    html += `<div class="wx-group"><div class="wx-addh">黑名单</div><button class="wx-row" data-ct="black">${avatarHTML({ name: nm, avatar: p.avatar })}<span class="wx-lb">${esc(nm)}</span><span class="wx-addbtn" style="background:var(--surface2);color:var(--ink);font-weight:500">移出</span></button></div>`;
-  }
+
   ct.innerHTML = html;
   const idx = $('#wxIdx');
   if (idx) {
@@ -14670,9 +14749,19 @@ function autoChatShotPost(storeOnly) {
     return true;
   }).catch(function () { return false; });
 }
+/* 朋友圈一天最多 5 条（可以 0 条）：按「他/其他人」发的条数算，自己发的不占名额 */
+function moPostToday() {
+  try {
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const t0 = d0.getTime();
+    return (state.moments || []).filter(m => !m.mine && (+m.t || 0) >= t0).length;
+  } catch (e) { return 0; }
+}
+function moCapLeft() { return Math.max(0, 5 - moPostToday()); }
 function autoMomTick() {
   try {
     if (!state || !state.settings) return;
+    if (moCapLeft() <= 0) return;
     const now = Date.now();
     if (!state.__momGapNext) state.__momGapNext = rndInt(120000, 330000);
     if (now - (+state.__lastMomAuto || 0) < state.__momGapNext) return;
@@ -14863,6 +14952,7 @@ function moPickCard(pool) {
 }
 function peerPostMoment(manual, photo) {
   const s = state.settings;
+  if (!manual && moCapLeft() <= 0) return;
   if (!manual) {
     const gapMs = Math.max(0, s.momGap == null ? 30 : +s.momGap) * 60000;
     try { s.__cd = s.__cd || {}; } catch (e) {}
@@ -15223,6 +15313,21 @@ $('#nfBack').addEventListener('click', () => openWxTab('contacts'));
 $('#nfAdd').addEventListener('click', () => { try { openWxAdd(); } catch (e) {} });
 $('#fqBack').addEventListener('click', () => openWxTab('newfriends'));
 $('#grpBack').addEventListener('click', () => openWxTab('contacts'));
+$('#blkBack').addEventListener('click', () => openWxTab('contacts'));
+$('#blkBody').addEventListener('click', e => {
+  const rm = e.target.closest('[data-blkrm]');
+  if (rm) { unblockPerson(rm.dataset.blkrm || null); return; }
+  if (e.target.closest('[data-blkok]')) {
+    const s = state.settings;
+    s.blockedByMe = false; s.peerBlockApply = false; clearTimeout(peerApplyT); save();
+    try { renderBlkPage(); } catch (er) {}
+    try { renderWxContacts(); } catch (er) {}
+    try { sysMsg('你已解除拉黑，可以正常聊天了。'); } catch (er) {}
+    toast('已同意，解除拉黑');
+    return;
+  }
+  if (e.target.closest('[data-blkno]')) { refusePeerApplyFromBlack(); return; }
+});
 $('#wxCtSearch').addEventListener('click', () => toast('通讯录搜索先照微信的样子放着'));
 $('#wxContacts').addEventListener('click', e => {
   const cid = e.target.closest('[data-ccid]');
@@ -15231,6 +15336,7 @@ $('#wxContacts').addEventListener('click', e => {
   const row = e.target.closest('[data-ct]'); if (!row) return;
   const k = row.dataset.ct;
   if (k === 'newfriends') { renderNewFriends(); openWxTab('newfriends'); }
+  else if (k === 'blacklist') { renderBlkPage(); openWxTab('black'); }
   else if (k === 'groups') { renderGroups(); openWxTab('groups'); }
   else if (k === 'addpeer') { openWxAdd(); }
   else if (k === 'newone') {
@@ -16149,7 +16255,7 @@ function burnShotSuspect(m) {
     if (!m || m.__askShot) return;
     if (Math.random() * 100 >= 25) return;
     m.__askShot = 1;
-    if (!state.settings || state.settings.blockedByPeer || state.settings.blockedByMe) return;
+    if (!state.settings || state.settings.blockedByPeer) return;
     if (typeof lockActive === 'function' && lockActive()) return;
     setTimeout(function () {
       try {
@@ -16581,7 +16687,7 @@ function catchUpOffline() {
   const s = state.settings, now = Date.now();
   const last = state.lastLive || 0;
   if (!last || now - last < 8 * 60000) { state.lastLive = now; return 0; }
-  if (!s || !s.proactiveOn || s.blockedByMe || s.blockedByPeer || call) { state.lastLive = now; return 0; }
+  if (!s || !s.proactiveOn || s.blockedByPeer || call) { state.lastLive = now; return 0; }
   let pool = []; try { pool = activeCards(); } catch (e) {}
   const lo = Math.max(1, +s.proactiveMin || 4), hi = Math.max(lo, +s.proactiveMax || Math.max(lo, 12));
   let at = (state.proNext && state.proNext > last) ? state.proNext : last + rndInt(lo, hi) * 60000;
@@ -19137,7 +19243,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230e';
+window.__BUILD = '1230f';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
