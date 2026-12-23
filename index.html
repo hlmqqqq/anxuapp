@@ -778,8 +778,8 @@ body.ep-open #btnSend{display:none!important}
 .mo-ft{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:.76rem;color:var(--mo-sub)}
 .mo-pinrow{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 18px;border-bottom:1px solid var(--mo-line)}
 .mo-pinlab{font-size:.92rem;color:var(--mo-ink);font-weight:600;flex:none}
-.mo-pins{display:flex;gap:10px;flex:1;min-width:0;overflow:hidden}
-.mo-pincard{flex:1 1 0;min-width:0;height:78px;border-radius:4px;background:#F2F2F2;color:#191919;font-size:.72rem;line-height:1.4;padding:8px;overflow:hidden}
+.mo-pins{display:flex;gap:8px;flex:1;min-width:0;overflow:hidden}
+.mo-pincard{flex:1 1 0;min-width:0;height:74px;border-radius:4px;background:#F2F2F2;color:#191919;font-size:.72rem;line-height:1.4;padding:8px;overflow:hidden}
 [data-theme="dark"] .mo-pincard{background:#222;color:#D6D6D6}
 .mo-pinarrow{color:#B2B2B2;font-style:normal;font-size:1rem;flex:none}
 /* 置顶：不止一条，统一放在顶部「置顶」横条里，缩略图 + 比普通底色深一点 */
@@ -2802,7 +2802,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230j</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230k</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -14827,7 +14827,7 @@ function peerPinMomentSelf() {
     if (Date.now() - (+s.__peerPinAt || 0) < 6 * 3600000) return false;
     const arr = (state.moments || []).filter(x => !x.mine && !x.pin);
     if (!arr.length) return false;
-    if ((state.moments || []).filter(x => !x.mine && x.pin).length >= 3) return false;
+    if (moPinCount() >= MO_PIN_MAX) return false;
     const pick = arr[rndInt(0, arr.length - 1)];
     pick.pin = true; s.__peerPinAt = Date.now();
     save();
@@ -15083,10 +15083,11 @@ function moDateCol(ts) {
   const same = d.toDateString() === now.toDateString();
   return `<div class="fd-date"><b>${same ? '今天' : d.getDate()}</b><span>${(d.getMonth() + 1)}月</span></div>`;
 }
-/* 置顶横条：最多三条缩略图，点开进详情（置顶可以有多条） */
+/* 置顶横条：最多五条缩略图，点开进详情（置顶最多共 5 条） */
+const MO_PIN_MAX = 5;
 function moPinStrip(pins, attr) {
   if (!pins || !pins.length) return '';
-  const cards = pins.slice(0, 3).map(p => {
+  const cards = pins.slice(0, MO_PIN_MAX).map(p => {
     const im = (p.imgs || [])[0];
     let inner = '';
     if (p.song && p.song.t) {
@@ -15104,7 +15105,12 @@ function moPinStrip(pins, attr) {
     }
     return `<div class="mo-pincard" ${attr}="${p.id}">${inner}</div>`;
   }).join('');
-  return `<div class="mo-pinrow"><span class="mo-pinlab">置顶</span><div class="mo-pins">${cards}</div><i class="mo-pinarrow">›</i></div>` + (pins.length > 3 ? `<div class="mo-more" data-mopinall="1" style="padding:0 18px 12px;font-size:.76rem;color:var(--ink3)">还有 ${pins.length - 3} 条置顶 · 点这里看全部</div>` : '');
+  return `<div class="mo-pinrow"><span class="mo-pinlab">置顶</span><div class="mo-pins">${cards}</div><i class="mo-pinarrow">›</i></div>` + (pins.length > MO_PIN_MAX ? `<div class="mo-more" data-mopinall="1" style="padding:0 18px 12px;font-size:.76rem;color:var(--ink3)">还有 ${pins.length - MO_PIN_MAX} 条置顶 · 点这里看全部</div>` : '');
+}
+/* 当前所有置顶条数（多条上限 5） */
+function moPinCount() {
+  try { return feedAllMoments().filter(x => x.post && x.post.pin).length; }
+  catch (e) { return (state.moments || []).filter(x => x && x.pin).length; }
 }
 /* 我的置顶页：所有置顶（可多条）按年份 + 日期排 */
 function openPinAllPage() { renderPinAllPage(); $('#pinAll').classList.add('open'); }
@@ -16399,7 +16405,10 @@ function openPinSheet(id, mine) {
     <button class="btn solid wide" data-shact="pin">${mp.pin ? '取消置顶' : '置顶这条'}</button>
     <button class="btn ghost wide" data-shact="del" style="color:#E46A6A">删除这条</button>
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
-    if (act === 'pin') { mp.pin = !mp.pin; if (!mp.pin && !mp.mine) state.settings.__pinCancelAt = Date.now(); save(); closeSheet(); try { renderMoments(); } catch (e) {} try { renderFeed(); } catch (e) {} toast(mp.pin ? '已置顶' : '已取消置顶'); }
+    if (act === 'pin') {
+      if (!mp.pin && moPinCount() >= MO_PIN_MAX) { closeSheet(); toast('置顶最多 ' + MO_PIN_MAX + ' 条，先取消一条'); return; }
+      mp.pin = !mp.pin; if (!mp.pin && !mp.mine) state.settings.__pinCancelAt = Date.now(); save(); closeSheet(); try { renderMoments(); } catch (e) {} try { renderFeed(); } catch (e) {} toast(mp.pin ? '已置顶' : '已取消置顶');
+    }
     else if (act === 'del') {
       momDelAdd(id);
       state.moments = (state.moments || []).filter(x => x.id !== id);
@@ -19507,7 +19516,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230j';
+window.__BUILD = '1230k';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
