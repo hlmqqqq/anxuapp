@@ -633,6 +633,18 @@ body.ep-open #btnSend{display:none!important}
 @keyframes livePulse{0%{transform:scale(1)}100%{transform:scale(1.05)}}
 #app-chat .bubble.img .mimg.live{animation:livePulse 3.2s ease-in-out infinite alternate}
 #app-chat .bubble.img .mimg{display:block;max-width:112px;max-height:140px;width:auto;height:auto;object-fit:contain;border-radius:8px}
+#app-chat .bubble.img .burn-card{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;background:linear-gradient(135deg,#fff3ec,#ffe7dc);border:1px solid rgba(226,120,80,.25)}
+#app-chat .bubble.img .burn-card .bi{font-size:1.1rem;line-height:1}
+#app-chat .bubble.img .burn-card .bt{display:flex;flex-direction:column;gap:1px}
+#app-chat .bubble.img .burn-card .bt b{font-size:.8rem;color:#b4552f;font-weight:600}
+#app-chat .bubble.img .burn-card .bt em{font-size:.64rem;color:#c08561;font-style:normal}
+#app-chat .bubble.img .burn-gone{display:flex;align-items:center;justify-content:center;padding:9px 14px;border-radius:8px;background:rgba(0,0,0,.05);color:var(--ink3);font-size:.76rem}
+.burnview{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:22px}
+.burnview .bv-box{max-width:92vw;max-height:86vh;display:flex;flex-direction:column;gap:10px;align-items:center}
+.burnview .bv-hd{color:#ffb59a;font-size:.8rem}
+.burnview img{max-width:88vw;max-height:70vh;border-radius:12px;object-fit:contain}
+.burnview .bv-tip{color:rgba(255,255,255,.62);font-size:.7rem}
+.burnview .bv-btn{border:0;border-radius:20px;padding:9px 20px;background:#ef6a4a;color:#fff;font-size:.8rem}
 .stk-tools{display:flex;gap:8px;margin-bottom:12px}
 .stk-tools .btn{flex:1;padding:11px 10px;border-radius:14px;font-size:.85rem}
 .stk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
@@ -2637,7 +2649,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225f</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225i</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -2891,6 +2903,11 @@ html.cv-doc body{background:transparent}
             <input type="range" min="0" max="9" step="1" data-bind="applyTimes">
           </div>
           <div class="row"><span class="lb">他会一直申请，直到你同意（不管次数）</span><button class="sw" data-sw="applyLoop"></button></div>
+          <div class="row col">
+            <div class="rowtop"><span class="lb">他把你删了好友的概率</span><span class="out" data-out="peerDelMeProb" data-unit="%"></span></div>
+            <input type="range" min="0" max="100" step="1" data-bind="peerDelMeProb">
+          </div>
+          <div class="row"><span class="lb">他删了你之后，你发消息会被拒收；你可以重新申请加他，他也会自己来加你</span></div>
           <div class="row col">
             <div class="rowtop"><span class="lb">拒绝查岗后：拉黑的概率</span><span class="out" data-out="angryProb" data-unit="%"></span></div>
             <input type="range" min="0" max="100" step="1" data-bind="angryProb">
@@ -3996,7 +4013,7 @@ const DEFAULTS = {
     typingOn: true, typingText: '对方正在输入…',
     delayMin: 1, delayMax: 5, countMin: 1, countMax: 3,
     proactiveOn: true, proactiveMin: 45, proactiveMax: 150,
-    applyTimes: 3, applyLoop: false, applyCount: 0, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, dialHangProb: 25, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, cardProb: 3, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 2, emoCount: 'rand', emoRand: 1, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
+    applyTimes: 3, applyLoop: true, applyCount: 0, peerDelMeProb: 3, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, dialHangProb: 25, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, cardProb: 3, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 2, emoCount: 'rand', emoRand: 1, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
     noReplyOn: false, noReplyProb: 30,
     quoteOn: false, quoteProb: 60,
     letterOn: true, letterProb: 6,
@@ -4605,7 +4622,7 @@ function applyLook() {
 }
 
 /* ---------------- 设置读写 ---------------- */
-const LIMITS = { delayMin: [0, 120], delayMax: [0, 120], countMin: [1, 5], countMax: [1, 5], proactiveMin: [1, 240], proactiveMax: [1, 240], callMin: [5, 240], patProb: [0, 100], patBackProb: [0, 100], rmProb: [0, 100], rmMin: [10, 240], stMin: [1, 1440], stMax: [1, 1440], lockProb: [0, 100], lockIgnoreProb: [0, 100], payProb: [0, 100], cardProb: [0, 100], callProb: [0, 100], hangMin: [1, 240], hangMax: [1, 240], hangProb: [0, 100], dialHangProb: [0, 100], roomReqSec: [5, 120], roomAgreeProb: [0, 100], videoProb: [0, 100], answerProb: [0, 100], checkProb: [0, 100], checkShotProb: [0, 100], forceProb: [0, 100], keepLockProb: [0, 100], angryProb: [0, 100], ckIgnoreProb: [0, 100], applyMin: [1, 180], applyMax: [1, 60], applyProb: [0, 100], applyTimes: [0, 9], invVidProb: [0, 100], invMusProb: [0, 100], patReplyProb: [0, 100], emoProb: [0, 100], stkProb: [0, 100], momProb: [0, 100], momImgProb: [0, 100], momGap: [0, 1440], momLikeProb: [0, 100], momCmtProb: [0, 100], momReplyProb: [0, 100] };
+const LIMITS = { delayMin: [0, 120], delayMax: [0, 120], countMin: [1, 5], countMax: [1, 5], proactiveMin: [1, 240], proactiveMax: [1, 240], callMin: [5, 240], patProb: [0, 100], patBackProb: [0, 100], rmProb: [0, 100], rmMin: [10, 240], stMin: [1, 1440], stMax: [1, 1440], lockProb: [0, 100], lockIgnoreProb: [0, 100], payProb: [0, 100], cardProb: [0, 100], callProb: [0, 100], hangMin: [1, 240], hangMax: [1, 240], hangProb: [0, 100], dialHangProb: [0, 100], roomReqSec: [5, 120], roomAgreeProb: [0, 100], videoProb: [0, 100], answerProb: [0, 100], checkProb: [0, 100], checkShotProb: [0, 100], forceProb: [0, 100], keepLockProb: [0, 100], angryProb: [0, 100], ckIgnoreProb: [0, 100], applyMin: [1, 180], applyMax: [1, 60], applyProb: [0, 100], applyTimes: [0, 9], peerDelMeProb: [0, 100], invVidProb: [0, 100], invMusProb: [0, 100], patReplyProb: [0, 100], emoProb: [0, 100], stkProb: [0, 100], momProb: [0, 100], momImgProb: [0, 100], momGap: [0, 1440], momLikeProb: [0, 100], momCmtProb: [0, 100], momReplyProb: [0, 100] };
 function getVal(k) { return state.settings[k]; }
 function setSetting(key, val) {
   const s = state.settings;
@@ -5135,6 +5152,10 @@ function msgHTML(m) {
     inner = `<div class="fwdcard" data-fwdrec="${m.id}"><div class="fwd-hd">${esc(m.fwdTitle || '聊天记录')}</div><div class="fwd-bd">${items.map(i => `<div class="fwd-i"><b>${esc(i.nm || '')}</b><span>${esc(i.tx || '')}</span></div>`).join('')}</div><div class="fwd-ft">聊天记录</div></div>`;
   } else if (m.kind === 'sticker') {
     inner = `<img class="stkim" src="${esc(mediaSrc(m.img))}" alt="">`;
+  } else if (m.kind === 'burn') {
+    inner = m.burned
+      ? `<div class="burn-gone">已焚毁</div>`
+      : `<div class="burn-card" data-burn="${m.id}"><span class="bi">🔥</span><span class="bt"><b>阅后即焚</b><em>点开查看 · 只能看一次</em></span></div>`;
   } else if (m.vid) {
     inner = `<video class="mvid" src="${mediaSrc(m.vid)}" playsinline webkit-playsinline controls preload="metadata"></video>`;
   } else if (m.img) {
@@ -5364,6 +5385,7 @@ function fwTip(m) {
   if (m.kind === 'transfer') return '[转账]';
   if (m.kind === 'fwdrecord') return '[' + (m.fwdTitle || '聊天记录') + ']';
   if (m.vid) return '[视频]';
+  if (m.kind === 'burn') return '[阅后即焚]';
   if (m.img) return '[图片]';
   if (m.kind === 'media') return '[分享]';
   if (m.kind === 'gift') return '[礼物]';
@@ -5601,6 +5623,8 @@ $('#msgs').addEventListener('click', e => {
     return;
   }
   if (e.target.closest('.callrec')) { startCall('out'); return; }
+  const burnEl = e.target.closest('[data-burn]');
+  if (burnEl) { openBurnMsg(burnEl.getAttribute('data-burn')); return; }
   const row = e.target.closest('.msg');
   if (!row || row.classList.contains('typing')) return;
   const id = row.dataset.id;
@@ -13403,7 +13427,7 @@ function renderWx() {
     const msgs = state.messages || [];
     let last = null;
     for (let i = msgs.length - 1; i >= 0; i--) { if (msgs[i].from !== 'sys') { last = msgs[i]; break; } }
-    const preBody = last ? (last.recalled ? '[消息已撤回]' : last.img ? '[图片]' : last.kind === 'redpacket' ? '[红包] ' + (last.note || '恭喜发财，大吉大利') : last.kind === 'transfer' ? '[转账] ' + fmtMoney(last.amount) : last.kind === 'ckreq' ? '[查岗] ' + (last.ckMode === 'photo' ? '拍一张' : '你在干嘛') : last.kind === 'ckforce' ? '[要求查看]' : last.kind === 'ckask' ? '[为什么拒绝？]' : last.kind === 'check' ? '[查岗] ' + ((last.ck && last.ck.state) || '') : last.kind === 'call' ? '[通话]' + (last.callStatus === 'answered' ? ' 通话时长 ' + callDurText(last.duration || 0) : last.callStatus === 'missed' ? ' 未接听' : '') : last.kind === 'loc' ? '[位置] ' + (last.locTitle || '') : String(last.text || '')) : '';
+    const preBody = last ? (last.recalled ? '[消息已撤回]' : last.kind === 'burn' ? '[阅后即焚]' : last.img ? '[图片]' : last.kind === 'redpacket' ? '[红包] ' + (last.note || '恭喜发财，大吉大利') : last.kind === 'transfer' ? '[转账] ' + fmtMoney(last.amount) : last.kind === 'ckreq' ? '[查岗] ' + (last.ckMode === 'photo' ? '拍一张' : '你在干嘛') : last.kind === 'ckforce' ? '[要求查看]' : last.kind === 'ckask' ? '[为什么拒绝？]' : last.kind === 'check' ? '[查岗] ' + ((last.ck && last.ck.state) || '') : last.kind === 'call' ? '[通话]' + (last.callStatus === 'answered' ? ' 通话时长 ' + callDurText(last.duration || 0) : last.callStatus === 'missed' ? ' 未接听' : '') : last.kind === 'loc' ? '[位置] ' + (last.locTitle || '') : String(last.text || '')) : '';
     const pre = last ? (last.from === 'me' ? (me.name || '我') + '：' : '') + preBody : '打个招呼吧';
     const un = state.unread || 0;
     try { ensureContacts(); } catch (e) {}
@@ -13415,7 +13439,7 @@ function renderWx() {
       const cNm = cOn ? (state.settings.peer.name || c.name) : c.name;
       const cAv = cOn ? state.settings.peer.avatar : c.avatar;
       const un2 = cOn ? (state.unread || 0) : (c.unread || 0);
-      const pre2 = lastM ? (lastM.from === 'me' ? ((state.settings.me.name || '我') + '：') : '') + (lastM.recalled ? '[消息已撤回]' : lastM.img ? '[图片]' : lastM.kind === 'redpacket' ? '[红包] ' + (lastM.note || '恭喜发财，大吉大利') : lastM.kind === 'transfer' ? '[转账] ' + fmtMoney(lastM.amount) : String(lastM.text || '')) : '打个招呼吧';
+      const pre2 = lastM ? (lastM.from === 'me' ? ((state.settings.me.name || '我') + '：') : '') + (lastM.recalled ? '[消息已撤回]' : lastM.kind === 'burn' ? '[阅后即焚]' : lastM.img ? '[图片]' : lastM.kind === 'redpacket' ? '[红包] ' + (lastM.note || '恭喜发财，大吉大利') : lastM.kind === 'transfer' ? '[转账] ' + fmtMoney(lastM.amount) : String(lastM.text || '')) : '打个招呼吧';
       return `<button class="wx-conv" data-cid="${c.id}">
       <span class="wx-av">${c.isGroup ? `<span class="grp-av" style="width:100%;height:100%;border-radius:10px">${cAv ? `<img src="${cAv}" alt="">` : '群'}</span>` : avatarHTML({ name: cNm, avatar: cAv })}</span>
       <span class="wx-conv-mid"><span class="wx-conv-nm">${esc(cNm)}</span><div class="wx-conv-ps">${esc(pre2)}</div></span>
@@ -13701,9 +13725,9 @@ function frRefusePeer(r) {
   updateFrDots(); try { renderNewFriends(); } catch (e) {}
   try { renderFreq(); } catch (e) {}
   try { toast('已拒绝'); } catch (e) {}
-  /* 你不同意，他就一直发申请 */
+  /* 你不同意，他就一直发申请，直到你同意为止 */
   clearTimeout(peerReaskT);
-  peerReaskT = setTimeout(() => { try { if (!isPeerFriend()) peerAskFriend(); } catch (e) {} }, rndInt(2, 6) * 60000);
+  peerReaskT = setTimeout(() => { try { if (!isPeerFriend()) peerAskFriend(); } catch (e) {} }, rndInt(1, 4) * 60000);
 }
 function sendFriendReqToPeer() {
   const s = state.settings;
@@ -13738,13 +13762,18 @@ function deletePeerByMe() {
   updateFrDots();
   try { sysMsg('你和对方已不是好友，发送消息需要朋友验证。', true); } catch (e) {}
   try { toast('已删除联系人'); } catch (e) {}
-  setTimeout(() => { try { peerAskFriend(); } catch (e) {} }, rndInt(8, 25) * 1000);
+  setTimeout(() => { try { if (!isPeerFriend()) peerAskFriend(); } catch (e) {} }, rndInt(8, 25) * 1000);
 }
 function peerDeleteMe() {
   const s = state.settings;
-  s.deletedByPeer = true; save(); updateFrDots();
+  try { const ac = activeContact(); if (ac) ac.fr = false; } catch (e) {}
+  s.deletedByPeer = true; save(); try { saveNow(); } catch (e) {}
+  updateFrDots();
   try { tipDialog('', '消息已发出，但被对方拒收了。', '确定'); } catch (e) { toast('他把你删了'); }
   try { sysMsg('对方开启了朋友验证，你还不是他（她）朋友。', true); } catch (e) {}
+  /* 过一会儿他自己又回来加你，加了就要你同意才恢复 */
+  clearTimeout(peerReaskT);
+  peerReaskT = setTimeout(() => { try { if (!isPeerFriend()) peerAskFriend(); } catch (e) {} }, rndInt(8, 20) * 1000);
 }
 function wxLetterOf(n) {
   const c = String(n || '').trim().charAt(0).toUpperCase();
@@ -15432,6 +15461,55 @@ function exportChatTxt() {
 }
 
 /* ---------------- 回复引擎 ---------------- */
+/* ---------- 阅后即焚：他会发，概率很低，不给面板开关 ---------- */
+function burnPhotoSrc() {
+  try {
+    const c = activeContact(); const st = c && c.pack && c.pack.st;
+    let photos = (st && Array.isArray(st.peerPhotos)) ? st.peerPhotos.filter(x => x && x.src && x.kind !== 'video') : [];
+    if (!photos.length) photos = (state.peerPhotos || []).filter(x => x && x.src && x.kind !== 'video');
+    if (!photos.length) return null;
+    return photos[rndInt(0, photos.length - 1)].src || null;
+  } catch (e) { return null; }
+}
+function peerSendBurn() {
+  const src = burnPhotoSrc();
+  if (!src) return false;
+  const m = { id: uid(), from: 'peer', kind: 'burn', img: src, t: Date.now(), read: true, quote: null, burnSeed: Date.now() };
+  state.messages.push(m);
+  try { if (curApp === 'chat' && !document.hidden) { state.unread = 0; renderChat(); scrollBottom(); } else { state.unread = (state.unread || 0) + 1; toast('他发来一条阅后即焚'); } } catch (e) {}
+  try { save(); } catch (e) {}
+  return true;
+}
+function openBurnMsg(id) {
+  const m = (state.messages || []).find(x => x.id === id);
+  if (!m || m.kind !== 'burn' || m.burned || !m.img) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'burnview';
+  wrap.innerHTML = '<div class="bv-box"><div class="bv-hd">🔥 阅后即焚</div><img alt=""><div class="bv-tip">只能看一次，关掉就销毁</div><button class="bv-btn">关闭并销毁</button></div>';
+  wrap.querySelector('img').src = mediaSrc(m.img);
+  document.body.appendChild(wrap);
+  const done = () => {
+    m.burned = true; m.img = null;
+    try { save(); } catch (e) {}
+    try { wrap.remove(); } catch (e) {}
+    try { renderChat(); } catch (e) {}
+    /* 看完之后有很小概率怀疑你截屏，只出一句台词，不联动锁屏 */
+    try {
+      if (Math.random() < 0.12 && state.settings && !state.settings.blockedByPeer && !lockActive()) {
+        setTimeout(() => { try { peerSayRandom(['你截图了？', '别存，看完就没了。', '这张不许留着。']); } catch (e) {} }, 3200);
+      }
+    } catch (e) {}
+  };
+  wrap.querySelector('.bv-btn').addEventListener('click', done);
+  wrap.addEventListener('click', e => { if (e.target === wrap) done(); });
+}
+function peerSayRandom(list) {
+  const t = (list && list[rndInt(0, (list || []).length - 1)]) || '';
+  if (!t) return;
+  state.messages.push({ id: uid(), from: 'peer', mid: null, text: t, t: Date.now(), read: true, quote: null });
+  try { save(); } catch (e) {}
+  try { renderChat(); scrollBottom(); } catch (e) {}
+}
 function activeCards() {
   let acId = null;
   try { acId = activeContactId(); } catch (e) {}
@@ -15803,6 +15881,7 @@ function catchUpOffline() {
     if (s.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (s.surveyProb == null ? 5 : +s.surveyProb)) hits.push('survey');
     if (s.patOn && freqCd('pat', 30) && Math.random() * 100 < (s.patProb == null ? 15 : +s.patProb)) hits.push('pat');
     if (freqCd('card', 60) && Math.random() * 100 < (s.cardProb == null ? 3 : +s.cardProb)) hits.push('card');
+    if (freqCd('burn', 240) && Math.random() * 100 < 4) hits.push('burn');
     if (hits.length && pool.length) {
       const pick2 = hits[Math.floor(Math.random() * hits.length)];
       freqMark(pick2);
@@ -15810,6 +15889,7 @@ function catchUpOffline() {
       try {
         atTime(tt, function () {
           if (pick2 === 'card') peerSendCard();
+          else if (pick2 === 'burn') peerSendBurn();
           else if (pick2 === 'pay') peerSendPay();
           else if (pick2 === 'pat') doPat('peer');
           else {
@@ -15885,10 +15965,17 @@ function scheduleProactive() {
     if (ss.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (ss.surveyProb == null ? 5 : +ss.surveyProb)) hits.push('survey');
     if (ss.patOn && freqCd('pat', 30) && Math.random() * 100 < (ss.patProb == null ? 15 : +ss.patProb)) hits.push('pat');
     if (freqCd('card', 60) && Math.random() * 100 < (ss.cardProb == null ? 3 : +ss.cardProb)) hits.push('card');
+    if (freqCd('burn', 240) && Math.random() * 100 < 4) hits.push('burn');
+    if (freqCd('delme', 720) && Math.random() * 100 < (ss.peerDelMeProb == null ? 3 : +ss.peerDelMeProb)) {
+      freqMark('delme');
+      try { peerDeleteMe(); } catch (e) {}
+      scheduleProactive(); return;
+    }
     if (hits.length) {
       const pick2 = hits[Math.floor(Math.random() * hits.length)];
       freqMark(pick2);
       if (pick2 === 'card') peerSendCard();
+      else if (pick2 === 'burn') peerSendBurn();
       else if (pick2 === 'pay') peerSendPay();
       else if (pick2 === 'pat') doPat('peer');
       else if (pick2 === 'check') startCheckIn();
