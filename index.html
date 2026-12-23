@@ -107,7 +107,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:
 #splash.ring .sp-arc{opacity:1}
 #splash.ecg .sp-orb{opacity:0;transform:scale(1.25)}
 @keyframes spSpin{to{transform:rotate(360deg)}}
-.sp-gate{position:absolute;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:3;font-size:1.06rem;letter-spacing:.24em;text-indent:.24em;color:rgba(17,18,20,.92);padding:15px 24px 15px 30px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity 1.1s ease,background .2s}
+.sp-gate{position:absolute;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:3;font-size:1.06rem;letter-spacing:.24em;text-indent:.24em;color:rgba(17,18,20,.92);padding:15px 24px 15px 30px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity 1.4s ease,background .2s}
 .sp-gate:active{background:rgba(17,18,20,.06);transform:translate(-50%,-50%) scale(.94)}
 #splash .sp-orb{display:none}
 @keyframes gateIn{to{opacity:1}}
@@ -2656,7 +2656,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225p</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1225r</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -15971,7 +15971,7 @@ function catchUpOffline() {
     if (s.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (s.surveyProb == null ? 5 : +s.surveyProb)) hits.push('survey');
     if (s.patOn && freqCd('pat', 30) && Math.random() * 100 < (s.patProb == null ? 15 : +s.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (s.cardProb == null ? 3 : +s.cardProb)) hits.push('card');
-    if (freqCd('burn', 240) && Math.random() * 100 < 4) hits.push('burn');
+    if (freqCd('burn', 30) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 半小时一次 */
     if (freqCd('favclean', 600) && Math.random() * 100 < 8) { freqMark('favclean'); try { peerCleanFav(); } catch (e) {} }
     if (hits.length && pool.length) {
       const pick2 = hits[Math.floor(Math.random() * hits.length)];
@@ -16056,7 +16056,7 @@ function scheduleProactive() {
     if (ss.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (ss.surveyProb == null ? 5 : +ss.surveyProb)) hits.push('survey');
     if (ss.patOn && freqCd('pat', 30) && Math.random() * 100 < (ss.patProb == null ? 15 : +ss.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (ss.cardProb == null ? 3 : +ss.cardProb)) hits.push('card');
-    if (freqCd('burn', 240) && Math.random() * 100 < 4) hits.push('burn');
+    if (freqCd('burn', 30) && Math.random() * 100 < 1) hits.push('burn');   /* 与截图同档：1% · 半小时一次 */
     if (freqCd('favclean', 600) && Math.random() * 100 < 8) { freqMark('favclean'); try { peerCleanFav(); } catch (e) {} }
     if (freqCd('delme', 720) && Math.random() * 100 < (ss.peerDelMeProb == null ? 3 : +ss.peerDelMeProb)) {
       freqMark('delme');
@@ -17798,11 +17798,11 @@ function startSplash() {
   /* 一滴雨落下 → 三圈涟漪慢慢散开，只演一次 */
   const cx = Math.round(W / 2);
   const waterY = Math.round(H * 0.63);
-  const FALL = 1250;        /* 落下用时：和最初版本一致 */
-  const RIPPLE = 2600;     /* 单圈涟漪散开时长 */
-  const RING_GAP = 220;    /* 三圈之间的间隔 */
+  const FALL = 2000;        /* 雨滴从顶端落下的用时 */
+  const RIPPLE = 3200;     /* 单圈涟漪散开时长 */
+  const RING_GAP = 320;    /* 三圈之间的间隔 */
   const TEXT_AT = FALL + RING_GAP * 2 + RIPPLE;   /* 涟漪散完才出文字 */
-  const TOTAL = TEXT_AT + 900;
+  const TOTAL = TEXT_AT + 1600;
   let startAt = 0;          /* 第一帧真正画出来之后才开始计时，避免开头被吞掉 */
   let done = false, shownGate = false;
 
@@ -17893,12 +17893,12 @@ function startSplash() {
   window.addEventListener('unhandledrejection', () => setTimeout(force, 1500));
   ['load', 'DOMContentLoaded'].forEach(ev => window.addEventListener(ev, () => setTimeout(() => {
     const sp = document.querySelector('#splash');
-    if (sp && !sp.classList.contains('out')) force();
-  }, 6000)));
+    if (sp && !sp.classList.contains('out')) { try { if (!sp.classList.contains('gateOn')) return; } catch (e) {} force(); }
+  }, 13000)));
   setTimeout(() => {
     const sp = document.querySelector('#splash');
     if (sp && !sp.classList.contains('out')) force();
-  }, 9000);
+  }, 14000);
 })();
 function launchSplash() {
   const go = () => { try { startSplash(); } catch (e) {
