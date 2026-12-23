@@ -704,6 +704,8 @@ body.ep-open #btnSend{display:none!important}
 #moments.open,#moDetail.open,#feed.open,#pinAll.open{transform:none}
 #pinAll{z-index:15}
 .pin-year{font-size:1.05rem;font-weight:700;color:var(--mo-ink);padding:16px 14px 4px;letter-spacing:.02em}
+.fd-at{color:#576b95;font-weight:500}
+.mo-tx .fd-at,.pin-rowtxt .fd-at{color:#576b95}
 .pin-rowtxt{font-size:.92rem;line-height:1.6;color:var(--mo-ink);margin-top:6px}
 #moDetail{z-index:14}
 .md-top{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 8px 12px;flex:none;color:var(--mo-ink)}
@@ -2803,7 +2805,7 @@ html.cv-doc body{background:transparent}
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230r</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1230s</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -9153,6 +9155,47 @@ function openLetterWrite(quote, replyTo) {
       chipOn('ltRd', act);
       return;
     }
+    if (act === 'vis') {
+      const cur = postPriv && postVis.type === 'all' ? 'priv' : postVis.type;
+      const opts = [['all', '公开', '所有人都能看到'], ['priv', '私密', '仅自己可见'], ['part', '部分可见', '只给选中的人看'], ['exclude', '不给谁看', '选中的人看不到']];
+      openSheet(`<div class="sh-h">谁可以看</div><div class="sh-list">${opts.map(o => `<button data-shact="vis:${o[0]}"><span>${o[1]}<i style="display:block;font-size:.72rem;color:var(--ink3);font-style:normal">${o[2]}</i></span>${cur === o[0] ? '✓' : ''}</button>`).join('')}</div><button class="btn ghost wide" data-shact="back">返回</button>`, a2 => {
+        if (a2 === 'back') { openPostComposer(); return; }
+        if (!a2 || a2.indexOf('vis:') !== 0) return;
+        const t = a2.slice(4);
+        if (t === 'all' || t === 'priv') { postVis = { type: t, ids: [] }; postPriv = (t === 'priv'); openPostComposer(); return; }
+        const openPick = function (t) {
+          let cs = []; try { cs = (state.contacts || []).filter(c => c && !c.isGroup); } catch (e) { cs = []; }
+          postVis.ids = postVis.ids || [];
+          const rows = cs.map(c => `<button data-shact="vsel:${c.id}"><span>${esc(c.name)}</span><i style="font-style:normal;color:#576b95">${postVis.ids.indexOf(c.id) >= 0 ? '✓' : ''}</i></button>`).join('');
+          openSheet(`<div class="sh-h">${t === 'part' ? '谁可以看' : '不给谁看'}</div>${rows ? `<div class="sh-list">${rows}</div>` : '<div class="sh-sub" style="padding:0 6px 12px;color:var(--ink3)">通讯录里还没有好友</div>'}<button class="btn solid wide" data-shact="visok">完成</button><button class="btn ghost wide" data-shact="back">返回</button>`, a3 => {
+            if (!a3) return;
+            if (a3 === 'back') { openPostComposer(); return; }
+            if (a3 === 'visok') { postVis.type = t; postPriv = false; openPostComposer(); return; }
+            if (a3.indexOf('vsel:') === 0) {
+              const id = a3.slice(5);
+              const k = postVis.ids.indexOf(id);
+              if (k >= 0) postVis.ids.splice(k, 1); else postVis.ids.push(id);
+              openPick(t); return;
+            }
+          });
+        };
+        openPick(t);
+      });
+      return;
+    }
+    if (act === 'at') {
+      let cs = []; try { cs = (state.contacts || []).filter(c => c && !c.isGroup); } catch (e) { cs = []; }
+      const rows = cs.map(c => `<button data-shact="atp:${c.id}"><span>${esc(c.name)}</span></button>`).join('');
+      openSheet(`<div class="sh-h">提到谁</div>${rows ? `<div class="sh-list">${rows}</div>` : '<div class="sh-sub" style="padding:0 6px 12px;color:var(--ink3)">通讯录里还没有好友</div>'}<button class="btn ghost wide" data-shact="back">返回</button>`, a2 => {
+        if (a2 && a2.indexOf('atp:') === 0) {
+          const c = (state.contacts || []).find(x => x && x.id === a2.slice(4));
+          if (c && c.name) postText = (postText ? postText.replace(/\s+$/, '') + ' ' : '') + '@' + c.name + ' ';
+          openPostComposer(); return;
+        }
+        if (a2 === 'back') openPostComposer();
+      });
+      return;
+    }
     if (act === 'pick') {
       openCardPicker(pool, 0, txt => {
         const ta = $('#ltTa'); if (ta) ta.value = (ta.value ? ta.value + '\n' : '') + txt;
@@ -14768,7 +14811,7 @@ function refreshFeed() {
     const left = lines.filter(t => !used[t]);
     const pool2 = left.length ? left : lines;
     const line = pool2[rndInt(0, pool2.length - 1)];
-    state.moments.push({ id: uid(), mine: false, text: line, t: Date.now(), liked: false, comments: [], own: activeContactId() });
+    state.moments.push({ id: uid(), mine: false, text: moAtMe(line), t: Date.now(), liked: false, comments: [], own: activeContactId() });
     try { save(); } catch (e) {}
   }
   try { renderFeed(); } catch (e) {}
@@ -14866,7 +14909,7 @@ function autoMomTickRandom() {
       if (!ok) {
         state.moments = state.moments || [];
         const fbImgs = pickMomMedia(activeContactId());
-        state.moments.push({ id: uid(), mine: false, text: (fbImgs.length && Math.random() < 0.5) ? '' : otherMomentLine(), imgs: fbImgs, t: Date.now(), liked: false, peerLiked: false, comments: [], own: activeContactId() });
+        state.moments.push({ id: uid(), mine: false, text: (fbImgs.length && Math.random() < 0.5) ? '' : moAtMe(otherMomentLine()), imgs: fbImgs, t: Date.now(), liked: false, peerLiked: false, comments: [], own: activeContactId() });
         try { save(); } catch (e) {}
         ok = true;
       }
@@ -14939,6 +14982,39 @@ if (typeof window !== 'undefined') {
   if (feed) feed.addEventListener('click', () => { try { posPtr(); } catch (e) {} });
 })();
 function closeFeed() { $('#feed').classList.remove('open'); feedPeerCid = null; }
+/* ---------------- 朋友圈 @人 ---------------- */
+function moNamesAll() {
+  const out = [];
+  try {
+    const me = (state.settings.me && state.settings.me.name) || '我';
+    if (me) out.push(me);
+    const pn = (state.settings.peer && state.settings.peer.name) || '';
+    if (pn) out.push(pn);
+    (state.contacts || []).forEach(c => { if (c && !c.isGroup && c.name) out.push(c.name); });
+  } catch (e) {}
+  return Array.from(new Set(out.filter(Boolean))).sort((a, b) => b.length - a.length);
+}
+/* 他偶尔在动态里 @我 */
+function moAtMe(txt, prob) {
+  try {
+    const me = (state.settings.me && state.settings.me.name) || '我';
+    const p = prob == null ? 0.28 : prob;
+    if (Math.random() < p && String(txt || '').indexOf('@' + me) < 0) return '@' + me + ' ' + (txt || '');
+  } catch (e) {}
+  return txt;
+}
+/* 把文本里的 @名字 高亮成蓝色 */
+function moAtHtml(txt) {
+  let h = esc(txt || '');
+  try {
+    moNamesAll().forEach(nm => {
+      const t = esc('@' + nm);
+      if (!t || h.indexOf(t) < 0) return;
+      h = h.split(t).join('<span class="fd-at">' + t + '</span>');
+    });
+  } catch (e) {}
+  return h;
+}
 function renderFeed() {
   try { if (document.getElementById('chatProfile') && document.getElementById('chatProfile').classList.contains('open')) { setTimeout(function () { try { renderChatProfile(); } catch (e) {} }, 0); } } catch (e) {}
   const s = state.settings, me = s.me || {}, p = s.peer || {};
@@ -14972,7 +15048,7 @@ function renderFeed() {
   const browse = feedMode === 'browse';
   let vFiltered;
   if (vc) vFiltered = merged.filter(x => x.cid === vc.id && !x.mine);
-  else if (browse) vFiltered = merged;
+  else if (browse) vFiltered = merged.filter(x => !(x.post && x.post.mine && x.post.priv));
   else vFiltered = merged.filter(x => x.mine);
   let list = vFiltered.map(x => Object.assign({}, x.post, { __nm: x.nm, __av: x.av, __cid: x.cid, __mine: x.mine }));
   if (list.length > 80) list = list.slice(0, 80);
@@ -14994,7 +15070,7 @@ function renderFeed() {
     if (post.peerLiked) likers.push(post.__nm || nm);
     return `<div class="fd-post${post.pin ? ' is-pin' : ''}" data-mo="${post.id}">
       <div class="fd-ava"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${av}</div>
-      <div class="fd-main"><div class="fd-nm2"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}${post.priv ? '<span class="mo-pintag">私密</span>' : ''}</div>${post.text ? `<div class="fd-tx">${esc(post.text)}</div>` : ''}${songCardHtml(post.song)}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del">删除</button></span></span>
+      <div class="fd-main"><div class="fd-nm2"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}${post.priv ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><rect x="5.2" y="10.4" width="13.6" height="8.4" rx="1.4"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/></svg>私密</span>' : (post.vis && post.vis.type === 'part' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>部分可见</span>' : (post.vis && post.vis.type === 'exclude' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>不给谁看</span>' : ''))}</div>${post.text ? `<div class="fd-tx">${moAtHtml(post.text)}</div>` : ''}${songCardHtml(post.song)}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del" aria-label="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M4.8 7h14.4"/><path d="M9.6 7V5.4h4.8V7"/><path d="M6.6 7l.9 11.1h9l.9-11.1"/><path d="M10 10.2v5.4M14 10.2v5.4"/></svg></button></span></span>
       ${likers.length ? `<div class="fd-likes">♡ ${esc(likers.join('、'))}</div>` : ''}
       ${cm ? `<div class="fd-cmts">${cm}</div>` : ''}</div></div>`;
   }).join('')}</div></div>`).join('') : '');
@@ -15144,7 +15220,7 @@ function renderPinAllPage() {
   arr.forEach(p => {
     const d = new Date(p.t), y = d.getFullYear();
     if (y !== lastY) { out += `<div class="pin-year">${y}年</div>`; lastY = y; }
-    const content = `${p.song ? songCardHtml(p.song) : ''}${p.imgs && p.imgs.length ? moImgs(p.imgs) : (p.text ? `<div class="pin-rowtxt">${esc(p.text)}</div>` : '')}`;
+    const content = `${p.song ? songCardHtml(p.song) : ''}${p.imgs && p.imgs.length ? moImgs(p.imgs) : (p.text ? `<div class="pin-rowtxt">${moAtHtml(p.text)}</div>` : '')}`;
     out += `<div class="fd-day"><div class="fd-date"><b>${d.getDate()}</b><span>${d.getMonth() + 1}月</span></div><div class="fd-dcol"><div class="fd-post" data-mo="${p.id}"><div class="fd-main">${content}${p.liked || (p.comments || []).length ? `<div class="fd-tm">${p.liked ? '❤' : ''}${(p.comments || []).length ? ' · 💬 ' + (p.comments || []).length : ''}</div>` : ''}</div></div></div></div>`;
   });
   body.innerHTML = out;
@@ -15241,7 +15317,7 @@ function peerPostMoment(manual, photo) {
       } catch (e) {}
     }, rndInt(8000, 20000));
   }
-  const post = { id: uid(), mine: false, text, imgs, t: Date.now(), liked: false, peerLiked: false, comments: [], pin: Math.random() < 0.3, own: activeContactId() };
+  const post = { id: uid(), mine: false, text: moAtMe(text), imgs, t: Date.now(), liked: false, peerLiked: false, comments: [], pin: Math.random() < 0.3, own: activeContactId() };
   if (!imgs.length && Math.random() < 0.2) post.song = moRandomSong();
   state.moments.push(post); state.moUnread = true; save();
   try { syncTabDots(); } catch (e) {}
@@ -15256,6 +15332,14 @@ let postText = '';
 let postCardId = null;
 let postSong = null;
 let postPriv = false;
+let postVis = { type: 'all', ids: [] };
+function postVisLabel(v) {
+  v = v || { type: 'all', ids: [] };
+  if (v.type === 'priv') return '私密（仅自己可见）';
+  if (v.type === 'part') return '部分可见' + (v.ids && v.ids.length ? '（' + v.ids.length + '人）' : '');
+  if (v.type === 'exclude') return '不给谁看' + (v.ids && v.ids.length ? '（' + v.ids.length + '人）' : '');
+  return '公开';
+}
 function openPostComposer(priv) {
   const pv = (priv === undefined || priv === null) ? postPriv : !!priv;
   postPriv = pv;
@@ -15268,6 +15352,8 @@ function openPostComposer(priv) {
     <button class="btn ghost wide" data-shact="addimg">添加照片 / 动图（可多选）</button>
     <button class="btn ghost wide" data-shact="addstk">加表情包（可多选）</button>
     <button class="btn ghost wide" data-shact="pick">从字卡里挑一句</button>
+    <button class="btn ghost wide" data-shact="at">提到好友（@）</button>
+    <button class="btn ghost wide" data-shact="vis">谁可以看：${postVisLabel(postPriv && postVis.type === 'all' ? { type: 'priv', ids: [] } : postVis)}</button>
     <button class="btn ghost wide" data-shact="song">分享一首歌</button>
     <button class="btn solid wide" data-shact="send">发表</button>
     <button class="btn ghost wide" data-shclose>取消</button>`, act => {
@@ -15341,7 +15427,8 @@ function openPostComposer(priv) {
       const cid = postCardId || null; postCardId = null;
       const sg = postSong ? Object.assign({}, postSong) : null; postSong = null;
       const pv2 = postPriv; postPriv = false;
-      postPublish(v, cid, imgs, sg, pv2);
+      const vs2 = Object.assign({}, postVis); postVis = { type: 'all', ids: [] };
+      postPublish(v, cid, imgs, sg, pv2, vs2);
     }
   });
   const ta0 = $('#postTa');
@@ -15377,9 +15464,10 @@ function shareTrackToMoments(t) {
     }
   });
 }
-function postPublish(text, cardId, imgs, song, priv) {
+function postPublish(text, cardId, imgs, song, priv, vis) {
   state.moments = state.moments || [];
-  const post = { id: uid(), mine: true, text: text || '', cardId: cardId || null, imgs: imgs || [], t: Date.now(), liked: false, peerLiked: false, comments: [], song: song || null, priv: !!priv };
+  const vs = vis || { type: priv ? 'priv' : 'all', ids: [] };
+  const post = { id: uid(), mine: true, text: text || '', cardId: cardId || null, imgs: imgs || [], t: Date.now(), liked: false, peerLiked: false, comments: [], song: song || null, priv: priv || vs.type === 'priv', vis: vs };
   state.moments.push(post);
   save(); closeSheet();
   if ($('#feed').classList.contains('open')) renderFeed();
@@ -16011,7 +16099,7 @@ function renderMoments() {
   const groups = moDayGroups(timeline);
   body.innerHTML = pinHtml + (groups.length ? groups.map(g => `<div class="fd-day">${moDateCol(g.t)}<div class="fd-dcol">${g.items.map(p => {
     const nc = (p.comments || []).length;
-    return `<div class="mo-post noava" data-mo="${p.id}"><div class="mo-main">${p.text ? `<div class="mo-tx">${esc(p.text)}</div>` : ''}${songCardHtml(p.song)}${moImgs(p.imgs)}<div class="mo-ft"><span>${moDate(p.t)}${p.liked ? ' <span class="mo-like">❤</span>' : ''}${nc ? ' · 💬 ' + nc : ''}</span><span class="mo-op">··</span></div></div></div>`;
+    return `<div class="mo-post noava" data-mo="${p.id}"><div class="mo-main">${p.text ? `<div class="mo-tx">${moAtHtml(p.text)}</div>` : ''}${songCardHtml(p.song)}${moImgs(p.imgs)}<div class="mo-ft"><span>${moDate(p.t)}${p.liked ? ' <span class="mo-like">❤</span>' : ''}${nc ? ' · 💬 ' + nc : ''}</span><span class="mo-op">··</span></div></div></div>`;
   }).join('')}</div></div>`).join('') : `<div class="mo-empty">还没有其他动态</div>`);
 }
 /* 朋友圈详情：点赞 / 评论 */
@@ -16115,7 +16203,7 @@ function otherRolePost(seed) {
     try { state.__lastMomAuthor = pick.key; } catch (e) {}
     state.fx = Array.isArray(state.fx) ? state.fx : [];
     const mimgs = pickMomMedia(pick.cid);
-    let mtext = otherMomentLine();
+    let mtext = moAtMe(otherMomentLine());
     if (mimgs.length && Math.random() < 0.5) mtext = '';
     state.fx.push({ id: uid(), cid: pick.cid, nm: pick.nm, av: pick.av, post: { id: uid(), mine: false, text: mtext, imgs: mimgs, t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false } });
     if (state.fx.length > 400) state.fx = state.fx.slice(-400);
@@ -16253,7 +16341,7 @@ function renderMoDetail() {
   mdReplyTo = null;
   body.innerHTML = `<div class="md-post"><div class="mo-ava">${av}</div><div class="mo-main">
       <div class="mo-nm">${esc(nm)}</div>
-      <div class="mo-tx">${esc(p.text)}</div>${songCardHtml(p.song)}${moImgs(p.imgs)}
+      <div class="mo-tx">${moAtHtml(p.text)}</div>${songCardHtml(p.song)}${moImgs(p.imgs)}
       <div class="md-ft"><span>${moDate(p.t)}</span><span class="md-opwrap"><button class="mo-op" id="mdOp">··</button>
         <span class="md-pop" id="mdPop"><button data-md="like" class="${p.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${p.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${p.liked ? '取消赞' : '赞'}</button><button data-md="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-md="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4h6M12 4v7l4 5H8l4-5V4M12 16v4"/></svg>${p.pin ? '取消置顶' : '置顶'}</button></span></span></div>
       ${p.liked ? `<div class="md-likes"><span>❤</span><span>${esc(meNm)}</span></div>` : ''}
@@ -19569,7 +19657,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1230r';
+window.__BUILD = '1230s';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
