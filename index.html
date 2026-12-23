@@ -60,6 +60,21 @@
 .grp-empty{padding:60px 22px;text-align:center;background:var(--surface);border-radius:12px}
 .ge-t{font-size:1rem;font-weight:600;margin-bottom:8px}
 .ge-s{font-size:.84rem;color:var(--ink3);line-height:1.6;margin-bottom:18px}
+
+/* 挂后台回来时他的消息横幅 */
+.bg-banner{position:fixed;left:10px;right:10px;top:-120px;z-index:9999;display:flex;align-items:center;gap:10px;
+ padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.94);backdrop-filter:blur(22px) saturate(1.5);
+ -webkit-backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 10px 30px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.7);
+ transition:top .38s cubic-bezier(.2,.9,.3,1.1);cursor:pointer}
+.bg-banner.on{top:calc(env(safe-area-inset-top, 0px) + 8px)}
+.bg-banner .bg-avbox{width:34px;height:34px;border-radius:9px;overflow:hidden;flex:0 0 auto;background:#e8e8e8}
+.bg-banner .bg-avbox .avatar{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.bg-banner .bg-tx{flex:1;min-width:0}
+.bg-banner .bg-n{font-size:13px;font-weight:600;color:#1a1a1a;line-height:1.3}
+.bg-banner .bg-m{font-size:13px;color:#3a3a3a;line-height:1.35;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.dark .bg-banner{background:rgba(40,40,42,.92);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.14)}
+body.dark .bg-banner .bg-n{color:#f2f2f2}
+body.dark .bg-banner .bg-m{color:#c8c8c8}
 </style>
 <style id="bubbleCSS"></style>
 <style>
@@ -2853,7 +2868,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232i</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232o</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -15325,7 +15340,7 @@ function renderFeed() {
     if (post.peerLiked) likers.push(mine ? hisName : (post.__nm || nm));
     return `<div class="fd-post${post.pin ? ' is-pin' : ''}" data-mo="${post.id}">
       <div class="fd-ava"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${av}</div>
-      <div class="fd-main"><div class="fd-nm2"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}${post.priv ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><rect x="5.2" y="10.4" width="13.6" height="8.4" rx="1.4"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/></svg>私密</span>' : (post.vis && post.vis.type === 'part' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>仅谁可见</span>' : (post.vis && post.vis.type === 'exclude' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>仅谁不可见</span>' : ''))}</div>${post.text ? `<div class="fd-tx">${moAtHtml(post.text)}</div>` : ''}${songCardHtml(post.song)}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-fd="del" aria-label="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M4.8 7h14.4"/><path d="M9.6 7V5.4h4.8V7"/><path d="M6.6 7l.9 11.1h9l.9-11.1"/><path d="M10 10.2v5.4M14 10.2v5.4"/></svg></button></span></span>
+      <div class="fd-main"><div class="fd-nm2"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}${post.priv ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><rect x="5.2" y="10.4" width="13.6" height="8.4" rx="1.4"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/></svg>私密</span>' : (post.vis && post.vis.type === 'part' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>仅谁可见</span>' : (post.vis && post.vis.type === 'exclude' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>仅谁不可见</span>' : ''))}</div>${post.text ? `<div class="fd-tx">${moAtHtml(post.text)}</div>` : ''}${songCardHtml(post.song)}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button>${post.mine ? `<button data-fd="priv">${post.priv ? '公开' : '私密'}</button>` : ''}<button data-fd="del" aria-label="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M4.8 7h14.4"/><path d="M9.6 7V5.4h4.8V7"/><path d="M6.6 7l.9 11.1h9l.9-11.1"/><path d="M10 10.2v5.4M14 10.2v5.4"/></svg></button></span></span>
       ${likers.length ? `<div class="fd-likes">♡ ${esc(likers.join('、'))}</div>` : ''}
       ${cm ? `<div class="fd-cmts">${cm}</div>` : ''}</div></div>`;
   }).join('')}</div></div>`).join('') : '');
@@ -15572,14 +15587,34 @@ function peerPostMoment(manual, photo) {
       } catch (e) {}
     }, rndInt(8000, 20000));
   }
-  const post = { id: uid(), mine: false, text: moAtMe(text), imgs, t: Date.now(), liked: false, peerLiked: false, comments: [], pin: Math.random() < 0.3, own: activeContactId() };
-  if (!imgs.length && Math.random() < 0.2) post.song = moRandomSong();
-  state.moments.push(post); state.moUnread = true; save();
+  /* 纯字卡文字：一次最少 1 条、最多 5 条（带图 / 表情包 / 截图仍是单条） */
+  let nPost = 1;
+  if (!imgs.length && text) {
+    try { const left = moCapLeft(); nPost = Math.max(1, Math.min(rndInt(1, 5), left > 0 ? left : 5)); } catch (e) { nPost = rndInt(1, 5); }
+  }
+  let tAt = Date.now();
+  for (let pi = 0; pi < nPost; pi++) {
+    let tx = text;
+    if (pi > 0) {
+      tx = '';
+      try {
+        const c2 = pool.length ? moPickCard(pool) : null;
+        if (c2 && c2.text) { tx = c2.text; c2.uses = (c2.uses || 0) + 1; }
+      } catch (e) {}
+      if (!tx) { try { tx = otherMomentLine(); } catch (e) { tx = text; } }
+    }
+    const post = { id: uid(), mine: false, text: moAtMe(tx), imgs: [], t: tAt, liked: false, peerLiked: false, comments: [], pin: Math.random() < 0.3, own: activeContactId() };
+    if (pi === 0) { post.imgs = imgs; if (!imgs.length && Math.random() < 0.2) post.song = moRandomSong(); }
+    else { post.imgs = []; }
+    state.moments.push(post);
+    tAt += rndInt(2000, 9000);
+  }
+  state.moUnread = true; save();
   try { syncTabDots(); } catch (e) {}
   if ($('#feed').classList.contains('open')) { state.moUnread = false; }
   state.__lastMom = Date.now();
   syncMomViews();
-  if (manual) toast(imgs.length ? '他发了条带照片 / 视频的朋友圈' : '他发了一条朋友圈');
+  if (manual) toast(imgs.length ? '他发了条带照片 / 视频的朋友圈' : (nPost > 1 ? ('他连发了 ' + nPost + ' 条朋友圈') : '他发了一条朋友圈'));
 }
 
 let postImgs = [];
@@ -15596,7 +15631,8 @@ function postVisLabel(v) {
   return '公开';
 }
 function openPostComposer(priv) {
-  const pv = (priv === undefined || priv === null) ? postPriv : !!priv;
+  /* 只有明确点了「私密发表」才是私密，其余入口一律公开（不再沿用上一次的私密状态） */
+  const pv = (priv === undefined || priv === null) ? false : !!priv;
   postPriv = pv;
   const songPrev = postSong ? `<div class="mo-song" style="margin:0 0 10px" data-shact="songclr"><img class="scv" src="${esc(postSong.cover || songCover(postSong))}" alt=""><div class="stx"><div class="stt">${esc(postSong.t)}</div><div class="sar">${esc(postSong.a || '')}</div></div><button class="sbtn" aria-label="移除"><svg class="ssvg" viewBox="0 0 12 12" style="transform:rotate(45deg)"><path d="M5.4 1h1.2v10H5.4z"/><path d="M1 5.4h10v1.2H1z"/></svg></button></div>` : '';
   openSheet(`<div class="sh-h">${pv ? '私密发表' : '发表朋友圈'}</div>
@@ -15616,18 +15652,18 @@ function openPostComposer(priv) {
       const cur = postPriv && postVis.type === 'all' ? 'priv' : postVis.type;
       const opts = [['all', '公开', '所有人都能看到'], ['priv', '私密', '仅自己可见'], ['part', '仅谁可见', '只有选中的好友能看到'], ['exclude', '仅谁不可见', '选中的好友看不到']];
       openSheet(`<div class="sh-h">谁可以看</div><div class="sh-list">${opts.map(o => `<button data-shact="vis:${o[0]}"><span>${o[1]}<i style="display:block;font-size:.72rem;color:var(--ink3);font-style:normal">${o[2]}</i></span>${cur === o[0] ? '✓' : ''}</button>`).join('')}</div><button class="btn ghost wide" data-shact="back">返回</button>`, a2 => {
-        if (a2 === 'back') { openPostComposer(); return; }
+        if (a2 === 'back') { openPostComposer(postPriv); return; }
         if (!a2 || a2.indexOf('vis:') !== 0) return;
         const t = a2.slice(4);
-        if (t === 'all' || t === 'priv') { postVis = { type: t, ids: [] }; postPriv = (t === 'priv'); openPostComposer(); return; }
+        if (t === 'all' || t === 'priv') { postVis = { type: t, ids: [] }; postPriv = (t === 'priv'); openPostComposer(postPriv); return; }
         const openPick = function (t) {
           let cs = []; try { cs = (state.contacts || []).filter(c => c && !c.isGroup); } catch (e) { cs = []; }
           postVis.ids = postVis.ids || [];
           const rows = cs.map(c => `<button data-shact="vsel:${c.id}"><span>${esc(c.name)}</span><i style="font-style:normal;color:#576b95">${postVis.ids.indexOf(c.id) >= 0 ? '✓' : ''}</i></button>`).join('');
           openSheet(`<div class="sh-h">${t === 'part' ? '仅谁可见' : '仅谁不可见'}</div>${rows ? `<div class="sh-list">${rows}</div>` : '<div class="sh-sub" style="padding:0 6px 12px;color:var(--ink3)">通讯录里还没有好友</div>'}<button class="btn solid wide" data-shact="visok">完成</button><button class="btn ghost wide" data-shact="back">返回</button>`, a3 => {
             if (!a3) return;
-            if (a3 === 'back') { openPostComposer(); return; }
-            if (a3 === 'visok') { postVis.type = t; postPriv = false; openPostComposer(); return; }
+            if (a3 === 'back') { openPostComposer(postPriv); return; }
+            if (a3 === 'visok') { postVis.type = t; postPriv = false; openPostComposer(postPriv); return; }
             if (a3.indexOf('vsel:') === 0) {
               const id = a3.slice(5);
               const k = postVis.ids.indexOf(id);
@@ -15647,9 +15683,9 @@ function openPostComposer(priv) {
         if (a2 && a2.indexOf('atp:') === 0) {
           const c = (state.contacts || []).find(x => x && x.id === a2.slice(4));
           if (c && c.name) postText = (postText ? postText.replace(/\s+$/, '') + ' ' : '') + '@' + c.name + ' ';
-          openPostComposer(); return;
+          openPostComposer(postPriv); return;
         }
-        if (a2 === 'back') openPostComposer();
+        if (a2 === 'back') openPostComposer(postPriv);
       });
       return;
     }
@@ -15658,7 +15694,7 @@ function openPostComposer(priv) {
       openSheet(`<div class="sh-h">挑一句</div><div class="sh-list">${pool.map((c, i) => `<button data-shact="use:${i}"><span>${esc(c.text)}</span></button>`).join('')}</div><button class="btn ghost wide" data-shclose>取消</button>`, a2 => {
         if (a2 && a2.indexOf('use:') === 0) {
           const c = pool[Number(a2.slice(4))];
-          if (c) { postText = c.text; postCardId = c.id; const keep = postImgs.slice(); closeSheet(); openPostComposer(); postImgs = keep; }
+          if (c) { postText = c.text; postCardId = c.id; const keep = postImgs.slice(); closeSheet(); openPostComposer(postPriv); postImgs = keep; }
         }
       });
       return;
@@ -15674,9 +15710,9 @@ function openPostComposer(priv) {
           const g = groups[Number(parts[0])];
           const it = g && (g.items || [])[Number(parts[1])];
           if (it && it.src) { postImgs = postImgs.concat([{ src: it.src, stk: 1 }]); saveDraftComposer(); return; }
-          openPostComposer(); return;
+          openPostComposer(postPriv); return;
         }
-        if (a2 === 'back') openPostComposer();
+        if (a2 === 'back') openPostComposer(postPriv);
       });
       return;
     }
@@ -15710,8 +15746,8 @@ function openPostComposer(priv) {
     if (act === 'song') {
       const list = MO_SONGS.map((q, i) => `<button class="sh-opt" data-shact="usong:${i}" style="display:flex;align-items:center;gap:10px"><img src="${esc(songCover(q))}" alt="" style="width:34px;height:34px;border-radius:5px;flex:none"><span style="flex:1;text-align:left">${esc(q.t)}<i style="display:block;font-size:.72rem;color:var(--ink3);font-style:normal">${esc(q.a)}</i></span></button>`).join('');
       openSheet(`<div class="sh-h">分享一首歌</div><div class="sh-list" style="max-height:56vh;overflow:auto">${list}</div><button class="btn ghost wide" data-shact="back">返回</button>`, a2 => {
-        if (a2 && a2.indexOf('usong:') === 0) { const q = MO_SONGS[Number(a2.slice(6))]; if (q) postSong = { t: q.t, a: q.a, sec: rndInt(28, 62), cover: songCover(q) }; const keep = postImgs.slice(); closeSheet(); postImgs = keep; openPostComposer(false); return; }
-        if (a2 === 'back') { const keep2 = postImgs.slice(); closeSheet(); postImgs = keep2; openPostComposer(false); }
+        if (a2 && a2.indexOf('usong:') === 0) { const q = MO_SONGS[Number(a2.slice(6))]; if (q) postSong = { t: q.t, a: q.a, sec: rndInt(28, 62), cover: songCover(q) }; const keep = postImgs.slice(); closeSheet(); postImgs = keep; openPostComposer(postPriv); return; }
+        if (a2 === 'back') { const keep2 = postImgs.slice(); closeSheet(); postImgs = keep2; openPostComposer(postPriv); }
       });
       return;
     }
@@ -15734,7 +15770,7 @@ function openPostComposer(priv) {
 function saveDraftComposer() {
   const ta = $('#postTa'); if (ta) postText = ta.value;
   const keep = postImgs.slice();
-  closeSheet(); openPostComposer();
+  closeSheet(); openPostComposer(postPriv);
   postImgs = keep;
   const t2 = $('#postTa'); if (t2) t2.value = postText;
   const th = $('#postThumbs'); if (th) th.innerHTML = postImgs.map((u, i) => mediaRender(u, i).replace('data-phi', 'data-shact').replace(/data-shact="([0-9]+)"/g, 'data-shact="rm:$1"')).join('');
@@ -15872,7 +15908,7 @@ $('#fdCover').addEventListener('click', e => { if (e.target.closest('#fdCoverBtn
 $('#fdBody').addEventListener('click', e => {
   { const pa = e.target.closest('.mo-pinarrow,[data-mopinall]'); if (pa) { openPinAllPage(pa.getAttribute('data-mopinall') === 'peer' ? 'peer' : 'mine'); return; } }
   const fdnew = e.target.closest('[data-fdnew]');
-  if (fdnew) { openPostComposer(fdnew.dataset.fdnew === 'priv'); return; }
+  if (fdnew) { const isPriv = fdnew.dataset.fdnew === 'priv'; postVis = { type: isPriv ? 'priv' : 'all', ids: [] }; postPriv = isPriv; openPostComposer(isPriv); return; }
   const pinc = e.target.closest('[data-mopin]');
   if (pinc) { openMoDetail(pinc.dataset.mopin); return; }
   const lpPost = e.target.closest('.fd-post[data-mo]');
@@ -15899,6 +15935,14 @@ $('#fdBody').addEventListener('click', e => {
         const t = p.id;
         setTimeout(() => { const q = moById(t); if (!q || !q.liked) return; q.peerLikedBack = true; save(); try { renderMoments(); renderFeed(); } catch (err) {} }, rndInt(1200, 2600));
       }
+    } else if (fd.dataset.fd === 'priv') {
+      $$('#fdBody .fd-pop.on').forEach(x => x.classList.remove('on'));
+      const toPub = !!p.priv;
+      p.priv = !toPub;
+      p.vis = { type: toPub ? 'all' : 'priv', ids: [] };
+      save(); try { saveNow(); } catch (e) {} renderFeed(); renderMoments(); syncMomViews();
+      toast(toPub ? '已设为公开' : '已设为私密');
+      return;
     } else if (fd.dataset.fd === 'del') {
       $$('#fdBody .fd-pop.on').forEach(x => x.classList.remove('on'));
       askConfirm('删除这条朋友圈', '删掉之后就找不回来了。', '删除', () => {
@@ -16656,7 +16700,7 @@ function renderMoDetail() {
       <div class="mo-nm">${esc(nm)}</div>
       <div class="mo-tx">${moAtHtml(p.text)}</div>${songCardHtml(p.song)}${moImgs(p.imgs)}
       <div class="md-ft"><span>${moDate(p.t)}</span><span class="md-opwrap"><button class="mo-op" id="mdOp">··</button>
-        <span class="md-pop" id="mdPop"><button data-md="like" class="${p.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${p.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${p.liked ? '取消赞' : '赞'}</button><button data-md="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-md="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4h6M12 4v7l4 5H8l4-5V4M12 16v4"/></svg>${p.pin ? '取消置顶' : '置顶'}</button></span></span></div>
+        <span class="md-pop" id="mdPop"><button data-md="like" class="${p.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${p.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${p.liked ? '取消赞' : '赞'}</button><button data-md="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-md="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4h6M12 4v7l4 5H8l4-5V4M12 16v4"/></svg>${p.pin ? '取消置顶' : '置顶'}</button>${p.mine ? `<button data-md="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">${p.priv ? '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a12 12 0 0 0 0 16"/>' : '<rect x="5.2" y="10.4" width="13.6" height="8.4" rx="1.4"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/>'}</svg>${p.priv ? '设为公开' : '设为私密'}</button>` : ''}</span></span></div>
       ${p.liked ? `<div class="md-likes"><span>❤</span><span>${esc(meNm)}</span></div>` : ''}
       ${cmts ? `<div class="md-cmts">${cmts}</div>` : ''}
     </div></div>`;
@@ -16742,6 +16786,15 @@ $('#mdBody').addEventListener('click', e => {
       const t = p.id;
       setTimeout(() => { const q = moById(t); if (!q || !q.liked) return; q.peerLikedBack = true; save(); if (moCur === t) renderMoDetail(); renderMoments(); }, rndInt(1200, 2600));
     }
+  } else if (md.dataset.md === 'priv') {
+    const toPub = !!p.priv;
+    p.priv = !toPub;
+    p.vis = { type: toPub ? 'all' : 'priv', ids: [] };
+    try { p.onlyMe = !toPub; } catch (e) {}
+    save(); try { saveNow(); } catch (e) {}
+    renderMoDetail(); renderMoments(); try { renderFeed(); } catch (e) {}
+    toast(toPub ? '已设为公开' : '已设为私密');
+    return;
   } else if (md.dataset.md === 'pin') {
     const pop = $('#mdPop'); if (pop) pop.classList.remove('on');
     if (!p.pin && moPinCount() >= MO_PIN_MAX) { toast('置顶最多 ' + MO_PIN_MAX + ' 条，先取消一条'); return; }
@@ -17056,9 +17109,87 @@ function activeCards() {
   let acId = null;
   try { acId = activeContactId(); } catch (e) {}
   return state.cards.filter(c => !c.blocked
+    && c.group !== '挂后台'
     && !((state.groups.find(g => g.name === c.group) || {}).blocked)
     && (!c.own || c.own === acId));
 }
+/* 挂后台：我离开网站一段时间再回来，他会念叨几句（不要刷视频 / 不要看小说 / 不要和别人聊天） */
+const BG_NUDGE = ['不要刷视频。', '不要看小说。', '不要和别人聊天。', '又在刷视频吧。', '小说先放下。', '手机放下，抬头看我。', '在跟谁聊呢。', '别偷偷刷。', '眼睛不要了？', '不许和别人聊这么久。'];
+let __bgAwayAt = 0, __bgLastNudge = 0;
+function bgNudgePool() {
+  try {
+    const list = (state.cards || []).filter(c => c && c.text && !c.blocked && c.group === '挂后台');
+    if (list.length) return list.map(c => c.text);
+  } catch (e) {}
+  return BG_NUDGE;
+}
+function bgBanner(text) {
+  try {
+    let el = document.getElementById('bgBanner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'bgBanner';
+      Object.assign(el.style, {
+        position: 'fixed', left: '10px', right: '10px', top: '-130px', zIndex: '9999',
+        display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px',
+        borderRadius: '18px', background: 'rgba(255,255,255,.94)',
+        backdropFilter: 'blur(22px) saturate(1.5)', webkitBackdropFilter: 'blur(22px) saturate(1.5)',
+        boxShadow: '0 10px 30px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.7)',
+        transition: 'top .38s cubic-bezier(.2,.9,.3,1.1)', cursor: 'pointer'
+      });
+      el.innerHTML = '<span class="bg-avbox" style="width:34px;height:34px;border-radius:9px;overflow:hidden;flex:0 0 auto;background:#e8e8e8"></span>'
+        + '<div class="bg-tx" style="flex:1;min-width:0">'
+        + '<div class="bg-n" style="font-size:13px;font-weight:600;line-height:1.3"></div>'
+        + '<div class="bg-m" style="font-size:13px;line-height:1.35;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div></div>';
+      el.addEventListener('click', function () {
+        try { el.style.top = '-130px'; if (typeof openApp === 'function') openApp('chat'); } catch (e) {}
+      });
+      document.body.appendChild(el);
+    }
+    const s2 = (state.settings && state.settings.peer) || state.peer || {};
+    try { el.querySelector('.bg-avbox').innerHTML = avatarHTML({ name: s2.name, avatar: s2.avatar }); } catch (e) {}
+    try { el.querySelector('.bg-n').textContent = (s2.name || '对方'); } catch (e) {}
+    try { el.querySelector('.bg-m').textContent = text; } catch (e) {}
+    el.style.top = '-130px';
+    requestAnimationFrame(function () { try { el.style.top = 'calc(env(safe-area-inset-top, 0px) + 8px)'; } catch (e) { el.style.top = '8px'; } });
+    clearTimeout(window.__bgBnT);
+    window.__bgBnT = setTimeout(function () { try { el.style.top = '-130px'; } catch (e) {} }, 7000);
+  } catch (e) {}
+}
+function bgNudgeMaybe() {
+  try {
+    if (!state || !state.settings) return;
+    if (state.settings.bgNudge === 0) return;
+    if (state.settings.blockedByMe || state.settings.blockedByPeer) return;
+    try { if (typeof lockActive === 'function' && lockActive()) return; } catch (e) {}
+    if (document.visibilityState === 'hidden') return;
+    const away = Date.now() - (__bgAwayAt || 0);
+    if (!__bgAwayAt || away < 180000) return;                       /* 至少离开 3 分钟 */
+    if (Date.now() - (__bgLastNudge || 0) < 20 * 60 * 1000) return;  /* 20 分钟内只念叨一次 */
+    if (Math.random() > 0.72) return;
+    __bgLastNudge = Date.now();
+    const pool = bgNudgePool();
+    const n = (away > 1500000 && Math.random() < 0.45) ? 2 : 1;      /* 离开超过 25 分钟，可能连发两条 */
+    for (let i = 0; i < n; i++) {
+      const txt = pool[rndInt(0, pool.length - 1)];
+      setTimeout(function () {
+        try {
+          state.messages.push({ id: uid(), from: 'peer', mid: null, text: txt, t: Date.now(), read: false, quote: null });
+          save();
+          if (curApp === 'chat') renderChat(true);
+          else { updateBadge(); bgBanner(txt); }
+        } catch (e) {}
+      }, 900 + i * rndInt(1200, 3200));
+    }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', function () {
+  try {
+    if (document.visibilityState === 'hidden') { __bgAwayAt = Date.now(); }
+    else { setTimeout(bgNudgeMaybe, 400); }
+  } catch (e) {}
+});
+window.addEventListener('focus', function () { setTimeout(bgNudgeMaybe, 600); });
 function isSleepyLine(t) { return /睡|晚安|闭眼|困|熬夜|躺下|歇着|床上|被子|晚安/.test(String(t || '')); }
 function inSleepWindow() {
   const d = new Date(), mins = d.getHours() * 60 + d.getMinutes();
@@ -19561,6 +19692,7 @@ async function init() {
       ['关心', ['今天学习了吗？', '工作忙完了没？', '今天运动了吗？', '记得喝水。', '按时吃饭了没有？', '天凉了，出门多穿一件。', '出门带伞。', '路上小心。', '眼睛歇一会儿，别一直盯屏幕。', '坐久了就起来走两步。', '药吃了没有。', '今天心情怎么样？', '想我没？', '在忙什么。', '有空回我一句。', '周末打算做什么？', '这周存点钱，别乱花。', '吃点水果。', '别老吃外卖。', '到家跟我说一声。', '别硬撑，难受就停一下。', '今天有好好吃饭吗？', '水杯放桌上了没有。', '作业写完了吗？',, '今天没迟到吧。', '脖子酸不酸，别一直低头。']],
       ['经期', ['这几天别碰凉的。', '不舒服就说，别硬撑。', '热水，早点睡。']],
       ['锁屏', ['想好了再开口。', '解释。', '说不清楚就别说了。', '我等着你的话。', '你这样，让我怎么放心。', '屏幕锁着，脑子清醒点。', '我不听空话。', '想明白再来找我。']],
+      ['挂后台', ['不要刷视频。', '不要看小说。', '不要和别人聊天。', '又在刷视频吧。', '小说先放下。', '手机放下，抬头看我。', '在跟谁聊呢。', '别偷偷刷。', '眼睛不要了？', '不许和别人聊这么久。', '视频一会儿再看，先回我。', '小说看到哪儿了，说来听听。']],
       ['他的理由', ['不像我会说的话。', '这句太甜了，不适合我。', '我说不出口。', '留着也没用。', '记不住，别勉强。', '换一句吧，这句我不喜欢。', '太腻了，删掉。', '这条我从来没用过。']]];
     need.forEach(([g, list]) => {
       if (!gs.some(x => x.name === g)) gs.push({ id: uid(), name: g, blocked: false });
@@ -19995,7 +20127,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1232i';
+window.__BUILD = '1232o';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
