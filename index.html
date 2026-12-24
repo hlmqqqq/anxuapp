@@ -2855,7 +2855,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233b</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233d</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -6242,7 +6242,7 @@ function maybePeerShot() {   /* 他偶尔截屏聊天记录：全随机，不给
               try {
                 state.moments = state.moments || [];
                 let stxt = '';
-          if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由'])); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
+          if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool()); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
           state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId() });
                 save();
                 if ($('#feed').classList.contains('open')) renderFeed();
@@ -15596,8 +15596,15 @@ function moPickPool(groups) {
 }
 function moPickCard(pool) {
   if (!pool || !pool.length) return null;
-  const n = Math.min(pool.length, 3);
-  return pool[rndInt(0, n - 1)];
+  /* 整池随机：字卡越少用越优先，避免老是那几句 */
+  const arr = pool.slice();
+  const many = arr.length > 1;
+  const idxs = [];
+  for (let i = 0; i < arr.length; i++) idxs.push(i);
+  idxs.sort((a, b) => ((arr[a].uses || 0) - (arr[b].uses || 0)) || (Math.random() - 0.5));
+  const top = many ? Math.min(arr.length, Math.max(3, Math.ceil(arr.length * 0.5))) : 1;
+  const pickFrom = idxs.slice(0, top);
+  return arr[pickFrom[rndInt(0, pickFrom.length - 1)]];
 }
 function peerPostMoment(manual, photo) {
   const s = state.settings;
@@ -15608,7 +15615,7 @@ function peerPostMoment(manual, photo) {
     const lastDel = Math.max(+(state.__momDelCool || 0), +(s.__cd && s.__cd.momDel || 0));
     if (gapMs && lastDel && Date.now() - lastDel < gapMs) return;
   }
-  let pool = moPickPool(['日常', '吐槽', '撒娇', '他的理由']);
+  let pool = moPickPool();   /* 所有字卡都能发 */
   state.moments = state.moments || [];
   let text = '', imgs = [];
   const usedKeys = {};
@@ -15645,7 +15652,7 @@ function peerPostMoment(manual, photo) {
           shotMark();
           state.moments = state.moments || [];
           let stxt = '';
-          if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool(['日常', '吐槽', '撒娇', '他的理由'])); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
+          if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool()); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
           if (!shotDup(shotMsgsNow(), activeContactId())) state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig(), liked: false, peerLiked: false, comments: [], pin: false });
           save(); try { syncMomViews(); } catch (e) {}
         });
@@ -15658,13 +15665,16 @@ function peerPostMoment(manual, photo) {
     try { const left = moCapLeft(); nPost = Math.max(1, Math.min(rndInt(1, 5), left > 0 ? left : 5)); } catch (e) { nPost = rndInt(1, 5); }
   }
   let tAt = Date.now();
+  const usedTx = {};
+  if (text) usedTx[String(text).trim()] = 1;
   for (let pi = 0; pi < nPost; pi++) {
     let tx = text;
     if (pi > 0) {
       tx = '';
       try {
-        const c2 = pool.length ? moPickCard(pool) : null;
-        if (c2 && c2.text) { tx = c2.text; c2.uses = (c2.uses || 0) + 1; }
+        const avail = pool.filter(c => !usedTx[String(c.text || '').trim()]);
+        const c2 = avail.length ? moPickCard(avail) : null;
+        if (c2 && c2.text) { tx = c2.text; c2.uses = (c2.uses || 0) + 1; usedTx[String(tx).trim()] = 1; }
       } catch (e) {}
       if (!tx) { try { tx = otherMomentLine(); } catch (e) { tx = text; } }
     }
@@ -18491,12 +18501,23 @@ async function kvAllKeys() {
 async function repairLostMedia() {
   try {
     const blanks = [];
+    const badRefs = [];
     for (const p of (state.moments || [])) {
       if (!p || !Array.isArray(p.imgs)) continue;
       for (let i = 0; i < p.imgs.length; i++) {
         const u = p.imgs[i];
-        if ((typeof u === 'string' && !u) || (u && typeof u === 'object' && !u.src && !u.v)) blanks.push({ arr: p.imgs, i: i });
+        if ((typeof u === 'string' && !u) || (u && typeof u === 'object' && !u.src && !u.v)) { blanks.push({ arr: p.imgs, i: i }); continue; }
+        const src = (u && typeof u === 'object') ? u.src : u;
+        if (typeof src === 'string' && src.indexOf('idb:') === 0 && !MEDIA_CACHE.has(src)) badRefs.push({ arr: p.imgs, i: i, ref: src });
       }
+    }
+    /* 引用还在但库里读不到：也算丢图，清成空位以便重挂 */
+    for (const b of badRefs) {
+      let got = null;
+      try { got = await kvGet('media_' + b.ref.slice(4)); } catch (e) {}
+      if (got) { MEDIA_CACHE.set(b.ref, got); continue; }
+      b.arr[b.i] = '';
+      blanks.push({ arr: b.arr, i: b.i });
     }
     if (!blanks.length) return 0;
     const used = {};
@@ -18505,26 +18526,62 @@ async function repairLostMedia() {
       if (Array.isArray(o)) { o.forEach(scan); return; }
       for (const k in o) {
         const v = o[k];
-        if (typeof v === 'string') { if (v.indexOf('idb:') === 0) used[v] = 1; else if (v.indexOf('data:image/') === 0 && v.length > 30000) used['__inline__' + v.slice(0, 60)] = 1; }
+        if (typeof v === 'string') { if (v.indexOf('idb:') === 0) used[v] = 1; }
         else scan(v);
       }
     };
     scan(state);
-    const keys = (await kvAllKeys()).filter(k => typeof k === 'string' && k.indexOf('media_') === 0);
     const cand = [];
-    for (const k of keys) {
-      const ref = 'idb:' + k.slice(6);
-      if (used[ref]) continue;
-      cand.push(ref);
+    const seenInline = {};
+    const addInline = str => {
+      if (typeof str !== 'string' || str.indexOf('data:image/') !== 0 || str.length < 20000) return;
+      const sig = str.slice(0, 120) + '#' + str.length;
+      if (seenInline[sig]) return;
+      seenInline[sig] = 1;
+      cand.push({ inline: str });
+    };
+    /* 1) 浏览器数据库里没人引用的图 */
+    try {
+      const keys = (await kvAllKeys()).filter(k => typeof k === 'string' && k.indexOf('media_') === 0);
+      keys.sort();
+      for (const k of keys) { const ref = 'idb:' + k.slice(6); if (!used[ref]) cand.push({ ref: ref }); }
+    } catch (e) {}
+    /* 2) 旧备份里还留着的整段图片数据 */
+    const dig = async key => {
+      let v = null;
+      try { v = typeof key === 'string' ? JSON.parse(localStorage.getItem(key) || 'null') : await kvGet(key); } catch (e) {}
+      if (!v) return;
+      const walk = o => {
+        if (!o || typeof o !== 'object') return;
+        if (Array.isArray(o)) { o.forEach(walk); return; }
+        Object.keys(o).forEach(k2 => {
+          const x = o[k2];
+          if (typeof x === 'string') addInline(x);
+          else if (Array.isArray(x)) x.forEach(addInline);
+          else walk(x);
+        });
+      };
+      walk(v);
+    };
+    try { await dig('echo_state_bak_v1'); } catch (e) {}
+    try { await dig('snap'); } catch (e) {}
+    try { await dig('snap_prev'); } catch (e) {}
+    if (!cand.length) {
+      try { toast('这 ' + blanks.length + ' 张原图在手机里已经没有了，只能重发'); } catch (e) {}
+      try { saveNow(); } catch (e) {}
+      return 0;
     }
-    if (!cand.length) return 0;
-    cand.sort();
     let n = 0;
     for (const b of blanks) {
       if (n >= cand.length) break;
-      b.arr[b.i] = cand[n]; n++;
+      const c = cand[n];
+      if (c.ref) { b.arr[b.i] = c.ref; }
+      else {
+        try { b.arr[b.i] = await storeMedia(c.inline); } catch (e) { continue; }
+      }
+      n++;
     }
-    if (n) { try { save(); saveNow(); } catch (e) {} ; try { paintMedia(); } catch (e) {} ; try { toast('已找回 ' + n + ' 张图片'); } catch (e) {} }
+    if (n) { try { save(); saveNow(); } catch (e) {}; try { paintMedia(); } catch (e) {}; try { toast('已找回 ' + n + ' 张图片'); } catch (e) {} }
     return n;
   } catch (e) { return 0; }
 }
@@ -20386,7 +20443,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233b';
+window.__BUILD = '1233d';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
