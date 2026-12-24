@@ -670,7 +670,10 @@ body.ep-open #btnSend{display:none!important}
 #app-chat .sysmsg{text-align:center;font-size:.78rem;color:var(--wx-tm);margin:12px 0;padding:0 20px;line-height:1.5}
 #app-chat .bubble.img,#app-chat .msg.me .bubble.img,#app-chat .msg .bubble.img{padding:0;background:transparent;border:0;box-shadow:none;border-radius:8px;overflow:hidden;line-height:0;max-width:120px}
 #app-chat .bubble.img::before,#app-chat .msg.me .bubble.img::before{display:none}
-#app-chat .bubble.img .mvid{display:block;max-width:128px;max-height:170px;border-radius:8px;background:#000}
+#app-chat .bubble.img .mvid{display:block;max-width:110px;max-height:150px;border-radius:8px;background:#000}
+#app-chat .mvidbox{position:relative;display:inline-block;line-height:0;border-radius:8px;overflow:hidden;background:#000;cursor:pointer}
+#app-chat .mvid-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,255,.8);color:#fff;font-size:.8rem;line-height:31px;text-align:center;pointer-events:none}
+#app-chat .mvidcap{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:.62rem;line-height:1.3;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app-chat .bubble.img .live-tag{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:.6rem;line-height:1.5}
 @keyframes livePulse{0%{transform:scale(1)}100%{transform:scale(1.05)}}
 #app-chat .bubble.img .mimg.live{animation:livePulse 3.2s ease-in-out infinite alternate}
@@ -2878,7 +2881,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u14</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u15</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -3373,7 +3376,9 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
             <div class="rowtop"><span class="lb">分享概率</span><span class="out" data-out="shareProb" data-unit="%"></span></div>
             <input type="range" min="0" max="100" step="1" data-bind="shareProb">
           </div>
-          <div class="row"><span class="lb">抖音和 B 站随机挑，来的是视频卡片</span></div>
+          <div class="row"><span class="lb">他发到你手机里的视频</span><span class="out" id="svidNum"></span></div>
+          <div class="row"><span class="lb">库里有的视频直接发过来、在聊天里点开就播；库里没有才发抖音 / 小红书 / B 站卡片</span></div>
+          <button class="btn ghost wide" id="svidAdd">＋ 给他添加视频（从相册选）</button>
         </div>
       </section>
       <section class="sec">
@@ -4314,7 +4319,7 @@ const DEFAULTS = {
     momOn: true, momProb: 3, momGap: 30, momImgProb: 40, momLikeProb: 72, momCmtProb: 80, momReplyProb: 65, peerPhotos: [],
     stOn: true, stProb: 80, stMin: 5, stMax: 1440, rmOn: true, rmProb: 55, rmMin: 60,
     mimicOn: true, mimicProb: 25, peerFavProb: 32, photoFavProb: 40, bgNudgeProb: 50, letterReplyProb: 85, letterReplyMin: 20, letterSendDelay: 0,
-    chainOn: false, chainSeps: '，。！？…～、', composeProb: 20, shareOn: true, shareProb: 3, notifySound: true,
+    chainOn: false, chainSeps: '，。！？…～、', composeProb: 20, shareOn: true, shareProb: 3, notifySound: true, svid: [],
     groupOn: false, deletedByMe: false, deletedByPeer: false, peerStar: false, peerMusNextProb: 2, peerMusPauseProb: 2, peerMusModeProb: 1, peerLikeProb: 4, peerUnlikeProb: 3,
     blockedByMe: false, blockedByPeer: false, muted: false, pinned: false, remind: false, peerBlockUntil: 0, peerBlockApply: false, applyPending: false, peerLikeName: '', peerCover: '', myCover: '', peerNamePool: [], peerFav: '',
     peer: { name: '梦角', avatar: null, nick: '梦角', wxid: 'mengjiao_0921', region: '江苏 盐城' },
@@ -5042,6 +5047,7 @@ function syncControls() {
     const v = getVal(o.dataset.out);
     o.textContent = o.dataset.fmt === 'pct' ? Math.round(v * 100) + '%' : (v + (o.dataset.unit || ''));
   });
+  try { if ($('#svidNum')) svidNum(); } catch (e) {}
 }
 document.addEventListener('pointerdown', e => {
   const row = e.target.closest('#clist .crow'); if (!row) return;
@@ -5507,7 +5513,7 @@ function msgHTML(m) {
       ? `<div class="burn-gone">已焚毁</div>`
       : `<div class="burn-card" data-burn="${m.id}"><span class="bi">🔥</span><span class="bt"><b>阅后即焚</b><em>点开查看 · 只能看一次</em></span></div>`;
   } else if (m.vid) {
-    inner = `<video class="mvid" src="${mediaSrc(m.vid)}" playsinline webkit-playsinline controls preload="metadata"></video>`;
+    inner = `<div class="mvidbox" data-vidplay="${m.id}"><video class="mvid" src="${mediaSrc(m.vid)}" playsinline webkit-playsinline muted preload="metadata"></video><span class="mvid-play">▶</span>${m.text ? `<span class="mvidcap">${esc(m.text)}</span>` : ''}</div>`;
   } else if (m.img) {
     inner = `<img class="mimg${m.live ? ' live' : ''}" src="${animUrl(mediaSrc(m.img))}" alt="">${m.live ? '<span class="live-tag">动态</span>' : ''}`;
   } else {
@@ -11836,6 +11842,8 @@ document.addEventListener('click', e => {
     if (mm) { cpIdx = (cpIdx + 1) % Math.max(1, (mm.imgs || []).length); cpRenderFrame($('#cplayStage'), mm); }
     return;
   }
+  const vdv = e.target.closest('[data-vidplay]');
+  if (vdv) { e.preventDefault(); openChatPlay(vdv.dataset.vidplay); return; }
   const vp = e.target.closest('[data-vplay]');
   if (vp) {
     e.preventDefault();
@@ -12083,8 +12091,9 @@ function openChatPlay(mid) {
   if (cpCur === mid && $('#chatPlay').classList.contains('on') && box.innerHTML) { return; }
   cpCur = mid;
   clearInterval(cpTimer);
-  if (m.vsrc) {
-    box.innerHTML = `<video class="cp-vid" src="${m.vsrc}" controls autoplay playsinline webkit-playsinline></video>`;
+  if (m.vsrc || m.vid) {
+    const _vs = m.vsrc || mediaSrc(m.vid);
+    box.innerHTML = `<video class="cp-vid" src="${_vs}" controls autoplay playsinline webkit-playsinline></video>`;
   } else if (m.plat === 'bili' && m.bvid) {
     box.innerHTML = `<iframe src="https://www.bilibili.com/blackboard/html5mobileplayer.html?bvid=${esc(m.bvid)}&page=1&as_wide=1&high_quality=1&danmaku=0&autoplay=1" allowfullscreen scrolling="no" frameborder="0" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
   } else {
@@ -12100,8 +12109,19 @@ function peerShareVideo(force) {
     if (s.shareOn === false) return false;
     if (Math.random() * 100 >= (s.shareProb == null ? 30 : +s.shareProb)) return false;
   }
-  const it = SHARE_POOL[Math.floor(Math.random() * SHARE_POOL.length)];
-  const msg = { id: uid(), from: 'peer', mid: null, text: '给你看这个', t: Date.now(), read: curApp === 'chat' && !document.hidden, quote: null, kind: 'vshare', plat: it.plat, title: it.title, url: it.url, bvid: it.bvid || '' };
+  /* 先看他自己那本视频：库里有，就直接把视频发过来，聊天里点开就能看，不用跳外链 */
+  let it = null, localVid = null;
+  try {
+    const lv = svidList().filter(v => v && v.mid);
+    if (lv.length && (force || Math.random() * 100 < 70)) localVid = lv[Math.floor(Math.random() * lv.length)];
+  } catch (e) {}
+  if (!localVid) it = SHARE_POOL[Math.floor(Math.random() * SHARE_POOL.length)];
+  let msg;
+  if (localVid) {
+    msg = { id: uid(), from: 'peer', mid: null, text: localVid.title ? '给你看这个：' + localVid.title : '给你看这个', t: Date.now(), read: curApp === 'chat' && !document.hidden, quote: null, vid: localVid.mid };
+  } else {
+    msg = { id: uid(), from: 'peer', mid: null, text: '给你看这个', t: Date.now(), read: curApp === 'chat' && !document.hidden, quote: null, kind: 'vshare', plat: it.plat, title: it.title, url: it.url, bvid: it.bvid || '' };
+  }
   state.messages.push(msg);
   save();
   bumpUnread(); if (curApp === 'chat' && !document.hidden) renderChat(true); updateBadge();
@@ -16382,6 +16402,43 @@ function peerReactPost(id) {
 }
 { const pb = $('#peerPhotoBtn'); if (pb) pb.addEventListener('click', openPeerPhotos); }
 { const pf = $('#peerFavBtn'); if (pf) pf.addEventListener('click', () => { pfSel.clear(); openPeerFavSheet(); }); }
+{ const sa = $('#svidAdd'); if (sa) sa.addEventListener('click', () => openSvidAdd()); }
+function svidList() { try { const s = state.settings; if (!Array.isArray(s.svid)) s.svid = []; return s.svid; } catch (e) { return []; } }
+function svidNum() { try { const n = svidList().length, el = $('#svidNum'); if (el) el.textContent = n ? n + ' 条' : '还没有'; } catch (e) {} }
+function openSvidAdd() {
+  const list = svidList();
+  const rows = list.map((v, i) => `<div class="pf-row"><span class="pf-tx">${esc(v.title || ('视频 ' + (i + 1)))}</span><button class="pf-del" data-shact="del:${i}">删除</button></div>`).join('');
+  openSheet(`<div class="sh-h">他发到你手机里的视频</div>
+    <div class="sh-note">从相册选视频加进来（抖音里「保存视频」下来的也能加）。他分享视频时先从这里挑，聊天里就是一条真视频，点开直接在页面里看，不跳外链。</div>
+    <div class="pf-list">${rows || '<div class="pf-empty">还没有视频。抖音视频先保存到相册，再从这里选。</div>'}</div>
+    <button class="btn ghost wide" data-shact="add">＋ 从相册选视频</button>
+    <button class="btn ghost wide" data-shclose>关闭</button>`, act => {
+    if (!act) return;
+    if (act === 'add') { pickFiles('video/*', files => svidAddFiles(files)); return; }
+    if (act.indexOf('del:') === 0) { svidList().splice(+act.slice(4), 1); save(); closeSheet(); openSvidAdd(); return; }
+  });
+  svidNum();
+}
+async function svidAddFiles(files) {
+  const arr = Array.from(files || []).slice(0, 9);
+  const outs = [];
+  for (const f of arr) {
+    if (!/video/i.test(f.type || '')) continue;
+    if (f.size > 40 * 1024 * 1024) { toast('这条视频太大，换短一点的'); continue; }
+    try {
+      const key = 'sv' + Date.now() + Math.floor(Math.random() * 900) + outs.length;
+      await mediaPut(key, f);
+      outs.push({ id: uid(), mid: 'idb:' + key, title: (f.name || '视频').replace(/\.(mp4|mov|m4v|webm)$/i, ''), t: Date.now() });
+    } catch (e) {}
+  }
+  if (outs.length) {
+    const list = svidList();
+    outs.forEach(o => list.push(o));
+    save(); toast('加进来 ' + outs.length + ' 条视频');
+    closeSheet(); openSvidAdd();
+  } else toast('没有加上，换个视频试试');
+  svidNum();
+}
 function addStPoolBatch(raw) {
   const lines = String(raw || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
   if (!lines.length) { toast('先写点内容，一行一个'); return; }
@@ -18907,6 +18964,10 @@ function paintMedia() {
       const s = im.getAttribute('src') || '';
       if (s.indexOf('idb:') === 0) { const v = MEDIA_CACHE.get(s); if (v) im.src = v; }
     });
+    document.querySelectorAll('video').forEach(vd => {
+      const s = vd.getAttribute('src') || '';
+      if (s.indexOf('idb:') === 0) { const v = MEDIA_CACHE.get(s); if (v) { vd.src = v; try { vd.load(); } catch (e) {} } }
+    });
     document.querySelectorAll('*').forEach(el => {
       const bg = el.style && el.style.backgroundImage;
       if (bg && bg.indexOf('idb:') >= 0) {
@@ -20940,7 +21001,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u14';
+window.__BUILD = '1233u15';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
