@@ -504,7 +504,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .cplay-stage{flex:1;display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden;padding-top:36px}
 .cplay-stage iframe{width:100%;height:100%;border:0}
 .cp-vid{width:100%;height:100%;object-fit:contain;background:#000}
-.cp-dyframe{border:0;display:block}
+.cplay-stage:has(>.cp-dyframe){position:relative}
+.cplay-stage .cp-dyframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;transform-origin:50% 50%;transition:transform .25s ease}
+/* 抖音官方播放器自己会留边：全屏时把整页放大 1.5 倍并居中裁切，视频就铺满舞台 */
+.cplay.big .cplay-stage .cp-dyframe{transform:scale(1.5)}
 .mvidph{width:100%;height:100%;min-height:150px;background:#1b1b1d;color:#8a8a8f;display:flex;align-items:center;justify-content:center;font-size:13px}
 .cp-gallery{position:relative;width:100%;height:100%;display:grid;place-items:center;background:#000}
 .cp-gallery img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .4s}
@@ -2884,7 +2887,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u26</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u27</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -3266,17 +3269,6 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
           <button class="btn ghost wide" id="bkSave">导出一份备份（存成文件）</button>
           <button class="btn ghost wide" id="bkLoad">用备份文件恢复</button>
           <div class="row"><span class="lb" style="font-size:.72rem;opacity:.6">备份文件里含全部图片，建议发到自己的微信收藏留一份</span></div>
-        </div>
-      </section>
-      <section class="sec">
-        <h3 class="sec-h">他学我讲话</h3>
-        <div class="card">
-          <div class="row"><span class="lb">他会偷偷学我说话</span><button class="sw" data-sw="mimicOn"></button></div>
-          <div class="row col">
-            <div class="rowtop"><span class="lb">学的概率</span><span class="out" data-out="mimicProb" data-unit="%"></span></div>
-            <input type="range" min="0" max="100" step="1" data-bind="mimicProb">
-          </div>
-          <div class="row"><span class="lb">学到的句子自动存进字卡库「学我讲话」，你可以删</span></div>
         </div>
       </section>
       <section class="sec">
@@ -4325,7 +4317,7 @@ const DEFAULTS = {
     letterOn: true, letterProb: 6,
     momOn: true, momProb: 3, momGap: 30, momImgProb: 40, momLikeProb: 72, momCmtProb: 80, momReplyProb: 65, peerPhotos: [],
     stOn: true, stProb: 80, stMin: 5, stMax: 1440, rmOn: true, rmProb: 55, rmMin: 60,
-    mimicOn: true, mimicProb: 25, peerFavProb: 32, photoFavProb: 40, photoSendProb: 25, bgNudgeProb: 50, letterReplyProb: 85, letterReplyMin: 20, letterSendDelay: 0,
+    mimicOn: false, mimicProb: 0, peerFavProb: 100, photoFavProb: 100, photoSendProb: 25, bgNudgeProb: 50, letterReplyProb: 85, letterReplyMin: 20, letterSendDelay: 0,
     chainOn: false, chainSeps: '，。！？…～、', composeProb: 20, shareOn: true, shareProb: 40, notifySound: true, svid: [],
     groupOn: false, deletedByMe: false, deletedByPeer: false, peerStar: false, peerMusNextProb: 2, peerMusPauseProb: 2, peerMusModeProb: 1, peerLikeProb: 4, peerUnlikeProb: 3,
     blockedByMe: false, blockedByPeer: false, muted: false, pinned: false, remind: false, peerBlockUntil: 0, peerBlockApply: false, applyPending: false, peerLikeName: '', peerCover: '', myCover: '', peerNamePool: [], peerFav: '',
@@ -6218,6 +6210,8 @@ function sendCardToChat(id) {
   try { triggerReply('send'); } catch (e) {}
 }
 function mimicMaybe() {
+  /* 学我说话已停用：他不再从我发的消息里造字卡 */
+  return;
   const s = state.settings;
   if (s.mimicOn === false) return;
   if (Math.random() * 100 >= (s.mimicProb == null ? 25 : +s.mimicProb)) return;
@@ -8864,16 +8858,17 @@ function cvThumbs(list, kind) {
 function peerFavs() { if (!state.settings.peerFavs) state.settings.peerFavs = []; return state.settings.peerFavs; }
 function favProbMigrate() {
   const s = state.settings;
-  if (s.photoFavMig) return;
-  s.photoFavMig = 1;
-  if (s.photoFavProb === 75 || s.photoFavProb === 65) s.photoFavProb = 40;
+  if (s.favAllMig) return;
+  s.favAllMig = 1;
+  s.photoFavProb = 100;
+  s.peerFavProb = 100;
 }
 function peerMaybeFav(item) {
   try { favProbMigrate(); } catch (e) {}
   if (state.settings.blockedByMe || state.settings.blockedByPeer) return;
   const isPhoto = !!(item && item.img);
   const p = isPhoto ? +state.settings.photoFavProb : +state.settings.peerFavProb;
-  const dft = isPhoto ? 40 : 32;
+  const dft = 100;
   if (Math.random() * 100 >= (isNaN(p) ? dft : p)) return;
   if (item && item.img) {
     state.peerPhotos = state.peerPhotos || [];
@@ -9283,9 +9278,8 @@ function buildDelReq() {
 function openPeerCardSheet() {
   const favs = peerFavs();
   openSheet(`<div class="sh-h">他那边的字卡</div>
-    <div class="sh-note">他能从你说过的话里学新的字卡，也会自己挑掉一些不合适的——删之前要你点头。</div>
+    <div class="sh-note">他会自己挑掉一些不合适的字卡——删之前要你点头。</div>
     <div class="sh-list">
-      <button data-shact="learn"><span>让他学我说话</span><i>从我发的消息里学</i></button>
       <button data-shact="pickdel"><span>让他挑要删的字卡</span><i>会给你理由</i></button>
       <button data-shact="favs"><span>他收藏的</span><i>${favs.length} 条</i></button>
     </div>
@@ -12238,7 +12232,8 @@ function openChatPlay(mid) {
   clearInterval(cpTimer);
   const _aid = m.vid ? '' : dyAwemeId(m);
   if (_aid) {
-    /* 抖音：用官方播放器嵌在页面里放，绕过 CDN 防盗链，点开就能看，不跳 App */
+    /* 抖音：用官方播放器嵌在页面里放，绕过 CDN 防盗链，点开就能看，不跳 App；默认全屏铺满 */
+    try { $('#chatPlay').classList.add('big'); } catch (e) {}
     box.innerHTML = `<iframe class="cp-vid cp-dyframe" src="https://open.douyin.com/player/video?vid=${esc(_aid)}&autoplay=1" allow="autoplay; fullscreen" allowfullscreen scrolling="no" frameborder="0" referrerpolicy="no-referrer-when-downgrade"></iframe><a class="cp-dyopen" data-dyopen="${esc(_aid)}">播不动就点这里去抖音看</a>`;
   } else if (m.vsrc || m.vid) {
     const _vs = m.vsrc || mediaSrc(m.vid);
@@ -21249,7 +21244,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u26';
+window.__BUILD = '1233u27';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
