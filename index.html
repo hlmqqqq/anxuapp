@@ -2887,7 +2887,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u36</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u37</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -12109,13 +12109,17 @@ const SHARE_POOL = [
   { plat: 'dy', title: '原来和王嘉尔谈恋爱是这种感觉 · 女友视角', url: 'https://www.iesdouyin.com/share/video/7576326365932355057' }
 ];
 /* 每天拉一次最新视频清单（我自己每天更 pool.json），拉不到就用内置那份 */
-function pullDailyPool() {
+function pullDailyPool(force) {
   try {
     if (typeof state === 'undefined' || !state || !state.settings) return;
     const d = new Date();
     const key = '' + d.getFullYear() + (d.getMonth() + 1) + d.getDate() + '-' + Math.floor(d.getHours() / 6);
     const st = state.settings;
-    if (st.__poolDay === key) return;
+    if (force) {
+      /* 补池也要节流，别连点着狂拉 */
+      if (Date.now() - (+st.__poolFetchT || 0) < 3600e3) return;
+      st.__poolFetchT = Date.now();
+    } else if (st.__poolDay === key) return;
     const url = 'https://hlmqqqq.github.io/anxuapp/pool.json?d=' + key;
     setTimeout(function () {
       try {
@@ -12123,10 +12127,16 @@ function pullDailyPool() {
           if (!arr || !arr.length) return;
           const ok = arr.filter(function (x) { return x && x.url && (x.plat !== 'dy' || x.dyv); });
           if (!ok.length) return;
-          const seen = {};
-          SHARE_POOL.forEach(function (x) { seen[x.url] = 1; });
-          ok.forEach(function (x) { if (!seen[x.url]) { SHARE_POOL.push(x); seen[x.url] = 1; } });
-          while (SHARE_POOL.length > 90) SHARE_POOL.shift();
+          /* 卡池不设上限：已经发过的从池里删掉，用新拉到的顶上，保证每天都有新视频 */
+          const sv = (st.shareSeen && typeof st.shareSeen === 'object') ? st.shareSeen : {};
+          const keep = SHARE_POOL.filter(function (x) { return !sv['u:' + x.url]; });
+          const has = {}; keep.forEach(function (x) { has[x.url] = 1; });
+          ok.forEach(function (x) {
+            if (!x || !x.url || has[x.url] || sv['u:' + x.url]) return;
+            keep.push(x); has[x.url] = 1;
+          });
+          SHARE_POOL.length = 0;
+          Array.prototype.push.apply(SHARE_POOL, keep);
           st.__poolDay = key;
           try { save(); } catch (e) {}
         }).catch(function () {});
@@ -12402,6 +12412,21 @@ document.addEventListener('click', function (e) {
   e.preventDefault(); e.stopPropagation();
   dyOpenInApp(a.getAttribute('data-dyopen') || '', a.getAttribute('data-dyurl') || '');
 }, true);
+/* 视频口味：梦女向 / 乙游 / 梦占类给 2.2 倍权重，其它内容一样会发，不至于只剩乙游 */
+const YUME_KEYS = ['恋与深空','光与夜','未定事件簿','时空中的绘旅人','乙女','乙游','梦女','梦角','梦占','秦彻','祁煜','沈星回','夏以昼','黎深','萧逸','陆沉','齐司礼','查理苏','李泽言','白起','许墨','周棋洛','凌肖','司岚','纸片人','大婚','女友视角','心动','恋爱','喜欢','老公'];
+function vshareWeight(x) {
+  const t = String((x && (x.title || '')) || '').toLowerCase();
+  let w = 1;
+  for (let i = 0; i < YUME_KEYS.length; i++) { if (t.indexOf(YUME_KEYS[i]) >= 0) { w = 2.2; break; } }
+  return w;
+}
+function pickWeighted(list) {
+  let total = 0; for (let i = 0; i < list.length; i++) total += vshareWeight(list[i]);
+  if (!total) return list[0];
+  let r = Math.random() * total;
+  for (let i = 0; i < list.length; i++) { r -= vshareWeight(list[i]); if (r <= 0) return list[i]; }
+  return list[list.length - 1];
+}
 function peerShareVideo(force) {
   const s = state.settings;
   if (!force) {
@@ -12428,7 +12453,7 @@ function peerShareVideo(force) {
     if (unseen.length) {
       const cand = unseen.filter(x => x.url !== lastUrl);
       const use = cand.length ? cand : unseen;
-      it = use[Math.floor(Math.random() * use.length)];
+      it = pickWeighted(use);
     } else {
       /* 池子里的都发完了：不再从头回放。先从「一起看」那本大片库里挑还没发过的（乙游/梦女优先），
          全都发过了才去拉新清单、这次不发 */
@@ -12447,7 +12472,7 @@ function peerShareVideo(force) {
           return true;
         }
       } catch (e) {}
-      try { delete s.__poolDay; pullDailyPool(); } catch (e) {}
+      try { pullDailyPool(true); } catch (e) {}
       return false;
     }
   }
@@ -12472,6 +12497,12 @@ function peerShareVideo(force) {
   setTimeout(() => {
     try { deliver(pickCards(1, ['日常', '撒娇'])[0].text, null); } catch (e) { }
   }, rndInt(1400, 2800));
+  /* 发出去一条就从池里销掉一条；池里没发过的少于 4 条，立刻去拉新清单补上 */
+  try {
+    for (let i = SHARE_POOL.length - 1; i >= 0; i--) { if (seen['u:' + SHARE_POOL[i].url]) SHARE_POOL.splice(i, 1); }
+    const rest = SHARE_POOL.filter(x => (x.plat === 'dy' || x.plat === 'bili') && !seen['u:' + x.url]).length;
+    if (rest < 4) pullDailyPool(true);
+  } catch (e) {}
   return true;
 }
 function freqCd(k, min) {
@@ -21371,7 +21402,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u36';
+window.__BUILD = '1233u37';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
