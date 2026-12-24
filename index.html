@@ -2855,7 +2855,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233g</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233i</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -8655,8 +8655,14 @@ function peerMaybeFav(item) {
   if (item && item.img) {
     state.peerPhotos = state.peerPhotos || [];
     if (state.peerPhotos.some(x => x.src === item.img)) return;
-    state.peerPhotos.unshift({ id: uid(), src: item.img, t: Date.now(), from: item.from || 'chat' });
-    save(); return;
+    const doFav = function (src) {
+      state.peerPhotos.unshift({ id: uid(), src: src, t: Date.now(), from: item.from || 'chat' });
+      save();
+    };
+    if (typeof item.img === 'string' && item.img.indexOf('data:') === 0 && item.img.length > 60000) {
+      storeMedia(item.img).then(doFav).catch(function () { doFav(item.img); });
+    } else doFav(item.img);
+    return;
   }
   const list = peerFavs();
   list.unshift({ id: uid(), t: Date.now(), text: item.text || '', img: '' });
@@ -8895,6 +8901,7 @@ async function snapChatToPhoto(msgsOverride, noStore, shotAt) {
       y += Math.max(AV, bh) + 20;
     });
     var url = cv.toDataURL('image/jpeg', 0.86);
+    try { url = await storeMedia(url); } catch (e) {}
     if (!noStore) {
       state.peerPhotos = state.peerPhotos || [];
       if (!shotDup(shotMsgsNow(), activeContactId())) state.peerPhotos.unshift({ id: uid(), src: url, t: Date.now(), shot: 1, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
@@ -16851,7 +16858,7 @@ function renderMoDetail() {
       <div class="mo-nm">${esc(nm)}</div>
       <div class="mo-tx">${moAtHtml(p.text)}</div>${songCardHtml(p.song)}${moImgs(p.imgs)}
       <div class="md-ft"><span>${moDate(p.t)}</span><span class="md-opwrap"><button class="mo-op" id="mdOp">··</button>
-        <span class="md-pop" id="mdPop"><button data-md="like" class="${p.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${p.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${p.liked ? '取消赞' : '赞'}</button><button data-md="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-md="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4h6M12 4v7l4 5H8l4-5V4M12 16v4"/></svg>${p.pin ? '取消置顶' : '置顶'}</button>${p.mine ? `<button data-md="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">${p.priv ? '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a12 12 0 0 0 0 16"/>' : '<rect x="5.2" y="10.4" width="13.6" height="8.4" rx="1.4"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/>'}</svg>${p.priv ? '设为公开' : '设为私密'}</button>` : ''}</span></span></div>
+        <span class="md-pop" id="mdPop"><button data-md="like" class="${p.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${p.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${p.liked ? '取消赞' : '赞'}</button><button data-md="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button><button data-md="pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4h6M12 4v7l4 5H8l4-5V4M12 16v4"/></svg>${p.pin ? '取消置顶' : '置顶'}</button>${(p.imgs && p.imgs.length) ? '<button data-md="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" style="width:15px;height:15px"><rect x="4" y="5.4" width="16" height="13.2" rx="1.6"/><path d="M4 15l4.6-4.2 4 3.6 3-2.6 4.4 3.8"/></svg>换图</button>' : ''}${p.mine ? `<button data-md="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">${p.priv ? '<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a12 12 0 0 0 0 16"/>' : '<rect x="5.2" y="10.4" width="13.6" height="8.4" rx="1.4"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/>'}</svg>${p.priv ? '设为公开' : '设为私密'}</button>` : ''}</span></span></div>
       ${p.liked ? `<div class="md-likes"><span>❤</span><span>${esc(meNm)}</span></div>` : ''}
       ${cmts ? `<div class="md-cmts">${cmts}</div>` : ''}
     </div></div>`;
@@ -16929,6 +16936,20 @@ $('#mdBody').addEventListener('click', e => {
   const md = e.target.closest('[data-md]');
   if (!md) { const pop = $('#mdPop'); if (pop) pop.classList.remove('on'); return; }
   const p = moById(moCur); if (!p) return;
+  if (md.dataset.md === 'img') {
+    pickFiles('image/*', async files => {
+      const outs = [];
+      for (const f of Array.from(files).slice(0, 9)) {
+        try { outs.push({ src: await storeMedia(await compressImage(f, 1200, 'image/jpeg', 0.9)) }); } catch (e) {}
+      }
+      if (!outs.length) return;
+      p.imgs = outs;
+      try { save(); saveNow(); } catch (e) {}
+      try { renderMoDetail(); renderMoments(); renderFeed(); syncMomViews(); } catch (e) {}
+      toast('已换成你选的图');
+    });
+    return;
+  }
   if (md.dataset.md === 'like') {
     p.liked = !p.liked; save(); try { saveNow(); } catch (e) {}
     renderMoDetail(); renderMoments(); try { renderFeed(); } catch (e) {}
@@ -18879,7 +18900,8 @@ function mediaRender(item, idx) {
   if (item.v || item.kind === 'video') {
     return `<span class="pt"><video data-mid="${item.mid || item.v || ''}" controls playsinline preload="metadata" muted></video><i class="pt-tag">视频</i><i data-phi="${idx}">×</i></span>`;
   }
-  return `<span class="pt">${item.src ? `<img src="${item.src}" alt="">` : ''}${item.stk ? '<i class="pt-tag">表情</i>' : item.kind === 'gif' ? '<i class="pt-tag">动图</i>' : ''}<i data-phi="${idx}">×</i></span>`;
+  const _sv = item.src ? mediaSrc(item.src) : '';
+  return `<span class="pt">${_sv ? `<img src="${_sv}" alt="">` : ''}${item.stk ? '<i class="pt-tag">表情</i>' : item.kind === 'gif' ? '<i class="pt-tag">动图</i>' : ''}<i data-phi="${idx}">×</i></span>`;
 }
 function mediaWatch() {
   if (window.__mediaWatch) return; window.__mediaWatch = 1;
@@ -20480,7 +20502,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233g';
+window.__BUILD = '1233i';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
