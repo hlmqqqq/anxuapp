@@ -2882,7 +2882,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u18</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u19</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -3366,6 +3366,10 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
             <input type="range" min="0" max="100" step="1" data-bind="bgNudgeProb">
           </div>
           <div class="row"><span class="lb">收藏的全集，可删可加</span></div>
+          <div class="row col">
+            <div class="rowtop"><span class="lb">他给我发照片的概率</span><span class="out" data-out="photoSendProb" data-unit="%"></span></div>
+            <input type="range" min="0" max="100" step="1" data-bind="photoSendProb">
+          </div>
           <button class="btn ghost wide" id="peerFavBtn">打开他的收藏</button>
         </div>
       </section>
@@ -4319,7 +4323,7 @@ const DEFAULTS = {
     letterOn: true, letterProb: 6,
     momOn: true, momProb: 3, momGap: 30, momImgProb: 40, momLikeProb: 72, momCmtProb: 80, momReplyProb: 65, peerPhotos: [],
     stOn: true, stProb: 80, stMin: 5, stMax: 1440, rmOn: true, rmProb: 55, rmMin: 60,
-    mimicOn: true, mimicProb: 25, peerFavProb: 32, photoFavProb: 40, bgNudgeProb: 50, letterReplyProb: 85, letterReplyMin: 20, letterSendDelay: 0,
+    mimicOn: true, mimicProb: 25, peerFavProb: 32, photoFavProb: 40, photoSendProb: 25, bgNudgeProb: 50, letterReplyProb: 85, letterReplyMin: 20, letterSendDelay: 0,
     chainOn: false, chainSeps: '，。！？…～、', composeProb: 20, shareOn: true, shareProb: 15, notifySound: true, svid: [],
     groupOn: false, deletedByMe: false, deletedByPeer: false, peerStar: false, peerMusNextProb: 2, peerMusPauseProb: 2, peerMusModeProb: 1, peerLikeProb: 4, peerUnlikeProb: 3,
     blockedByMe: false, blockedByPeer: false, muted: false, pinned: false, remind: false, peerBlockUntil: 0, peerBlockApply: false, applyPending: false, peerLikeName: '', peerCover: '', myCover: '', peerNamePool: [], peerFav: '',
@@ -5008,6 +5012,7 @@ function syncControls() {
     if (S.invMusProb == null) S.invMusProb = 3;
     if (S.invVidProb == null) S.invVidProb = 3;
     if (S.shareProb == null) S.shareProb = 15;
+    if (S.photoSendProb == null) S.photoSendProb = 25;
     if (S.momProb == null) S.momProb = 3;
     if (!S.momLow) { S.momLow = 1; if ((+S.momProb || 0) > 3) S.momProb = 3; }
     if (S.letterProb == null) S.letterProb = 6;
@@ -6298,6 +6303,38 @@ function shotMark() {
     state.settings.__shotN = (+(state.settings.__shotN || 0)) + 1;
     state.settings.__lastShot = Date.now();
     save();
+  } catch (e) {}
+}
+/* 他从收藏里挑一张照片发给我（不是截图，就是普通照片） */
+function peerSendPhoto() {
+  try {
+    const s = state.settings;
+    if (!s) return false;
+    if (s.blockedByMe || s.blockedByPeer) return false;
+    if (typeof call !== 'undefined' && call) return false;
+    const pool = (state.peerPhotos || []).filter(x => x && !x.shot && x.kind !== 'video' && (x.src || x.img));
+    if (!pool.length) return false;
+    if (!freqCd('peerPhoto', 25)) return false;
+    const p = pool[Math.floor(Math.random() * pool.length)];
+    const src = p.src || p.img;
+    const m = { id: uid(), from: 'peer', mid: null, text: '', t: Date.now(), read: curApp === 'chat' && !document.hidden, quote: null, img: src, live: false };
+    state.messages.push(m);
+    freqMark('peerPhoto');
+    save();
+    bumpUnread(); if (curApp === 'chat' && !document.hidden) renderChat(true); updateBadge();
+    try { notifyMsg(m); } catch (e) {}
+    setTimeout(() => { try { deliver(pickCards(1, ['日常', '撒娇', '关心'])[0].text, null); } catch (e) {} }, rndInt(900, 2200));
+    return true;
+  } catch (e) { return false; }
+}
+function maybePeerPhoto() {
+  try {
+    const s = state.settings;
+    if (!s || s.photoSendOn === false) return;
+    if (document.hidden) return;
+    const p = s.photoSendProb == null ? 25 : +s.photoSendProb;
+    if (Math.random() * 100 >= p) return;
+    peerSendPhoto();
   } catch (e) {}
 }
 function maybePeerShot() {   /* 他偶尔截屏聊天记录：全随机，不给设置项 */
@@ -11985,24 +12022,20 @@ const SHARE_POOL = [
   { plat: 'xhs', title: '秋天的第一杯热红酒，配方给你', url: 'https://www.xiaohongshu.com/explore/6702b3c4000000001a02d4b2' },
   { plat: 'xhs', title: '在海边住了一晚，窗户正对日出', url: 'https://www.xiaohongshu.com/explore/6688c0d5000000001f01a3c3' },
   { plat: 'xhs', title: '通勤穿搭：一件白衬衫的七种穿法', url: 'https://www.xiaohongshu.com/explore/66b7e9f1000000001d03b5a4' },
-  { plat: 'dy', title: '稻城亚丁 · 日照金山，见者幸运', url: 'https://www.iesdouyin.com/share/video/7673311405953120430', dyv: 'v0d00fg10000d9uh75fog65mfjo8p7rg' },
-  { plat: 'dy', title: '在优胜美地等了三年的一场云海', url: 'https://www.iesdouyin.com/share/video/7638823426400298609', dyv: 'v2800fgi0000d818pu7og65lo790kh50' },
-  { plat: 'dy', title: '人会在自然里重新长出生命力', url: 'https://www.iesdouyin.com/share/video/7711531059938821370', dyv: 'v2700fgi0000dc2dopnog65tmfpo2230' },
-  { plat: 'dy', title: '威海雪后的蓝调时刻', url: 'https://www.iesdouyin.com/share/video/7459018540020976911', dyv: 'v0d00fg10000cu1s30fog65u3nomouug' },
-  { plat: 'dy', title: '拍了一千二百多天的绝美画面', url: 'https://www.iesdouyin.com/share/video/7715527503737945764', dyv: 'v0200fg10000dc9grm7og65iu0gs3vqg' },
-  { plat: 'dy', title: '第一次在海边见到这么美的晚霞', url: 'https://www.iesdouyin.com/share/video/7650975725516172905', dyv: 'v0d00fg10000d8mrjgfog65s6injrqcg' },
-  { plat: 'dy', title: '笑得我发抖，甩下来还自带慢动作', url: 'https://www.iesdouyin.com/share/video/7624079344655533931', dyv: 'v0200fg10000d772mo7og65jh3mdfqdg' },
-  { plat: 'dy', title: '这个年代的小猫都这么小气吗', url: 'https://www.iesdouyin.com/share/video/7713951892691165873', dyv: 'v2800fgi0000dc6nbl7og65pb195isgg' },
-  { plat: 'dy', title: '阔腿裤小猫，无配音版拖地机', url: 'https://www.iesdouyin.com/share/video/7646735012067801843', dyv: 'v0200fg10000d8faf47og65j349dgpmg' },
-  { plat: 'dy', title: '人好猫坏', url: 'https://www.iesdouyin.com/share/video/7685317192465103247', dyv: 'v0300fg10000dajrlp7og65gg3a75gog' },
-  { plat: 'dy', title: '有没有导演给我家猫一个拍戏的机会', url: 'https://www.iesdouyin.com/share/video/7599232243445464959', dyv: 'v0d00fg10000d5qu9e7og65lme5t76ng' },
-  { plat: 'dy', title: '谁能翻译下它在说什么', url: 'https://www.iesdouyin.com/share/video/7692681489309628406', dyv: 'v0300fg10000db0u8vnog65s8079afgg' },
-  { plat: 'dy', title: '这大概就是人们常说的人间仙境', url: 'https://www.iesdouyin.com/share/video/7683538577129377704', dyv: 'v0d00fg10000dagmi3fog65mgapbfepg' },
-  { plat: 'dy', title: '海边晚霞 · 治愈唯美 4K', url: 'https://www.iesdouyin.com/share/video/7533921939451055403', dyv: 'v0d00fg10000d26tr77og65kbjcv7hd0' },
-  { plat: 'dy', title: '瑞士，两百年没有战争的古朴生活', url: 'https://www.iesdouyin.com/share/video/7611870480521778121', dyv: 'v0200fg10000d6hcn5vog65va5o5ritg' },
+  { plat: 'dy', title: '小猫味都要溢出屏幕啦', url: 'https://www.iesdouyin.com/share/video/7719444636296621915', dyv: 'v0d00fg10000dcgfjcnog65lms4nt98g' },
+  { plat: 'dy', title: '还好我的猫在家，橘猫的迷惑行为', url: 'https://www.iesdouyin.com/share/video/7718018600305729194', dyv: 'v0200fg10000dcdugcvog65hh3ntl29g' },
+  { plat: 'dy', title: '散步是世界上第二浪漫的事', url: 'https://www.iesdouyin.com/share/video/7720922514544755195', dyv: 'v2700fgi0000dcj3k1nog65mjbj00oog' },
+  { plat: 'dy', title: '上海延庆路 · 六百米星星灯', url: 'https://www.iesdouyin.com/share/video/7721037901052737946', dyv: 'v2800fgi0000dcja58fog65i6fn7m6d0' },
+  { plat: 'dy', title: '金毛护食，这该不该打', url: 'https://www.iesdouyin.com/share/video/7721776052695149690', dyv: 'v1e00fgi0000dckk40vog65rffibmoag' },
+  { plat: 'dy', title: '人生梅果巧克力巴斯克九重奏', url: 'https://www.iesdouyin.com/share/video/7721300267636156770', dyv: 'v0300fg10000dcjp1kfog65sv3p0kdf0' },
+  { plat: 'dy', title: '黄霄雲《北京欢迎你》现场', url: 'https://www.iesdouyin.com/share/video/7718433903082983379', dyv: 'v0200fg10000dcem1ifog65vdihkihj0' },
+  { plat: 'dy', title: '林志炫《单身情歌》现场版', url: 'https://www.iesdouyin.com/share/video/7719865599995857274', dyv: 'v1e00fgi0000dch7g8vog65supd0oc10' },
+  { plat: 'dy', title: '人类幼崽的迷惑行为大赏', url: 'https://www.iesdouyin.com/share/video/7718963099239337231', dyv: 'v0d00fg10000dcfk85vog65ihebhcbt0' },
+  { plat: 'dy', title: '人间仙境的山谷溪流', url: 'https://www.iesdouyin.com/share/video/7683538577129377704', dyv: 'v0d00fg10000dagmi3fog65mgapbfepg' },
   { plat: 'dy', title: '秋天的英国，像走进油画里', url: 'https://www.iesdouyin.com/share/video/7686171300692032171', dyv: 'v0d00fg10000dalc6n7og65qo64dktk0' },
   { plat: 'dy', title: '在这里，沉默都是自由的', url: 'https://www.iesdouyin.com/share/video/7672755138292892025', dyv: 'v2800fgi0000d9thjjnog65rtsp2v52g' },
-  { plat: 'dy', title: '生命如长河，被大自然治愈的瞬间', url: 'https://www.iesdouyin.com/share/video/7687967094943899273', dyv: 'v0300fg10000daoi95vog65glnrj1qv0' },
+  { plat: 'dy', title: '被大自然治愈的瞬间', url: 'https://www.iesdouyin.com/share/video/7687967094943899273', dyv: 'v0300fg10000daoi95vog65glnrj1qv0' },
+  { plat: 'dy', title: '瑞士，两百年没有战争的古朴生活', url: 'https://www.iesdouyin.com/share/video/7611870480521778121', dyv: 'v0200fg10000d6hcn5vog65va5o5ritg' },
   { plat: 'bili', title: '中国 4K 超清风光 · 钢琴曲', url: 'https://www.bilibili.com/video/BV18s94BbE9y', bvid: 'BV18s94BbE9y' },
   { plat: 'bili', title: '疗愈心灵 · 流水声与 4K 风景', url: 'https://www.bilibili.com/video/BV1G2PDzZEpL', bvid: 'BV1G2PDzZEpL' },
   { plat: 'bili', title: '8K 爱尔兰 · 纯净自然', url: 'https://www.bilibili.com/video/BV12SDjBDEJL', bvid: 'BV12SDjBDEJL' },
@@ -12018,7 +12051,6 @@ function parseVidLink(text) {
     return { plat: 'bili', title: 'B 站视频 ' + (bvid || ''), url, bvid: /^BV/.test(bvid) ? bvid : '' };
   }
   const dy = t.match(/https?:\/\/(?:www\.)?(?:iesdouyin|douyin)\.com\/[^\s]+/);
-  if (dy) return { plat: 'dy', title: '抖音视频', url: dy[0] };
   const xhs = t.match(/https?:\/\/(?:www\.)?(?:xiaohongshu\.com\/(?:explore|discovery\/item)\/[0-9a-zA-Z]+|xhslink\.com\/[0-9A-Za-z]+)[^\s]*/);
   if (xhs) return { plat: 'xhs', title: '小红书笔记', url: xhs[0] };
   return null;
@@ -16141,6 +16173,13 @@ function peerPostMoment(manual, photo) {
   if (!mediaPool.length) mediaPool = (state.peerPhotos || []).filter(x => x && !x.shot);
   if (!mediaPool.length) mediaPool = freeMedia.length ? freeMedia : (state.peerPhotos || []).filter(x => x && x.shot);
   const wantPhoto = photo || Math.random() * 100 < (+s.momImgProb || 0);
+  if (wantPhoto && !mediaPool.length) {
+    /* 他相册里还没有照片：就从我发过的照片里拿一张，别让「发照片」变成一句空话 */
+    try {
+      const mine = (state.messages || []).filter(mm => mm && mm.img && mm.from === 'me').map(mm => mm.img).slice(-10);
+      if (mine.length) mediaPool = mine.map(src => ({ src: src, minePhoto: 1 }));
+    } catch (e) {}
+  }
   if (wantPhoto && mediaPool.length) {
     const ph = mediaPool.slice();
     const n = Math.min(ph.length, rndInt(1, 3));
@@ -18174,6 +18213,7 @@ function deliverNow(text, cardId, depth) {
   if (curApp === 'data') renderDataInfo();
   setTimeout(() => { try { maybeAutoRemark(); } catch (e) {} }, 900);
   try { maybePeerShot(); } catch (e) {}
+  try { maybePeerPhoto(); } catch (e) {}
 }
 function notifyMsg(m) {
   if (state.settings.muted) return;
@@ -21065,7 +21105,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u18';
+window.__BUILD = '1233u19';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
