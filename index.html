@@ -2887,7 +2887,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u30</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u31</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -12306,11 +12306,20 @@ function setDyOpenBtn(aid) {
 function watchDouyinJump(aid) {
   const id = String(aid || '').trim();
   if (!id) return;
-  /* 只走抖音 App 的 scheme，不再回落网页版——那些网页链接在抖音里就是 -1002 加载失败页 */
+  /* 只走 scheme，绝不跳任何网页链接（那些 http 页面在抖音里就是 -1002 加载失败） */
+  let left = false;
+  const onHide = function () { left = true; };
+  try { document.addEventListener('visibilitychange', onHide); } catch (e) {}
   setTimeout(function () {
-    if (document.hidden) return;
-    try { toast('没跳进抖音的话，点一下按钮再看，或回桌面打开抖音'); } catch (e) {}
-  }, 2500);
+    try { document.removeEventListener('visibilitychange', onHide); } catch (e) {}
+    if (left || document.hidden) return;
+    /* 详情页 scheme 没被系统接住：退一步，直接唤起抖音首页，至少先切进抖音 */
+    try { location.href = 'snssdk1128://feed'; } catch (e) {}
+    setTimeout(function () {
+      if (document.hidden) return;
+      try { toast('跳不过去的话：在微信里打开的，点右上角···选「在浏览器打开」再点一次'); } catch (e) {}
+    }, 1800);
+  }, 1200);
 }
 /* 「去抖音看」兜底：先试 App 深链 snssdk1128://aweme/detail/<id>，不成功再打开网页版，避免落到 -1002 加载失败页 */
 function dyOpenInApp(aid, rawUrl) {
@@ -21302,7 +21311,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u30';
+window.__BUILD = '1233u31';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
