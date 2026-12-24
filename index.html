@@ -2855,7 +2855,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233f</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233g</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -15399,7 +15399,7 @@ function renderFeed() {
     if (post.peerLiked) likers.push(mine ? hisName : (post.__nm || nm));
     return `<div class="fd-post${post.pin ? ' is-pin' : ''}" data-mo="${post.id}">
       <div class="fd-ava"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${av}</div>
-      <div class="fd-main"><div class="fd-nm2"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}${post.priv ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><rect x="5.2" y="10.4" width="13.6" height="8.4" rx="1.4"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/></svg>私密</span>' : (post.vis && post.vis.type === 'part' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>仅谁可见</span>' : (post.vis && post.vis.type === 'exclude' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>仅谁不可见</span>' : ''))}</div>${post.text ? `<div class="fd-tx">${moAtHtml(post.text)}</div>` : ''}${songCardHtml(post.song)}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button>${post.mine ? `<button data-fd="priv">${post.priv ? '公开' : '私密'}</button>` : ''}${(post.imgs && post.imgs.length) ? '<button data-fd="clr">清图</button>' : ''}<button data-fd="addimg">补图</button><button data-fd="del" aria-label="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M4.8 7h14.4"/><path d="M9.6 7V5.4h4.8V7"/><path d="M6.6 7l.9 11.1h9l.9-11.1"/><path d="M10 10.2v5.4M14 10.2v5.4"/></svg></button></span></span>
+      <div class="fd-main"><div class="fd-nm2"${mine ? ' data-fdmy="1"' : ` data-fdpeer="${post.__cid || ''}"`}>${esc(nm2)}${post.priv ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><rect x="5.2" y="10.4" width="13.6" height="8.4" rx="1.4"/><path d="M8.4 10.4V7.8a3.6 3.6 0 0 1 7.2 0v2.6"/></svg>私密</span>' : (post.vis && post.vis.type === 'part' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>仅谁可见</span>' : (post.vis && post.vis.type === 'exclude' ? '<span class="mo-pintag"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7"><circle cx="9" cy="8.4" r="2.6"/><path d="M4.4 17.4c.5-2.9 2.4-4.4 4.6-4.4s4.1 1.5 4.6 4.4"/><circle cx="16.4" cy="9.2" r="2"/><path d="M14.8 17.4c.4-2.2 1.7-3.4 3.4-3.4 1.5 0 2.6.9 3 2.6"/></svg>仅谁不可见</span>' : ''))}</div>${post.text ? `<div class="fd-tx">${moAtHtml(post.text)}</div>` : ''}${songCardHtml(post.song)}${moImgs(post.imgs).replace(/mo-imgs/g, 'fd-imgs').replace(/class="fd-imgs/,'class="fd-imgs')}<div class="fd-tm">${moTime(post.t)}</div><span class="fd-opwrap"><span class="fd-op" data-fdop="${post.id}">··</span><span class="fd-pop" data-fdpop="${post.id}"><button data-fd="like" class="${post.liked ? 'liked' : ''}"><svg viewBox="0 0 24 24" fill="${post.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${post.liked ? '取消赞' : '赞'}</button><button data-fd="cmt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 12.2c0 3.6-3.6 6.5-8 6.5-1 0-2-.15-2.9-.43L5 20l1.1-3.3C4.8 15.5 4 13.95 4 12.2 4 8.6 7.6 5.7 12 5.7s8 2.9 8 6.5Z"/></svg>评论</button>${post.mine ? `<button data-fd="priv">${post.priv ? '公开' : '私密'}</button>` : ''}${(post.imgs && post.imgs.length) ? '<button data-fd="clr">清图</button>' : ''}<button data-fd="del" aria-label="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px"><path d="M4.8 7h14.4"/><path d="M9.6 7V5.4h4.8V7"/><path d="M6.6 7l.9 11.1h9l.9-11.1"/><path d="M10 10.2v5.4M14 10.2v5.4"/></svg></button></span></span>
       ${likers.length ? `<div class="fd-likes">♡ ${esc(likers.join('、'))}</div>` : ''}
       ${cm ? `<div class="fd-cmts">${cm}</div>` : ''}</div></div>`;
   }).join('')}</div></div>`).join('') : '');
@@ -15585,9 +15585,9 @@ function moImgs(imgs) {
   return `<div class="mo-imgs ${cls}">` + a.map(u => {
     if (u && typeof u === 'object') {
       if (u.v) return `<video class="mo-v" data-mid="${u.v}" controls playsinline preload="metadata" muted></video>`;
-      return `<img src="${animUrl(u.src || '')}" alt="">`;
+      return `<img src="${animUrl(mediaSrc(u.src || ''))}" alt="">`;
     }
-    return `<img src="${animUrl(u)}" alt="">`;
+    return `<img src="${animUrl(mediaSrc(u))}" alt="">`;
   }).join('') + `</div>`;
 }
 function moUsedTextMap() {
@@ -15820,9 +15820,9 @@ function openPostComposer(priv) {
               await mediaPut(mid, f);
               outs.push({ v: mid });
             } else if (/gif/i.test(f.type || '')) {
-              outs.push({ src: await readAsDataURL(f), gif: 1 });
+              outs.push({ src: await storeMedia(await readAsDataURL(f)), gif: 1 });
             } else {
-              outs.push({ src: await compressImage(f, 1000, 'image/jpeg', 0.85) });
+              outs.push({ src: await storeMedia(await compressImage(f, 1200, 'image/jpeg', 0.9)) });
             }
           } catch (e) {}
         }
@@ -16034,10 +16034,6 @@ $('#fdBody').addEventListener('click', e => {
       p.vis = { type: toPub ? 'all' : 'priv', ids: [] };
       save(); try { saveNow(); } catch (e) {} renderFeed(); renderMoments(); syncMomViews();
       toast(toPub ? '已设为公开' : '已设为私密');
-      return;
-    } else if (fd.dataset.fd === 'addimg') {
-      $$('#fdBody .fd-pop.on').forEach(x => x.classList.remove('on'));
-      openMoPhotoPick(p);
       return;
     } else if (fd.dataset.fd === 'clr') {
       $$('#fdBody .fd-pop.on').forEach(x => x.classList.remove('on'));
@@ -18527,7 +18523,10 @@ async function kvAllKeys() {
   } catch (e) { return []; }
 }
 /* 老版本把朋友圈大图抹成空串：从浏览器数据库里找回没人引用的图片，重新挂回空白位置 */
-async function repairLostMedia() {
+async function repairLostMedia() {  /* 已停用：不再自动猜图，避免把别的照片塞进来 */
+  return 0;
+}
+async function repairLostMediaOld() {
   try {
     const blanks = [];
     const badRefs = [];
@@ -20481,7 +20480,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233f';
+window.__BUILD = '1233g';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -20646,7 +20645,7 @@ function shellTone() {
 }
 try { shellTone(); setInterval(shellTone, 800); } catch (e) {}
 
-try { setTimeout(function(){ try { slimifyMedia().then(function(){ try { return repairLostMedia(); } catch (e) {} }).then(function(){ try { preloadMedia(); } catch (e) {} }); } catch (e) {} }, 700); } catch (e) {}
+try { setTimeout(function(){ try { slimifyMedia().then(function(){ try { preloadMedia(); } catch (e) {} }); } catch (e) {} }, 700); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
   window.addEventListener('resize', function(){ alignChatLayout(); });
