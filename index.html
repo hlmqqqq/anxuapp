@@ -2871,7 +2871,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233p</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233q</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -6297,7 +6297,7 @@ function maybePeerShot() {   /* 他偶尔截屏聊天记录：全随机，不给
                 state.moments = state.moments || [];
                 let stxt = '';
           if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool()); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
-          state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId() });
+          moAdd({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId() });
                 save();
                 if ($('#feed').classList.contains('open')) renderFeed();
                 try { renderMoments(); } catch (e) {}
@@ -12880,7 +12880,7 @@ function calMomPost(ev, key, opt) {
     const text = '@' + me + ' ' + body + (tail ? ' ' + tail : '');
     state.moments = state.moments || [];
     if ((state.moments || []).some(p => p.momEvent === mk)) return;
-    const post = { id: uid(), mine: false, text: text, imgs: [], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId(), momEvent: mk };
+    const post = { id: uid(), mine: false, text: text, imgs: [], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId(), momEvent: mk, occ: 1 };
     state.moments.push(post);
     c.sent.push(mk); if (c.sent.length > 400) c.sent = c.sent.slice(-300);
     state.moUnread = true; save();
@@ -15360,7 +15360,7 @@ function refreshFeed() {
     const left = lines.filter(t => !used[t]);
     const pool2 = left.length ? left : lines;
     const line = pool2[rndInt(0, pool2.length - 1)];
-    state.moments.push({ id: uid(), mine: false, text: moAtMe(line), t: Date.now(), liked: false, comments: [], own: activeContactId() });
+    moAdd({ id: uid(), mine: false, text: moAtMe(line), t: Date.now(), liked: false, comments: [], own: activeContactId() });
     try { save(); } catch (e) {}
   }
   try { renderFeed(); } catch (e) {}
@@ -15390,7 +15390,7 @@ function autoChatShotPost(storeOnly) {
     try { shotMark(); } catch (e) {}
     state.moments = state.moments || [];
     if (shotDup(shotMsgsNow(), activeContactId())) { try { save(); } catch (e) {} return true; }
-    state.moments.push({ id: uid(), mine: false, text: '', imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId(), shot: 1, shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
+    moAdd({ id: uid(), mine: false, text: '', imgs: [shot], t: Date.now(), liked: false, peerLiked: false, comments: [], pin: false, own: activeContactId(), shot: 1, shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig() });
     try { save(); } catch (e) {}
     try { if (typeof syncMomViews === 'function') syncMomViews(); } catch (e) {}
     const fsec = document.getElementById('feed');
@@ -15414,6 +15414,16 @@ function moPostToday() {
   } catch (e) { return 0; }
 }
 function moCapLeft() { return Math.max(0, 5 - moPostToday()); }
+/* 所有「不是我自己发」的朋友圈统一走这里：当天满 5 条就不再进（生日/纪念日/过年这类节日帖不受限） */
+function moAdd(p) {
+  try {
+    if (!p) return false;
+    if (!p.mine && !p.occ && moCapLeft() <= 0) return false;
+    state.moments = state.moments || [];
+    state.moments.push(p);
+    return true;
+  } catch (e) { return false; }
+}
 /* 他自己也会给自己某条朋友圈置顶（可以同时置顶好几条，不会顶掉别的） */
 function peerPinMomentSelf() {
   try {
@@ -15461,7 +15471,7 @@ function autoMomTickRandom() {
       if (!ok) {
         state.moments = state.moments || [];
         const fbImgs = pickMomMedia(activeContactId());
-        state.moments.push({ id: uid(), mine: false, text: (fbImgs.length && Math.random() < 0.5) ? '' : moAtMe(otherMomentLine()), imgs: fbImgs, t: Date.now(), liked: false, peerLiked: false, comments: [], own: activeContactId() });
+        moAdd({ id: uid(), mine: false, text: (fbImgs.length && Math.random() < 0.5) ? '' : moAtMe(otherMomentLine()), imgs: fbImgs, t: Date.now(), liked: false, peerLiked: false, comments: [], own: activeContactId() });
         try { save(); } catch (e) {}
         ok = true;
       }
@@ -15901,7 +15911,7 @@ function peerPostMoment(manual, photo) {
           state.moments = state.moments || [];
           let stxt = '';
           if (Math.random() < 0.5) { try { const c1 = moPickCard(moPickPool()); if (c1) { stxt = c1.text || ''; c1.uses = (c1.uses || 0) + 1; } } catch (e) {} }
-          if (!shotDup(shotMsgsNow(), activeContactId())) state.moments.push({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig(), liked: false, peerLiked: false, comments: [], pin: false });
+          if (!shotDup(shotMsgsNow(), activeContactId())) moAdd({ id: uid(), mine: false, text: stxt, imgs: [shot], t: Date.now(), shotT: __shotAt, shotMsgs: shotMsgsNow(), shotCid: activeContactId(), shotSig: shotSig(), liked: false, peerLiked: false, comments: [], pin: false });
           save(); try { syncMomViews(); } catch (e) {}
         });
       } catch (e) {}
@@ -15929,7 +15939,7 @@ function peerPostMoment(manual, photo) {
     const post = { id: uid(), mine: false, text: moAtMe(tx), imgs: [], t: tAt, liked: false, peerLiked: false, comments: [], pin: Math.random() < 0.3, own: activeContactId() };
     if (pi === 0) { post.imgs = imgs; if (!imgs.length && Math.random() < 0.2) post.song = moRandomSong(); }
     else { post.imgs = []; }
-    state.moments.push(post);
+    if (!moAdd(post)) break;
     tAt += rndInt(2000, 9000);
   }
   state.moUnread = true; save();
@@ -20726,7 +20736,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233p';
+window.__BUILD = '1233q';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
