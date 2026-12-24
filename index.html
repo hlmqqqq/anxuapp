@@ -2887,7 +2887,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u35</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u36</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -12292,8 +12292,8 @@ function setDyOpenBtn(aid) {
       const acts = document.querySelector('#chatPlay .cplay-acts');
       if (!acts) return;
       b = document.createElement('button');
-      b.id = 'cplayDy'; b.className = 'dybtn'; b.textContent = '复制抖音链接';
-      b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); copyDyLink(b.dataset.aid || ''); });
+      b.id = 'cplayDy'; b.className = 'dybtn'; b.textContent = '去抖音看';
+      b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); dyCopyAndOpen(b.dataset.aid || ''); });
       /* 长按：复制这条视频的抖音链接，去抖音里粘贴就能打开 */
       b.addEventListener('contextmenu', (e) => { e.preventDefault(); copyDyLink(b.dataset.aid || ''); });
       let lp = 0;
@@ -12320,6 +12320,21 @@ function copyDyLink(aid) {
       document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done();
     } catch (e) {}
   }
+}
+/* 点「去抖音看」：先把链接复制好，再打开抖音的视频网页页（网页是合法地址，容器不会报 -1002）；
+   网页页里抖音自己的「打开抖音」按钮或直接播放都能接上，用户切到 App 粘贴也能打开 */
+function dyCopyAndOpen(aid) {
+  const id = String(aid || '').trim(); if (!id) return;
+  copyDyLink(id);
+  const url = 'https://www.douyin.com/video/' + id;
+  setTimeout(function () {
+    let w = null;
+    try { w = window.open(url, '_blank'); } catch (e) {}
+    if (!w) { try { location.href = url; } catch (e) {} }
+    setTimeout(function () {
+      try { toast('链接已复制；抖音页里点「打开抖音」，或切到抖音粘贴这条链接'); } catch (e) {}
+    }, 900);
+  }, 260);
 }
 /* 唤起抖音：用隐藏 iframe 触发 scheme，这样当前页不会被 WebView 当成网址去加载（那就会 -1002） */
 function openDouyinApp(aid) {
@@ -21356,7 +21371,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u35';
+window.__BUILD = '1233u36';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
