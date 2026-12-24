@@ -1382,7 +1382,7 @@ body.ep-open #btnSend{display:none!important}
 #cashPage .wl-top{border-bottom:none}
 #cashPage .mo-back{color:var(--ink);background:var(--surface2)}
 .cp-body{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:34px}
-.cp-ic{width:60px;height:60px;border-radius:50%;background:#F2B705;color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.csh-ic{width:60px;height:60px;border-radius:50%;background:#F2B705;color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
 .cp-t1{margin-top:20px;font-size:.98rem;color:var(--ink2)}
 .cp-amt{margin-top:8px;font-size:2.5rem;font-weight:600;letter-spacing:.02em;line-height:1.15;color:var(--ink);background:none;border:0}
 .cp-amt .c{font-size:1.7rem;font-weight:500;margin-right:4px}
@@ -2874,7 +2874,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233s</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233t</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4066,7 +4066,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
   <section id="cashPage">
     <header class="wl-top"><button class="mo-back" id="cshBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>&nbsp;</h2><button class="wl-link" id="cshBill" data-shbill="1">零钱明细</button></header>
     <div class="cp-body">
-      <div class="cp-ic">¥</div>
+      <div class="csh-ic">¥</div>
       <div class="cp-t1">我的零钱</div>
       <button class="cp-amt" id="cpAmtBtn"><span class="c">¥</span><span id="cpAmt">0.00</span></button>
       <button class="cp-lqt" id="cpLqt">转入零钱通，能赚又能花 ›</button>
@@ -20746,7 +20746,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233s';
+window.__BUILD = '1233t';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
