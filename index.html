@@ -508,6 +508,14 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .cplay-stage .cp-dyframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;transform-origin:50% 50%;transition:transform .25s ease}
 /* 抖音官方播放器自己会留边：全屏时把整页放大 1.5 倍并居中裁切，视频就铺满舞台 */
 .cplay.big.dyfill .cplay-stage .cp-dyframe{transform:scale(1.28)}
+/* 抖音官方播放器自带网页的顶部 logo 和底部「去抖音查看更多」横幅，用两条遮罩把它们盖掉，画面就像 App 里那样沉浸 */
+.cplay-stage .cp-cut{position:absolute;left:0;right:0;pointer-events:none;z-index:5}
+.cplay-stage .cp-cut.t{top:0;height:54px;background:linear-gradient(#000 8%,rgba(0,0,0,.8) 55%,transparent)}
+.cplay-stage .cp-cut.b{bottom:0;height:112px;background:linear-gradient(transparent 2%,rgba(0,0,0,.9) 34%,#000 70%)}
+/* 有直链的视频直接铺满整屏，不带任何网页壳 */
+.cplay-stage .cp-vid.cp-full{width:100%;height:100%;object-fit:cover;background:#000}
+#app-chat .mvid-dur{position:absolute;right:7px;bottom:7px;font-size:.6rem;color:#fff;background:rgba(0,0,0,.55);border-radius:5px;padding:1px 5px;line-height:1.5}
+#app-chat .mvidbox:has(.mvid-dur) .mvidcap{padding-right:52px}
 .mvidph{width:100%;height:100%;min-height:150px;background:#1b1b1d;color:#8a8a8f;display:flex;align-items:center;justify-content:center;font-size:13px}
 .cp-gallery{position:relative;width:100%;height:100%;display:grid;place-items:center;background:#000}
 .cp-gallery img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .4s}
@@ -677,7 +685,9 @@ body.ep-open #btnSend{display:none!important}
 #app-chat .bubble.img,#app-chat .msg.me .bubble.img,#app-chat .msg .bubble.img{padding:0;background:transparent;border:0;box-shadow:none;border-radius:8px;overflow:hidden;line-height:0;max-width:120px}
 #app-chat .bubble.img::before,#app-chat .msg.me .bubble.img::before{display:none}
 #app-chat .bubble.img .mvid{display:block;width:168px;height:224px;object-fit:cover;border-radius:12px;background:#000}
-#app-chat .mvidbox{position:relative;display:block;width:168px;line-height:0;border-radius:12px;overflow:hidden;background:#0B0D10;cursor:pointer}
+#app-chat .mvidbox{position:relative;display:block;width:168px;height:224px;line-height:0;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#242A33,#0C0F13 60%,#05070A);cursor:pointer}
+#app-chat .mvidbox .mvid{display:block;width:168px;height:224px;object-fit:cover;border-radius:12px;background:#0B0D10}
+#app-chat .mvidbox .mvidph{width:168px;height:224px;min-height:0}
 #app-chat .mvidbox .mvidph{width:168px;height:224px;min-height:0;background:linear-gradient(160deg,#242A33,#0C0F13 60%,#05070A);color:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:0}
 #app-chat .mvid-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.42);border:1.5px solid rgba(255,255,255,.75);color:#fff;font-size:.92rem;line-height:39px;text-align:center;pointer-events:none;backdrop-filter:blur(2px)}
 #app-chat .mvid-tags{position:absolute;left:7px;top:7px;display:flex;align-items:center;gap:4px;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.5);color:#fff;font-size:.58rem;line-height:1.5;letter-spacing:.02em;pointer-events:none}
@@ -2890,7 +2900,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u43</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u45</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5531,11 +5541,13 @@ function msgHTML(m) {
   } else if (m.vid || m.vsrc || m.dyid) {
     const _vsrc = m.vsrc || mediaSrc(m.vid);
     outerRef = m.vsrc ? ' referrerpolicy="no-referrer"' : '';
+    const _cover = m.cover || m.vcover || '';
     const _box = _vsrc
       ? `<video class="mvid" src="${esc(_vsrc)}"${outerRef} playsinline webkit-playsinline muted preload="none"></video>`
-      : `<div class="mvidph"></div>`;
+      : (_cover ? `<img class="mvid" src="${esc(_cover)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : `<div class="mvidph"></div>`);
     const _plat = (m.plat === 'bili') ? 'B站' : (m.plat === 'xhs') ? '小红书' : '抖音';
-    inner = `<div class="mvidbox" data-vidplay="${m.id}">${_box}<span class="mvid-tags"><i></i>${_plat}</span><span class="mvid-play">▶</span>${(m.vtitle || m.text) ? `<span class="mvidcap">${esc(m.vtitle || m.text)}</span>` : ''}</div>`;
+    const _dur = m.dur ? `<span class="mvid-dur">${fmtDur(m.dur)}</span>` : '';
+    inner = `<div class="mvidbox" data-vidplay="${m.id}">${_box}<span class="mvid-tags"><i></i>${_plat}</span><span class="mvid-play">▶</span>${_dur}${(m.vtitle || m.text) ? `<span class="mvidcap">${esc(m.vtitle || m.text)}</span>` : ''}</div>`;
   } else if (m.img) {
     inner = `<img class="mimg${m.live ? ' live' : ''}" src="${animUrl(mediaSrc(m.img))}" alt="">${m.live ? '<span class="live-tag">动态</span>' : ''}`;
   } else {
@@ -12104,20 +12116,11 @@ const SHARE_POOL = [
   { plat: 'xhs', title: '秋天的第一杯热红酒，配方给你', url: 'https://www.xiaohongshu.com/explore/6702b3c4000000001a02d4b2' },
   { plat: 'xhs', title: '在海边住了一晚，窗户正对日出', url: 'https://www.xiaohongshu.com/explore/6688c0d5000000001f01a3c3' },
   { plat: 'xhs', title: '通勤穿搭：一件白衬衫的七种穿法', url: 'https://www.xiaohongshu.com/explore/66b7e9f1000000001d03b5a4' },
-  { plat: 'dy', title: '小猫味都要溢出屏幕啦', url: 'https://www.iesdouyin.com/share/video/7719444636296621915', dyv: 'v0d00fg10000dcgfjcnog65lms4nt98g' },
-  { plat: 'dy', title: '还好我的猫在家，橘猫的迷惑行为', url: 'https://www.iesdouyin.com/share/video/7718018600305729194', dyv: 'v0200fg10000dcdugcvog65hh3ntl29g' },
-  { plat: 'dy', title: '散步是世界上第二浪漫的事', url: 'https://www.iesdouyin.com/share/video/7720922514544755195', dyv: 'v2700fgi0000dcj3k1nog65mjbj00oog' },
-  { plat: 'dy', title: '上海延庆路 · 六百米星星灯', url: 'https://www.iesdouyin.com/share/video/7721037901052737946', dyv: 'v2800fgi0000dcja58fog65i6fn7m6d0' },
-  { plat: 'dy', title: '金毛护食，这该不该打', url: 'https://www.iesdouyin.com/share/video/7721776052695149690', dyv: 'v1e00fgi0000dckk40vog65rffibmoag' },
-  { plat: 'dy', title: '人生梅果巧克力巴斯克九重奏', url: 'https://www.iesdouyin.com/share/video/7721300267636156770', dyv: 'v0300fg10000dcjp1kfog65sv3p0kdf0' },
-  { plat: 'dy', title: '黄霄雲《北京欢迎你》现场', url: 'https://www.iesdouyin.com/share/video/7718433903082983379', dyv: 'v0200fg10000dcem1ifog65vdihkihj0' },
-  { plat: 'dy', title: '林志炫《单身情歌》现场版', url: 'https://www.iesdouyin.com/share/video/7719865599995857274', dyv: 'v1e00fgi0000dch7g8vog65supd0oc10' },
-  { plat: 'dy', title: '人类幼崽的迷惑行为大赏', url: 'https://www.iesdouyin.com/share/video/7718963099239337231', dyv: 'v0d00fg10000dcfk85vog65ihebhcbt0' },
-  { plat: 'dy', title: '人间仙境的山谷溪流', url: 'https://www.iesdouyin.com/share/video/7683538577129377704', dyv: 'v0d00fg10000dagmi3fog65mgapbfepg' },
-  { plat: 'dy', title: '秋天的英国，像走进油画里', url: 'https://www.iesdouyin.com/share/video/7686171300692032171', dyv: 'v0d00fg10000dalc6n7og65qo64dktk0' },
-  { plat: 'dy', title: '在这里，沉默都是自由的', url: 'https://www.iesdouyin.com/share/video/7672755138292892025', dyv: 'v2800fgi0000d9thjjnog65rtsp2v52g' },
-  { plat: 'dy', title: '被大自然治愈的瞬间', url: 'https://www.iesdouyin.com/share/video/7687967094943899273', dyv: 'v0300fg10000daoi95vog65glnrj1qv0' },
-  { plat: 'dy', title: '瑞士，两百年没有战争的古朴生活', url: 'https://www.iesdouyin.com/share/video/7611870480521778121', dyv: 'v0200fg10000d6hcn5vog65va5o5ritg' },
+  { plat: 'dy', title: '人间仙境的山谷溪流', url: 'https://www.iesdouyin.com/share/video/7683538577129377704', dyv: 'v0d00fg10000dagmi3fog65mgapbfepg', cover: 'https://p26-sign.douyinpic.com/tos-cn-i-0813c001/okVQFXG0QAt4EYDBI9ACZBAeA7Lzzae7NAfGMI~tplv-dy-resize-walign-adapt-aq:540:q75.webp?lk3s=138a59ce&x-expires=1799344800&x-signature=AzZ4NDSRSAwOoyDJloUHCPwsabI%3D&from=327834062&s=PackSourceEnum_DOUYIN_REFLOW&se=false&sc=cover&biz_tag=aweme_video&l=021798137946503fdbddc0c00031d30235a63fa2a0000debf0578' },
+  { plat: 'dy', title: '秋天的英国，像走进油画里', url: 'https://www.iesdouyin.com/share/video/7686171300692032171', dyv: 'v0d00fg10000dalc6n7og65qo64dktk0', cover: 'https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813c001/oYAt1Taf9qEsCNAyC6DqIQFsABIqgA7EfPxAIA~tplv-dy-resize-walign-adapt-aq:540:q75.webp?lk3s=138a59ce&x-expires=1799344800&x-signature=8tjHdl5A2Ltocq5tHCzjyn6yZII%3D&from=327834062&s=PackSourceEnum_DOUYIN_REFLOW&se=false&sc=cover&biz_tag=aweme_video&l=021798137948256fdbddc0c00010726ff260000000001eb1ee070' },
+  { plat: 'dy', title: '在这里，沉默都是自由的', url: 'https://www.iesdouyin.com/share/video/7672755138292892025', dyv: 'v2800fgi0000d9thjjnog65rtsp2v52g', cover: 'https://p9-sign.douyinpic.com/tos-cn-p-0015c000-ce/owLOi43U9A6fJKdGIvMjp7GDQQ7eQiifBvKgIG~tplv-dy-resize-walign-adapt-aq:540:q75.webp?lk3s=138a59ce&x-expires=1799344800&x-signature=f%2BmlGvED%2BK8pF3MKmVNPDNkVbAI%3D&from=327834062&s=PackSourceEnum_DOUYIN_REFLOW&se=false&sc=cover&biz_tag=aweme_video&l=021798137943190fdbddc0900031904185a30efba0000257ecef2' },
+  { plat: 'dy', title: '被大自然治愈的瞬间', url: 'https://www.iesdouyin.com/share/video/7687967094943899273', dyv: 'v0300fg10000daoi95vog65glnrj1qv0', cover: 'https://p26-sign.douyinpic.com/tos-cn-p-0015/oEGCYveA2k5G9tCwCMh7VvekB1BLxJIVAEeIhW~tplv-dy-resize-walign-adapt-aq:720:q75.webp?lk3s=138a59ce&x-expires=1799344800&x-signature=L2hnECDpM9J7TMChGHzj9EeltUY%3D&from=327834062&s=PackSourceEnum_DOUYIN_REFLOW&se=false&sc=cover&biz_tag=aweme_video&l=021798137949967fdbddc090003073eff3300000000000bd8ebe7' },
+  { plat: 'dy', title: '瑞士，两百年没有战争的古朴生活', url: 'https://www.iesdouyin.com/share/video/7611870480521778121', dyv: 'v0200fg10000d6hcn5vog65va5o5ritg', cover: 'https://p5-ex-gddgtc-sign.douyinpic.com/tos-cn-i-0813/ocaivAAp9EIalBgF7IiqLiCAIPy5A3rgLQxrA~tplv-dy-resize-walign-adapt-aq:540:q75.webp?lk3s=138a59ce&x-expires=1799344800&x-signature=67dtv0wCWKJGl2rZ1sOK%2FD7h%2FmY%3D&from=327834062&s=PackSourceEnum_DOUYIN_REFLOW&se=false&sc=cover&biz_tag=aweme_video&l=021798137939790fdbddc0900030638155a30efba0000bc4be3e0' },
   { plat: 'bili', title: '中国 4K 超清风光 · 钢琴曲', url: 'https://www.bilibili.com/video/BV18s94BbE9y', bvid: 'BV18s94BbE9y' },
   { plat: 'bili', title: '疗愈心灵 · 流水声与 4K 风景', url: 'https://www.bilibili.com/video/BV1G2PDzZEpL', bvid: 'BV1G2PDzZEpL' },
   { plat: 'bili', title: '8K 爱尔兰 · 纯净自然', url: 'https://www.bilibili.com/video/BV12SDjBDEJL', bvid: 'BV12SDjBDEJL' },
@@ -12137,17 +12140,39 @@ const SHARE_POOL = [
   { plat: 'bili', title: '一觉醒来，纸片人老公长出血肉', url: 'https://www.bilibili.com/video/BV1b9USzFEVf', bvid: 'BV1b9USzFEVf' },
   { plat: 'bili', title: '一个普通女生和李泽言在一起的四年', url: 'https://www.bilibili.com/video/BV1vG411Z7xs', bvid: 'BV1vG411Z7xs' },
   { plat: 'bili', title: '光启女帝传 · 手书', url: 'https://www.bilibili.com/video/BV1TL4y1573k', bvid: 'BV1TL4y1573k' },
-  { plat: 'dy', title: '等摄政王娶我，等了三年终于等到了 · 秦彻大婚', url: 'https://www.iesdouyin.com/share/video/7722523611583722387' },
-  { plat: 'dy', title: '只与祁煜长相厮守，从心动到白头', url: 'https://www.iesdouyin.com/share/video/7722476638650534387' },
-  { plat: 'dy', title: '背新娘掀盖头 · 夏以昼', url: 'https://www.iesdouyin.com/share/video/7722498913852716495' },
-  { plat: 'dy', title: '世间万物红尘，我只与你共沉沦 · 秦彻古风', url: 'https://www.iesdouyin.com/share/video/7603215753181643763' },
-  { plat: 'dy', title: '看到这张帅脸根本生气不起来 · 沈星回', url: 'https://www.iesdouyin.com/share/video/7694202893675102899' },
-  { plat: 'dy', title: '多坑妹多开清日活，就是爽', url: 'https://www.iesdouyin.com/share/video/7678452747247906217' },
-  { plat: 'dy', title: '一分钟速通死宅的一天', url: 'https://www.iesdouyin.com/share/video/7626351967782503345' },
-  { plat: 'dy', title: '把永远缩写进你双眼，为每一次对视心动', url: 'https://www.iesdouyin.com/share/video/7689776135181307343' },
-  { plat: 'dy', title: '解锁成就：赛罗女友视角', url: 'https://www.iesdouyin.com/share/video/7688212904592024241' },
-  { plat: 'dy', title: '原来和王嘉尔谈恋爱是这种感觉 · 女友视角', url: 'https://www.iesdouyin.com/share/video/7576326365932355057' }
-];
+  { plat: 'dy', title: '世间万物红尘，我只与你共沉沦 · 秦彻古风', url: 'https://www.iesdouyin.com/share/video/7603215753181643763', dyv: 'v0d00fg10000d620od7og65m16j864b0', cover: 'https://p26-sign.douyinpic.com/tos-cn-p-0015/oQHBBCpaygABR4ypMvDhEeLSYAIYJCGeTQo7fL~tplv-dy-resize-walign-adapt-aq:720:q75.webp?lk3s=138a59ce&x-expires=1799344800&x-signature=NfVEPVaF3RbEtlxwQTUEeqzu42U%3D&from=327834062&s=PackSourceEnum_DOUYIN_REFLOW&se=false&sc=cover&biz_tag=aweme_video&l=021798137938077fdbddc090000163c2f5a30efba00001ab11f91' },
+  { plat: 'dy', title: '多坑妹多开清日活，就是爽', url: 'https://www.iesdouyin.com/share/video/7678452747247906217', dyv: 'v1e00fgi0000da7lf2nog65lhdti4bog', cover: 'https://p26-sign.douyinpic.com/tos-cn-p-0015c000-ce/oQvPiXaLjih1PMXDS9ui3SWAyiJAoBBiIExOs~tplv-dy-resize-walign-adapt-aq:720:q75.webp?lk3s=138a59ce&x-expires=1799344800&x-signature=mOdibogXx0y%2BF4PYOLF%2F4s%2F4UIA%3D&from=327834062&s=PackSourceEnum_DOUYIN_REFLOW&se=false&sc=cover&biz_tag=aweme_video&l=021798137944878fdbddc0c00010136ff270000000000872a8348' },
+  { plat: 'dy', title: '一分钟速通死宅的一天', url: 'https://www.iesdouyin.com/share/video/7626351967782503345', dyv: 'v1e00fgi0000d7b3sl7og65v6quar80g', cover: 'https://p26-sign.douyinpic.com/tos-cn-p-0015c000-ce/oYNtT3DUEFA5IKC1BDEeyPAiEfjqf9yWprr7wo~tplv-dy-resize-walign-adapt-aq:540:q75.webp?lk3s=138a59ce&x-expires=1799344800&x-signature=3vMhmOXJ5oomTPVfV9ZleUXIRBU%3D&from=327834062&s=PackSourceEnum_DOUYIN_REFLOW&se=false&sc=cover&biz_tag=aweme_video&l=021798137941565fdbddc0c00031d30235a63fa2a0000de75a7d1' },
+  { plat: 'dy', title: '原来和王嘉尔谈恋爱是这种感觉 · 女友视角', url: 'https://www.iesdouyin.com/share/video/7576326365932355057', dyv: 'v2800fgi0000d4i85kfog65tu3hhntr0', cover: 'https://p26-sign.douyinpic.com/tos-cn-i-0813c000-ce/oUA9CQfjDQBXIJilAQFAQ87fiFfzSAJIEygwBS~tplv-dy-resize-walign-adapt-aq:540:q75.webp?lk3s=138a59ce&x-expires=1799344800&x-signature=teB8PSvrJuchiCIGwZToIe3sItQ%3D&from=327834062&s=PackSourceEnum_DOUYIN_REFLOW&se=false&sc=cover&biz_tag=aweme_video&l=021798137936234fdbddc0c00030440ff1a000000000026d4c45a' },
+
+  { plat: 'bili', title: '光夜与深空与叠纸瓜田与国产3D乙游的未来之纯闲聊唠嗑', url: 'https://www.bilibili.com/video/BV1QAUmzxEH9', bvid: 'BV1QAUmzxEH9' },
+  { plat: 'bili', title: '突然端出来五个3D嘛？！', url: 'https://www.bilibili.com/video/BV16WUizVE9p', bvid: 'BV16WUizVE9p' },
+  { plat: 'bili', title: '光与夜之恋-百魅戏梦录-夜赴-查理苏2（2026.11.8-11.19）', url: 'https://www.bilibili.com/video/BV19AUSzPEh7', bvid: 'BV19AUSzPEh7' },
+  { plat: 'bili', title: '夏以昼 | 绕金枝Ep03 怪物之家xDown4U', url: 'https://www.bilibili.com/video/BV1BaULzjEXr', bvid: 'BV1BaULzjEXr' },
+  { plat: 'bili', title: '00后不上班退休养猫 | 带你体验居家养宠的第一视角', url: 'https://www.bilibili.com/video/BV1BVUUzBEP5', bvid: 'BV1BVUUzBEP5' },
+  { plat: 'bili', title: '小猫身体的神奇小开关。', url: 'https://www.bilibili.com/video/BV17ZSsz5EdC', bvid: 'BV17ZSsz5EdC' },
+  { plat: 'bili', title: '如果还能再见小时候的那只猫……', url: 'https://www.bilibili.com/video/BV19SSxzBEt9', bvid: 'BV19SSxzBEt9' },
+  { plat: 'bili', title: '人，今天没出门，猫陪我玩了一会儿', url: 'https://www.bilibili.com/video/BV1bvUDzwEUS', bvid: 'BV1bvUDzwEUS' },
+  { plat: 'bili', title: '沉浸式养狗Vlog！广东不下雪但我小狗的狗生不能只体验三个季节！！', url: 'https://www.bilibili.com/video/BV1RuStzCEzk', bvid: 'BV1RuStzCEzk' },
+  { plat: 'bili', title: 'TTT 楼上逼我送走金毛，狗一走怪声却来了(6)', url: 'https://www.bilibili.com/video/BV1MBUDzFEJc', bvid: 'BV1MBUDzFEJc' },
+  { plat: 'bili', title: 'TTT 楼上逼我送走金毛，狗一走怪声却来了(6)', url: 'https://www.bilibili.com/video/BV1TBUDzFEQv', bvid: 'BV1TBUDzFEQv' },
+  { plat: 'bili', title: '（可爱系列来更新啦）白色马尔济斯幼犬小白和浅金色金毛幼犬小鸡毛，两只小狗崽的日常生活喜剧。搞笑日常与用户互动。不会说话的小狗们用口齿不清的奶音斗嘴，用笨拙的小短', url: 'https://www.bilibili.com/video/BV13bCQz4EDk', bvid: 'BV13bCQz4EDk' },
+  { plat: 'bili', title: '盘点深圳27年10家必吃的宝藏餐厅，年终总结，每一家都是街坊认证好店', url: 'https://www.bilibili.com/video/BV1UHStzvECC', bvid: 'BV1UHStzvECC' },
+  { plat: 'bili', title: '在广东阳江江城区吃本地人私藏老牌白切鸡，好吃到彻底沦陷！把鸡有鸡味发挥到极致了#广东美食#阳江美食#白切鸡', url: 'https://www.bilibili.com/video/BV1NWUQzbE6q', bvid: 'BV1NWUQzbE6q' },
+  { plat: 'bili', title: '沈阳一个美食探店博主开了个炸串店，我去蹭饭没花钱，我俩是哥们', url: 'https://www.bilibili.com/video/BV1F2SnzKEom', bvid: 'BV1F2SnzKEom' },
+  { plat: 'bili', title: '根本没有这样的餐厅', url: 'https://www.bilibili.com/video/BV1bdSWzdEcR', bvid: 'BV1bdSWzdEcR' },
+  { plat: 'bili', title: '一人一首神级现场系列、最炸裂最巅峰现场195首、万人演唱会合唱现场', url: 'https://www.bilibili.com/video/BV1PPYk6jEQr', bvid: 'BV1PPYk6jEQr' },
+  { plat: 'bili', title: '恍惚与向往', url: 'https://www.bilibili.com/video/BV11CSsz9EUN', bvid: 'BV11CSsz9EUN' },
+  { plat: 'bili', title: 'BESTie 烧酒 Live：边喝边唱的深夜现场', url: 'https://www.bilibili.com/video/BV1LnUDzrE67', bvid: 'BV1LnUDzrE67' },
+  { plat: 'bili', title: '大前辈BoA重回年末舞台超级炸场！BoA《INTRO+Crazier+BETTER》SBS歌谣大战年末舞台！', url: 'https://www.bilibili.com/video/BV1SVSxzAEoU', bvid: 'BV1SVSxzAEoU' },
+  { plat: 'bili', title: '一米三袖珍小情侣的日常生活', url: 'https://www.bilibili.com/video/BV1EnS4z7EvP', bvid: 'BV1EnS4z7EvP' },
+  { plat: 'bili', title: '第1502期 你的异地恋女友日常报备：头疼脖子疼+煎饼果子+今天滑雪胆子小老摔跤+冰糖葫芦居酒屋+按摩艾灸', url: 'https://www.bilibili.com/video/BV1AeUyzBEqv', bvid: 'BV1AeUyzBEqv' },
+  { plat: 'bili', title: '情侣VLOG｜周末做什么？「逛超市、做饭、晒被子、收拾家里」', url: 'https://www.bilibili.com/video/BV1wDUXzfEEg', bvid: 'BV1wDUXzfEEg' },
+  { plat: 'bili', title: '第12集｜很喜欢，比你想的还要喜欢', url: 'https://www.bilibili.com/video/BV1FdSsz1Ekb', bvid: 'BV1FdSsz1Ekb' },
+  { plat: 'bili', title: '谁看完大婚直播能不哭我请问呢？？！！！！', url: 'https://www.bilibili.com/video/BV1z5SszCEUQ', bvid: 'BV1z5SszCEUQ' },
+  { plat: 'bili', title: '【恋与深空reaction】初次看古婚卡pv，你们的大婚…好幸福！', url: 'https://www.bilibili.com/video/BV1zeUQzDEP5', bvid: 'BV1zeUQzDEP5' },
+  { plat: 'bili', title: '进来结婚！！十里红妆，明媒正娶！！', url: 'https://www.bilibili.com/video/BV1HGUXzREAD', bvid: 'BV1HGUXzREAD' },
+  { plat: 'bili', title: '“佳偶天成！”藏在深空大婚里的中式浪漫也太戳人了！', url: 'https://www.bilibili.com/video/BV1osS4zyEJq', bvid: 'BV1osS4zyEJq' },];
 /* 每天拉一次最新视频清单（我自己每天更 pool.json），拉不到就用内置那份 */
 function pullDailyPool(force) {
   try {
@@ -12296,6 +12321,25 @@ function dyAwemeId(m) {
   } catch (e) {}
   return '';
 }
+function fmtDur(sec) {
+  const n = Math.max(0, Math.round(+sec || 0));
+  const m2 = Math.floor(n / 60), s2 = n % 60;
+  return (m2 < 10 ? '0' : '') + m2 + ':' + (s2 < 10 ? '0' : '') + s2;
+}
+/* 找这条抖音视频可直连播放的 video_id（有的话就不用官方 iframe，自己铺满播） */
+function dyPlayVid(m) {
+  try {
+    if (!m) return '';
+    if (m.vsrc) { const r = String(m.vsrc).match(/video_id=([A-Za-z0-9]+)/); if (r) return r[1]; }
+    if (m.dyv) return String(m.dyv);
+    const aw = String(m.dyid || '').trim();
+    if (aw) {
+      const it = (typeof SHARE_POOL !== 'undefined' ? SHARE_POOL : []).find(function (x) { return x && x.dyv && String(x.url || '').indexOf(aw) >= 0; });
+      if (it) return String(it.dyv);
+    }
+  } catch (e) {}
+  return '';
+}
 function openChatPlay(mid) {
   const m = state.messages.find(x => x.id === mid); if (!m) return;
   const box = $('#cplayStage'); const ti = $('#cplayTi'); if (!box) return;
@@ -12305,12 +12349,27 @@ function openChatPlay(mid) {
   clearInterval(cpTimer);
   const _aid = m.vid ? '' : dyAwemeId(m);
   if (_aid) {
-    /* 抖音：用官方播放器嵌在页面里放，绕过 CDN 防盗链，点开就能看，不跳 App；默认全屏铺满 */
+    /* 抖音：默认全屏沉浸 */
     try { $('#chatPlay').classList.add('big'); } catch (e) {}
     try { const bg0 = $('#cplayBig'); if (bg0) { bg0.style.display = ''; bg0.textContent = '填满'; } } catch (e) {}
     try { $('#chatPlay').classList.remove('dyfill'); } catch (e) {}
     setDyOpenBtn(_aid);
-    box.innerHTML = `<iframe class="cp-vid cp-dyframe" src="https://open.douyin.com/player/video?vid=${esc(_aid)}&autoplay=1" allow="autoplay; fullscreen" allowfullscreen scrolling="no" frameborder="0" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+    const _dv = dyPlayVid(m);
+    if (_dv) {
+      /* 有直链：自己播，铺满整屏，没有任何网页壳 */
+      const _src = 'https://aweme.snssdk.com/aweme/v1/play/?video_id=' + _dv + '&ratio=720p&line=0';
+      box.innerHTML = `<video class="cp-vid cp-full" src="${esc(_src)}" referrerpolicy="no-referrer" controls autoplay playsinline webkit-playsinline></video>`;
+      setTimeout(function () {
+        const v = box.querySelector('video'); if (!v) return;
+        v.addEventListener('loadedmetadata', function () {
+          try { if (v.duration && isFinite(v.duration)) { m.dur = Math.round(v.duration); save(); if (curApp === 'chat') renderChat(true); } } catch (e) {}
+        });
+        v.addEventListener('error', function () { try { toast('这条播不动，点右上「去抖音看」'); } catch (e) {} });
+      }, 0);
+    } else {
+      /* 没有直链：只能嵌官方播放器，再用上下两条遮罩把它自带的 logo 和「去抖音查看更多」横幅盖掉 */
+      box.innerHTML = `<iframe class="cp-vid cp-dyframe" src="https://open.douyin.com/player/video?vid=${esc(_aid)}&autoplay=1" allow="autoplay; fullscreen" allowfullscreen scrolling="no" frameborder="0" referrerpolicy="no-referrer-when-downgrade"></iframe><span class="cp-cut t"></span><span class="cp-cut b"></span>`;
+    }
   } else if (m.vsrc || m.vid) {
     setDyOpenBtn('');
     const _vs = m.vsrc || mediaSrc(m.vid);
@@ -12524,7 +12583,9 @@ function peerShareVideo(force) {
     /* 抖音：聊天里一条视频气泡，点开在页里直接播（官方播放器只认作品 id） */
     const _aid = (String(it.url || '').match(/(?:video|note)\/(\d{15,20})/) || [])[1] || '';
     msg = { id: uid(), from: 'peer', mid: null, text: '给你看这个', t: Date.now(), read: curApp === 'chat' && !document.hidden, quote: null, vtitle: it.title, vurl: it.url, dyid: _aid };
-    if (it.dyv) msg.vsrc = 'https://aweme.snssdk.com/aweme/v1/play/?video_id=' + it.dyv + '&ratio=720p&line=0';
+    if (it.dyv) { msg.vsrc = 'https://aweme.snssdk.com/aweme/v1/play/?video_id=' + it.dyv + '&ratio=720p&line=0'; msg.dyv = it.dyv; }
+    if (it.cover) msg.cover = it.cover;
+    if (it.dur) msg.dur = it.dur;
   } else if (localVid) {
     msg = { id: uid(), from: 'peer', mid: null, text: localVid.title ? '给你看这个：' + localVid.title : '给你看这个', t: Date.now(), read: curApp === 'chat' && !document.hidden, quote: null, vid: localVid.mid };
   } else {
@@ -21442,7 +21503,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u43';
+window.__BUILD = '1233u45';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
