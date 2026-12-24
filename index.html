@@ -2874,7 +2874,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u3</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u4</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -7657,7 +7657,7 @@ function ckLockWatch(id, delay) {
       if (curApp === 'chat' && !document.hidden) { ckLockWatch(id, 8000); return; }
       try {
         const sleepy2 = (typeof isSleepyLine === 'function' && isSleepyLine(mm.ckLine)) || nightNow();
-        if (sleepy2) { startNightLock(); return; }
+        if (sleepy2 && nightWillLock()) { startNightLock(); return; }
       } catch (e) {}
       if (Math.random() * 100 < (state.settings.lockIgnoreProb == null ? 100 : +state.settings.lockIgnoreProb)) { showCkBig(id); return; }
     } catch (e) {}
@@ -7751,11 +7751,37 @@ window.NIGHT_LOCK_LINES = ['几点了还不睡', '这个点还醒着，是打算
 let nightLockMode = false;
 function nightHourNow() { try { return (new Date()).getHours(); } catch (e) { return 12; } }
 /* 夜间锁屏时段：0–1 点轻锁 1~3 次（每次最长 5 分钟）；1–5 点频繁重锁（每次至少 30 分钟） */
+/* 23 点起就是睡觉查岗时段；但查岗≠一定锁屏：多数时候只发催睡消息 */
 function nightWindow() {
   const h = nightHourNow();
-  if (h === 0) return { key: 'early', prob: 78, minSec: 60, maxSec: 300, maxPerHour: 3, gapSec: 9 * 60 };
-  if (h >= 1 && h < 5) return { key: 'late', prob: 97, minSec: 1800, maxSec: 3600, maxPerHour: 99, gapSec: 100 };
+  if (h === 23) return { key: 'evening', prob: 22, msgProb: 55, minSec: 60, maxSec: 180, maxPerHour: 2, gapSec: 20 * 60 };
+  if (h === 0) return { key: 'early', prob: 60, msgProb: 30, minSec: 60, maxSec: 300, maxPerHour: 3, gapSec: 9 * 60 };
+  if (h >= 1 && h < 5) return { key: 'late', prob: 85, msgProb: 15, minSec: 1800, maxSec: 3600, maxPerHour: 99, gapSec: 100 };
   return null;
+}
+/* 查岗时到底锁不锁屏：按概率来，不是一查必锁 */
+function nightLockProb() {
+  const w = nightWindow();
+  if (!w) return 0;
+  return w.key === 'evening' ? 45 : (w.key === 'early' ? 80 : 95);
+}
+function nightWillLock() { try { return Math.random() * 100 < nightLockProb(); } catch (e) { return false; } }
+window.NIGHT_CARE_LINES = ['几点了，还不睡？', '这个点还醒着？', '该睡了。', '手机放下，去睡。', '再不睡，明天起不来。', '关灯，睡觉。', '别刷了，睡。', '眼睛不要了？', '我盯着你呢，去躺下。', '现在就睡，别讨价还价。', '还不睡，是在等我说话？', '躺好，闭眼。'];
+/* 只发一句催睡（不锁屏） */
+function nightSleepSay() {
+  try {
+    if (state.settings.blockedByMe || state.settings.blockedByPeer) return;
+    if (lockActive() || nightLockMode) return;
+    const pool = window.NIGHT_CARE_LINES || ['该睡了。'];
+    const t = pool[rndInt(0, pool.length - 1)];
+    state.messages.push({ id: uid(), from: 'peer', mid: null, text: t, t: Date.now(), read: true, quote: null });
+    save(); try { bumpUnread(); } catch (e) {}
+    if (curApp === 'chat') { try { renderChat(true); } catch (e) {} }
+    try { updateBadge(); } catch (e) {}
+    if (!(curApp === 'chat' && !document.hidden)) {
+      try { showBanner((state.settings.peer && state.settings.peer.name) || '他', t, null); } catch (e) {}
+    }
+  } catch (e) {}
 }
 function nightNow() { return !!nightWindow(); }
 function nightClockText() { try { const d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); } catch (e) { return '00:00'; } }
@@ -7845,8 +7871,16 @@ function maybeNightLock() {
     const st = (state.__nightCnt = state.__nightCnt || {});
     const h = nightHourNow();
     if (st.h !== h) { st.h = h; st.n = 0; }
+    const r = Math.random() * 100;
+    /* 先掷“只催睡、不锁屏” */
+    if (r < (w.msgProb || 0)) {
+      state.__nightNextAt = Date.now() + w.gapSec * 1000;
+      try { save(); } catch (e) {}
+      setTimeout(function () { try { nightSleepSay(); } catch (e) {} }, rndInt(900, 1800));
+      return;
+    }
     if (st.n >= w.maxPerHour) return;                       /* 0–1 点这一小时最多锁 3 次 */
-    if (Math.random() * 100 >= w.prob) return;
+    if (r >= (w.msgProb || 0) + w.prob) return;
     setTimeout(function () {
       try {
         if (lockActive() || nightLockMode) return;
@@ -8053,7 +8087,7 @@ function ckRefuse(id) {
   /* 睡觉类查岗被拒绝，或本来就是半夜 → 直接锁屏 */
   try {
     const sleepy = (typeof isSleepyLine === 'function' && isSleepyLine(m.ckLine)) || nightNow();
-    if (sleepy) { setTimeout(function () { try { startNightLock(); } catch (e) {} }, 900); return; }
+    if (sleepy && nightWillLock()) { setTimeout(function () { try { startNightLock(); } catch (e) {} }, 900); return; }
   } catch (e) {}
   const act = ckRefuseRoll();
   if (act === 'force') {
@@ -20771,7 +20805,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u3';
+window.__BUILD = '1233u4';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
