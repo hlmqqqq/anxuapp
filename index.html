@@ -2855,7 +2855,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1232x</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233a</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4638,7 +4638,8 @@ function threadMirror() {
 function save() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
-    const run = () => {
+    const run = async () => {
+      try { if (typeof slimifyMedia === 'function') { const mv = await slimifyMedia(); if (mv) { try { state.__ts = Date.now(); } catch (e) {} } } } catch (e) {}
       try { roleStash(); } catch (e) {}
       try { threadMirror(); } catch (e) {}
       try { state.__ts = Date.now(); } catch (e) {}
@@ -15554,8 +15555,14 @@ function renderPinAllPage() {
   body.innerHTML = out;
 }
 function moImgs(imgs) {
-  const a = imgs || [];
+  const a = (imgs || []).filter(u => {
+    if (!u) return false;
+    if (typeof u === 'string') return u.length > 8;
+    if (typeof u === 'object') return !!(u.v || (u.src && String(u.src).length > 8));
+    return false;
+  });
   if (!a.length) return '';
+  a.forEach(u => { const src = (u && typeof u === 'object') ? u.src : u; if (typeof src === 'string' && src.indexOf('idb:') === 0) needMedia(src); });
   const isStk = a.length === 1 && a[0] && typeof a[0] === 'object' && a[0].stk;
   const cls = (a.length === 1 ? 'one' : (a.length === 2 ? 'two' : 'many')) + (isStk ? ' stk' : '');
   return `<div class="mo-imgs ${cls}">` + a.map(u => {
@@ -18395,8 +18402,53 @@ function animUrl(src) {
 }
 function mediaSrc(v) {
   if (typeof v !== 'string' || !v) return v;
-  if (v.indexOf('idb:') === 0) return MEDIA_CACHE.get(v) || MEDIA_BLANK;
+  if (v.indexOf('idb:') === 0) {
+    const got = MEDIA_CACHE.get(v);
+    if (got) return got;
+    /* 还没从库里读出来的图片：边显示边补，读到了就把页面上所有占位替换掉 */
+    needMedia(v);
+    return MEDIA_BLANK;
+  }
   return v;
+}
+const __mediaWant = new Set();
+const __mediaBusy = new Set();
+function needMedia(id) {
+  try {
+    if (!id || __mediaWant.has(id)) return;
+    __mediaWant.add(id);
+    kickMedia();
+  } catch (e) {}
+}
+async function kickMedia() {
+  const q = Array.from(__mediaWant).filter(id => !MEDIA_CACHE.has(id) && !__mediaBusy.has(id)).slice(0, 24);
+  if (!q.length) return;
+  q.forEach(id => __mediaBusy.add(id));
+  let got = 0;
+  for (let i = 0; i < q.length; i++) {
+    const id = q[i];
+    try { const v = await kvGet('media_' + id.slice(4)); if (v) { MEDIA_CACHE.set(id, v); got++; } } catch (e) {}
+    __mediaBusy.delete(id);
+  }
+  if (got) { try { paintMedia(); } catch (e) {} }
+  if (__mediaWant.size > q.length) setTimeout(() => { try { kickMedia(); } catch (e) {} }, 60);
+}
+function paintMedia() {
+  try {
+    document.querySelectorAll('img').forEach(im => {
+      const s = im.getAttribute('src') || '';
+      if (s.indexOf('idb:') === 0) { const v = MEDIA_CACHE.get(s); if (v) im.src = v; }
+    });
+    document.querySelectorAll('*').forEach(el => {
+      const bg = el.style && el.style.backgroundImage;
+      if (bg && bg.indexOf('idb:') >= 0) {
+        const k = (bg.match(/idb:[^"')]+/) || [])[0];
+        const v = k && MEDIA_CACHE.get(k);
+        if (v) el.style.backgroundImage = 'url("' + v + '")';
+      }
+    });
+  } catch (e) {}
+  try { if (curApp === 'moments' || (typeof curView !== 'undefined' && curView === 'moments')) { renderMoments(); syncMomViews(); } } catch (e) {}
 }
 async function storeMedia(dataUrl) {
   const id = 'idb:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -18410,16 +18462,53 @@ function fileToDataURL(f) {
     fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(f);
   });
 }
+function allMediaRefs() {
+  const out = []; const seen = new Set();
+  const walk = (o, depth) => {
+    if (!o || out.length > 500 || depth > 6) return;
+    if (typeof o === 'string') {
+      if (o.length < 200 && o.indexOf('idb:') === 0 && !seen.has(o)) { seen.add(o); out.push(o); }
+      return;
+    }
+    if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) walk(o[i], depth + 1); return; }
+    if (typeof o === 'object') { for (const k in o) { try { walk(o[k], depth + 1); } catch (e) {} } }
+  };
+  walk(state, 0);
+  return out;
+}
+async function slimifyMedia() {
+  let moved = 0;
+  const move = async (str) => {
+    if (typeof str !== 'string' || str.indexOf('data:') !== 0 || str.length <= 60000) return str;
+    try { const id = await storeMedia(str); moved++; return id; } catch (e) { return str; }
+  };
+  try {
+    for (const p of (state.moments || [])) {
+      if (!p || !Array.isArray(p.imgs)) continue;
+      for (let i = 0; i < p.imgs.length; i++) {
+        const u = p.imgs[i];
+        if (typeof u === 'string') { const n = await move(u); if (n !== u) p.imgs[i] = n; }
+        else if (u && typeof u === 'object' && typeof u.src === 'string') { const n = await move(u.src); if (n !== u.src) u.src = n; }
+      }
+    }
+    for (const ph of (state.peerPhotos || [])) {
+      if (ph && typeof ph.src === 'string') { const n = await move(ph.src); if (n !== ph.src) ph.src = n; }
+    }
+  } catch (e) {}
+  return moved;
+}
 async function preloadMedia() {
   const ids = [];
   ((state && state.messages) || []).forEach(m => {
     ['img', 'vid'].forEach(k => { const v = m[k]; if (typeof v === 'string' && v.indexOf('idb:') === 0 && !MEDIA_CACHE.has(v)) ids.push(v); });
   });
+  try { allMediaRefs().forEach(id => { if (!MEDIA_CACHE.has(id) && ids.indexOf(id) < 0) ids.push(id); }); } catch (e) {}
+  let got = 0;
   for (let i = 0; i < ids.length; i++) {
     const id = ids[i];
-    try { const v = await kvGet('media_' + id.slice(4)); if (v) MEDIA_CACHE.set(id, v); } catch (e) {}
+    try { const v = await kvGet('media_' + id.slice(4)); if (v) { MEDIA_CACHE.set(id, v); got++; } } catch (e) {}
   }
-  if (ids.length) { try { renderChat(true); } catch (e) {} }
+  if (got) { try { renderChat(true); } catch (e) {}; try { paintMedia(); } catch (e) {} }
 }
 function compressImage(file, max, type = 'image/jpeg', q = 0.84) {
   return new Promise((res, rej) => {
@@ -20245,7 +20334,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1232x';
+window.__BUILD = '1233a';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -20410,7 +20499,7 @@ function shellTone() {
 }
 try { shellTone(); setInterval(shellTone, 800); } catch (e) {}
 
-try { setTimeout(function(){ try { preloadMedia(); } catch (e) {} }, 900); } catch (e) {}
+try { setTimeout(function(){ try { slimifyMedia().then(function(){ try { preloadMedia(); } catch (e) {} }); } catch (e) {} }, 700); } catch (e) {}
 try {
   window.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IMG') alignChatLayout(); }, true);
   window.addEventListener('resize', function(){ alignChatLayout(); });
