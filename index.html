@@ -2882,7 +2882,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u21</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u22</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -12039,7 +12039,21 @@ const SHARE_POOL = [
   { plat: 'bili', title: '疗愈心灵 · 流水声与 4K 风景', url: 'https://www.bilibili.com/video/BV1G2PDzZEpL', bvid: 'BV1G2PDzZEpL' },
   { plat: 'bili', title: '8K 爱尔兰 · 纯净自然', url: 'https://www.bilibili.com/video/BV12SDjBDEJL', bvid: 'BV12SDjBDEJL' },
   { plat: 'bili', title: '日本 4K · 富士山与竹林', url: 'https://www.bilibili.com/video/BV19FRVBwE49', bvid: 'BV19FRVBwE49' },
-  { plat: 'bili', title: '沉浸式雪景 · 千树万树梨花开', url: 'https://www.bilibili.com/video/BV1BWXSBvEkw', bvid: 'BV1BWXSBvEkw' }
+  { plat: 'bili', title: '沉浸式雪景 · 千树万树梨花开', url: 'https://www.bilibili.com/video/BV1BWXSBvEkw', bvid: 'BV1BWXSBvEkw' },
+  { plat: 'bili', title: '恋与深空百万混剪，能动的剧情都在这了', url: 'https://www.bilibili.com/video/BV1R6u4zGEoD', bvid: 'BV1R6u4zGEoD' },
+  { plat: 'bili', title: '谁是你的新郎 · 恋与深空大婚', url: 'https://www.bilibili.com/video/BV1PUUXzwEPD', bvid: 'BV1PUUXzwEPD' },
+  { plat: 'bili', title: '临空五家同时成亲，这下可有好戏看了', url: 'https://www.bilibili.com/video/BV1jVUUzBEbv', bvid: 'BV1jVUUzBEbv' },
+  { plat: 'bili', title: '恋与深空三周年 PV，看哭了', url: 'https://www.bilibili.com/video/BV1scUDzsEmd', bvid: 'BV1scUDzsEmd' },
+  { plat: 'bili', title: '光与夜之恋 · 自此光影同行', url: 'https://www.bilibili.com/video/BV1wVUazeE7B', bvid: 'BV1wVUazeE7B' },
+  { plat: 'bili', title: '开启你与他的 2026 心动档案', url: 'https://www.bilibili.com/video/BV1n8USz2EQM', bvid: 'BV1n8USz2EQM' },
+  { plat: 'bili', title: '四大国乙混剪，2分33秒带你认识', url: 'https://www.bilibili.com/video/BV1Ac41177Dw', bvid: 'BV1Ac41177Dw' },
+  { plat: 'bili', title: '查理苏 · 重金悬赏未婚妻', url: 'https://www.bilibili.com/video/BV1Uv411H7KV', bvid: 'BV1Uv411H7KV' },
+  { plat: 'bili', title: '光与夜之恋 · 踏云西游 万世相逢', url: 'https://www.bilibili.com/video/BV1nz421b7up', bvid: 'BV1nz421b7up' },
+  { plat: 'bili', title: '陆沉，带我走吧', url: 'https://www.bilibili.com/video/BV1pB4y1S7jK', bvid: 'BV1pB4y1S7jK' },
+  { plat: 'bili', title: '未定事件簿 · 那一秒值得吗', url: 'https://www.bilibili.com/video/BV1rY41117fQ', bvid: 'BV1rY41117fQ' },
+  { plat: 'bili', title: '一觉醒来，纸片人老公长出血肉', url: 'https://www.bilibili.com/video/BV1b9USzFEVf', bvid: 'BV1b9USzFEVf' },
+  { plat: 'bili', title: '一个普通女生和李泽言在一起的四年', url: 'https://www.bilibili.com/video/BV1vG411Z7xs', bvid: 'BV1vG411Z7xs' },
+  { plat: 'bili', title: '光启女帝传 · 手书', url: 'https://www.bilibili.com/video/BV1TL4y1573k', bvid: 'BV1TL4y1573k' }
 ];
 /* 每天拉一次最新视频清单（我自己每天更 pool.json），拉不到就用内置那份 */
 function pullDailyPool() {
@@ -12207,10 +12221,10 @@ function peerShareVideo(force) {
   let it = null, localVid = null;
   try {
     const lv = svidList().filter(v => v && v.mid);
+    /* 只发还没发过的：发过的就当他「看完了」，不会再翻出来重发 */
     const lvNew = lv.filter(v => !seen['m:' + v.mid]);
-    if (lv.length && (force || Math.random() * 100 < 70)) {
-      const pick = (lvNew.length ? lvNew : lv);
-      localVid = pick[Math.floor(Math.random() * pick.length)];
+    if (lvNew.length && (force || Math.random() * 100 < 70)) {
+      localVid = lvNew[Math.floor(Math.random() * lvNew.length)];
     }
   } catch (e) {}
   if (!localVid) {
@@ -12223,11 +12237,9 @@ function peerShareVideo(force) {
       const use = cand.length ? cand : unseen;
       it = use[Math.floor(Math.random() * use.length)];
     } else {
-      /* 整池都发过一遍了：清掉记录重新开始，但避开上一条 */
-      Object.keys(seen).forEach(k => { if (k.indexOf('u:') === 0) delete seen[k]; });
-      const cand = pool.filter(x => x.url !== lastUrl);
-      const use = cand.length ? cand : pool;
-      it = use[Math.floor(Math.random() * use.length)];
+      /* 池子里的都发完了：不再从头回放，先去拉一次新清单，这次就不发（有新内容下轮自然发新的） */
+      try { delete s.__poolDay; pullDailyPool(); } catch (e) {}
+      return false;
     }
   }
   /* 记下这条已经发过 */
@@ -21131,7 +21143,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u21';
+window.__BUILD = '1233u22';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
