@@ -2874,7 +2874,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u6</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u7</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -3622,6 +3622,10 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
       <section class="sec">
         <h3 class="sec-h">我的问卷</h3>
         <div class="card" id="formList"></div>
+      </section>
+      <section class="sec">
+        <h3 class="sec-h">问卷记录</h3>
+        <div class="card" id="formRecList"></div>
       </section>
       <section class="sec">
         <div class="card">
@@ -13055,6 +13059,23 @@ function renderForms() {
       <div style="display:flex;gap:6px;flex:none"><button class="btn ghost" data-fsend="${f.id}" style="padding:6px 10px">发送</button><button class="btn ghost" data-fedit="${f.id}" style="padding:6px 10px">编辑</button><button class="btn ghost danger" data-fdel="${f.id}" style="padding:6px 10px">删</button></div>
     </div>`).join('') : '<div class="empty">还没有问卷，点下面新建</div>';
 }
+function ensureFormDel() { const st = state.settings; if (!Array.isArray(st.formDel)) st.formDel = []; return st.formDel; }
+function formRecs() {
+  const del = ensureFormDel();
+  return state.messages.filter(m => m.kind === 'form' && del.indexOf(m.id) < 0).slice().sort((a, b) => b.t - a.t);
+}
+function renderFormRecs() {
+  const box = $('#formRecList'); if (!box) return;
+  const list = formRecs();
+  box.innerHTML = list.length ? list.map(m => {
+    const qs = (m.form && m.form.qs) || [];
+    return `<div class="crow" style="align-items:flex-start">
+      <div class="ctext"><div>${esc((m.form && m.form.title) || '未命名问卷')}</div>
+      <div style="font-size:.76rem;color:var(--ink3);margin-top:4px">${dayLabel(m.t)} ${fmtTime(m.t)} · ${qs.length} 个问题 · ${m.filled ? '他已交回' : '等他填'}</div></div>
+      <div style="display:flex;gap:6px;flex:none"><button class="btn ghost" data-frcv="${m.id}" style="padding:6px 10px">查看</button><button class="btn ghost danger" data-frdel="${m.id}" style="padding:6px 10px">删</button></div>
+    </div>`;
+  }).join('') : '<div class="empty">还没有问卷记录，发一份问卷给他就有了</div>';
+}
 let fmDraft = null;
 function fmClone(f) { return JSON.parse(JSON.stringify(f)); }
 function openFormBuilder(id) {
@@ -13153,7 +13174,7 @@ function sendForm(fm) {
         ans[q.id] = [(q.opts || [])[Math.floor(Math.random() * (q.opts || []).length)]] ;
       }
     });
-    mm.ans = ans; mm.filled = true; save();
+    mm.ans = ans; mm.filled = true; save(); if (curApp === 'survey') { try { renderFormRecs(); } catch (e) {} }
     bumpUnread(); if (curApp === 'chat') renderChat(true); updateBadge();
   }, rndInt(Math.max(1, +state.settings.formFillMin || 6) * 1000, Math.max(1, +state.settings.formFillMax || 16) * 1000));
   return m;
@@ -13177,6 +13198,7 @@ function openFormView(id) {
 function renderSurvey() {
   ensureSurveys();
   try { ensureForms(); renderForms(); } catch (e) {}
+  try { renderFormRecs(); } catch (e) {}
   const list = $('#svList'); if (!list) return;
   const items = state.settings.surveys;
   list.innerHTML = items.length ? items.map(q => `<div class="crow" data-sv="${q.id}"><div class="ctext">${esc(q.text)}</div><div class="cmeta"><span>发给他 ›</span></div></div>`).join('') : '<div class="empty">还没有问题，点右上角批量编辑</div>';
@@ -13250,6 +13272,18 @@ function openSurveyBatch() {
 }
 $('#svBatch').addEventListener('click', openSurveyBatch);
 $('#formNew').addEventListener('click', () => openFormBuilder());
+$('#formRecList').addEventListener('click', e => {
+  const b = e.target.closest('[data-frcv],[data-frdel]');
+  if (!b) return;
+  if (b.dataset.frcv) { openFormView(b.dataset.frcv); return; }
+  if (b.dataset.frdel) {
+    const id = b.dataset.frdel;
+    askConfirm('删除这条问卷记录', '聊天里的问卷卡片会保留，只是从记录里去掉。', '删除', () => {
+      const del = ensureFormDel(); if (del.indexOf(id) < 0) del.push(id);
+      save(); renderFormRecs(); toast('已删除');
+    });
+  }
+});
 $('#formList').addEventListener('click', e => {
   const b = e.target.closest('[data-fsend],[data-fedit],[data-fdel]');
   if (!b) return;
@@ -13257,7 +13291,7 @@ $('#formList').addEventListener('click', e => {
   if (b.dataset.fedit) { openFormBuilder(b.dataset.fedit); return; }
   if (b.dataset.fdel) {
     const f = formFind(b.dataset.fdel); if (!f) return;
-    askConfirm('删除这份问卷？', () => { state.settings.forms = state.settings.forms.filter(x => x.id !== f.id); save(); renderForms(); toast('已删除'); });
+    askConfirm('删除这份问卷', '问卷模板会被删掉，聊天里已发出去的问卷不受影响。', '删除', () => { state.settings.forms = state.settings.forms.filter(x => x.id !== f.id); save(); renderForms(); toast('已删除'); });
   }
 });
 document.addEventListener('click', e => {
@@ -20806,7 +20840,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u6';
+window.__BUILD = '1233u7';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
