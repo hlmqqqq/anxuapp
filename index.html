@@ -1375,6 +1375,22 @@ body.ep-open #btnSend{display:none!important}
 /* 去掉名字/微信号后面的铅笔，点一下就能改 */
 #wallet,#cardPage{position:absolute;inset:0;z-index:16;display:none;flex-direction:column;background:var(--bg);color:var(--ink)}
 #wallet.open,#cardPage.open{display:flex}
+#cashPage{position:absolute;inset:0;z-index:17;display:none;flex-direction:column;background:#111;color:#EDEDED}
+#cashPage.open{display:flex}
+#cashPage .wl-top{border-bottom:none}
+#cashPage .wl-top h2,#cashPage .wl-link{color:#EDEDED}
+#cashPage .mo-back{color:#EDEDED;background:rgba(255,255,255,.12)}
+.cp-body{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:34px}
+.cp-ic{width:60px;height:60px;border-radius:50%;background:#F2B705;color:#fff;display:grid;place-items:center;font-size:28px;font-weight:700}
+.cp-t1{margin-top:20px;font-size:.98rem;color:#B5B5B5}
+.cp-amt{margin-top:8px;font-size:2.5rem;font-weight:600;letter-spacing:.02em;line-height:1.15}
+.cp-amt .c{font-size:1.7rem;font-weight:500;margin-right:4px}
+.cp-lqt{margin-top:14px;color:#E8A33D;font-size:.9rem;background:none;border:0;padding:6px}
+.cp-btns{margin-top:auto;width:100%;padding:0 42px;display:flex;flex-direction:column;gap:13px}
+.cp-btn{height:50px;border-radius:12px;font-size:1.04rem;font-weight:500;border:0}
+.cp-green{background:#07C160;color:#fff}
+.cp-dark{background:#2B2B2B;color:#EDEDED}
+.cp-faq{padding:20px 0 34px;color:#8C8C8C;font-size:.86rem;background:none;border:0}
 .wl-top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;position:relative}
 .wl-top h2{flex:1;text-align:center;font-size:1rem;font-weight:600;letter-spacing:.1em}
 .wl-top .mo-back{position:static}
@@ -2855,7 +2871,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233l</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233o</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4042,6 +4058,21 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
   <section id="wallet">
     <header class="wl-top"><button class="mo-back" id="wlBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>钱包</h2><button class="wl-link" id="wlBill">账单</button></header>
     <div class="wl-body" id="wlBody"></div>
+  </section>
+
+  <section id="cashPage">
+    <header class="wl-top"><button class="mo-back" id="cpBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2></h2><button class="wl-link" id="cpBill">零钱明细</button></header>
+    <div class="cp-body">
+      <div class="cp-ic">¥</div>
+      <div class="cp-t1">我的零钱</div>
+      <button class="cp-amt" id="cpAmtBtn" style="background:none;border:0;color:#EDEDED"><span class="c">¥</span><span id="cpAmt">0.00</span></button>
+      <button class="cp-lqt" id="cpLqt">转入零钱通，能赚又能花 ›</button>
+      <div class="cp-btns">
+        <button class="cp-btn cp-green" id="cpIn">充值</button>
+        <button class="cp-btn cp-dark" id="cpOut">提现</button>
+      </div>
+      <button class="cp-faq" id="cpFaq">常见问题</button>
+    </div>
   </section>
 
   <section id="cardPage">
@@ -11946,8 +11977,78 @@ function freqCd(k, min) {
   try { const st = state.settings; st.__cd = st.__cd || {}; return Date.now() - (+st.__cd[k] || 0) >= min * 60000; } catch (e) { return true; }
 }
 function freqMark(k) { try { const st = state.settings; st.__cd = st.__cd || {}; st.__cd[k] = Date.now(); } catch (e) {} }
+/* 他主动发红包/转账：自己按节奏掷，不依赖我发不发 */
+function paySelfLoop() {
+  try {
+    const s = state.settings;
+    if (!s) return;
+    if (s.payOn === false) return;
+    if (s.blockedByMe || s.blockedByPeer) return;
+    if (typeof call !== 'undefined' && call) return;
+    if (document.hidden) return;
+    const next = +(s.__payNext || 0);
+    if (next && Date.now() < next) return;
+    s.__payNext = Date.now() + rndInt(20, 55) * 60000;   /* 20–55 分钟掷一次 */
+    if (Math.random() * 100 >= (s.payProb == null ? 20 : +s.payProb)) { save(); return; }
+    if (!freqCd('pay', 20)) { save(); return; }
+    freqMark('pay');
+    try { peerSendPay(); } catch (e) {}
+    save();
+  } catch (e) {}
+}
+/* 生日 / 纪念日 / 过年：他主动发一个红包（每年一次） */
+const SPRING_FEST = {
+  2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03',
+  2031: '01-23', 2032: '02-11', 2033: '01-31', 2034: '02-19', 2035: '02-08'
+};
+function occPaid(k) { try { const a = state.settings.__occList || []; return a.indexOf(k) >= 0; } catch (e) { return false; } }
+function markOccPaid(k) {
+  try {
+    const a = state.settings.__occList || [];
+    if (a.indexOf(k) < 0) a.push(k);
+    state.settings.__occList = a.slice(-30);
+  } catch (e) {}
+}
+function peerGiftPay(note, amt) {
+  try {
+    sendPay('peer', 'redpacket', amt, note, 'own', null, null, null);
+    try { save(); } catch (e) {}
+  } catch (e) {}
+}
+function peerOccasionPay() {
+  try {
+    const s = state.settings; if (!s) return;
+    if (s.payOn === false || s.blockedByMe || s.blockedByPeer) return;
+    const t = new Date();
+    const md = ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+    const yr = t.getFullYear();
+    /* 过年 */
+    if (SPRING_FEST[yr] && SPRING_FEST[yr] === md) {
+      const k = 'sf' + yr;
+      if (!occPaid(k)) {
+        markOccPaid(k);
+        const pick = a => a[rndInt(0, a.length - 1)];
+        peerGiftPay(pick(['新年快乐，压岁钱', '过年了，拿着', '新年第一笔，给你']), pick([520, 666, 888, 999]));
+      }
+    }
+    /* 生日 / 纪念日（走日历里的事件） */
+    const c = ensureCal();
+    (c.events || []).forEach(ev => {
+      if (ev.type !== 'birth' && ev.type !== 'anniv') return;
+      const nd = nextEvDate(ev); if (!nd) return;
+      if (dayDiff(nd, todayStart()) !== 0) return;
+      const k = 'ev' + ev.id + '@' + yr;
+      if (occPaid(k)) return;
+      markOccPaid(k);
+      if (ev.type === 'birth') peerGiftPay('生日快乐，买点想要的', rndInt(0, 1) ? 520 : 888);
+      else peerGiftPay('纪念日快乐，收着', 520);
+    });
+    save();
+  } catch (e) {}
+}
 function mediaTick() {
   ensureMedia();
+  try { paySelfLoop(); } catch (e) {}
   if (!state || !state.settings) return;
   const s = state.settings;
   if (s.peerRecallOn !== false) {
@@ -11999,6 +12100,7 @@ function mediaTick() {
   }
 }
 setInterval(mediaTick, 8 * 60 * 1000);
+setTimeout(function () { try { paySelfLoop(); peerOccasionPay(); } catch (e) {} }, 5000);
 
 /* ---------------- 字卡 JSON 导入导出 ---------------- */
 function exportCardsJson() {
@@ -12797,7 +12899,11 @@ function checkCalReminders() {
     const k = ev.id + '@' + key;
     if (c.sent.includes(k)) return;
     c.sent.push(k); if (c.sent.length > 200) c.sent = c.sent.slice(-150);
-    setTimeout(() => { calSay(ev.type, ev.title); if (ev.type === 'birth' || ev.type === 'anniv') calMomPost(ev, key); }, rndInt(800, 2600));
+    setTimeout(() => {
+      calSay(ev.type, ev.title);
+      if (ev.type === 'birth' || ev.type === 'anniv') calMomPost(ev, key);
+      setTimeout(() => { try { peerOccasionPay(); } catch (e) {} }, rndInt(1500, 4000));
+    }, rndInt(800, 2600));
   });
   /* 在一起满整百天（100 / 200 / 300…）、整千天，还有 520 / 1314 天，也发一条 */
   (c.events || []).forEach(ev => {
@@ -14205,7 +14311,7 @@ function renderWallet() {
     '</div>';
 }
 function openWallet() { renderWallet(); closeCards(); $('#wallet').classList.add('open'); }
-function closeWallet() { $('#wallet').classList.remove('open'); }
+function closeWallet() { closeCashPage(); $('#wallet').classList.remove('open'); }
 function walletAdd(amt) {
   const me = state.settings.me;
   me.wallet = Math.round((Number(me.wallet || 0) + Number(amt || 0)) * 100) / 100;
@@ -14228,9 +14334,10 @@ $('#wlBody').addEventListener('click', e => {
   const r = e.target.closest('[data-wl]'); if (!r) return;
   const k = r.dataset.wl;
   if (k === 'rcard') { openCards(); return; }
+  if (k === 'cash') { openCashPage(); return; }
   editMoney(k);
 });
-$('#wlBill').addEventListener('click', () => {
+function showBillSheet(title) {
   const ms = (state.messages || []).filter(m => (m.kind === 'redpacket' || m.kind === 'transfer') && !m.recalled).slice(-14).reverse();
   if (!ms.length) { toast('还没有收支记录'); return; }
   const rows = ms.map(m => {
@@ -14241,7 +14348,74 @@ $('#wlBill').addEventListener('click', () => {
     const tm = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     return '<div class="row"><span class="lb">' + ttl + (m.note ? ' · ' + esc(m.note) : '') + '<br><span style="font-size:.72rem;color:var(--ink3)">' + tm + ' · ' + esc(ps.sub) + '</span></span><span style="font-size:1.02rem;color:' + (sign === '+' ? '#07C160' : 'var(--ink)') + '">' + sign + '¥' + Number(m.amount || 0).toFixed(2) + '</span></div>';
   }).join('');
-  openSheet('<div class="sh-h">账单</div><div class="card">' + rows + '</div><button class="btn ghost wide" data-shclose>关闭</button>', null);
+  openSheet('<div class="sh-h">' + (title || '账单') + '</div><div class="card">' + rows + '</div><button class="btn ghost wide" data-shclose>关闭</button>', null);
+}
+$('#wlBill').addEventListener('click', () => showBillSheet('账单'));
+
+/* ---- 零钱详情页 ---- */
+function renderCashPage() {
+  const me = state.settings.me || {};
+  const el = $('#cpAmt'); if (el) el.textContent = Number(me.wallet || 0).toFixed(2);
+}
+function openCashPage() { renderCashPage(); $('#cashPage').classList.add('open'); }
+function closeCashPage() { $('#cashPage').classList.remove('open'); }
+$('#cpBack').addEventListener('click', closeCashPage);
+$('#cpBill').addEventListener('click', () => showBillSheet('零钱明细'));
+$('#cpAmtBtn').addEventListener('click', () => editMoney('cash'));
+$('#cpLqt').addEventListener('click', () => {
+  const me = state.settings.me || {};
+  const w = Math.round(Number(me.wallet || 0) * 100) / 100;
+  if (w <= 0) { toast('零钱里还没有钱'); return; }
+  openSheet('<div class="sh-h">转入零钱通</div>'
+    + '<div class="sh-h" style="font-size:.76rem;color:var(--ink3);font-weight:400;margin:-8px 4px 10px">零钱里 ¥' + w.toFixed(2) + '，转进去能赚收益，也能随时花</div>'
+    + '<input class="inp" id="lqtInp" inputmode="decimal" placeholder="转入金额" style="margin-bottom:12px">'
+    + '<div class="row" style="justify-content:space-between;padding:0 4px 12px"><button class="btn ghost" data-shact="lqt:all" style="height:34px;padding:0 14px">全部转入</button><span style="font-size:.78rem;color:var(--ink3)">收益率 0.87%</span></div>'
+    + '<button class="btn solid wide" data-shact="lqt:go">转入</button>'
+    + '<button class="btn ghost wide" data-shclose>取消</button>', function (act) {
+      if (!act || act.indexOf('lqt:') !== 0) return;
+      let v = 0;
+      if (act === 'lqt:all') v = w;
+      else {
+        const inp = document.getElementById('lqtInp');
+        v = parseFloat(String((inp && inp.value) || '').replace(/[^\d.]/g, ''));
+      }
+      if (!isFinite(v) || v <= 0) { toast('请输入转入金额'); return; }
+      if (v > w + 0.0001) { toast('零钱里只有 ¥' + w.toFixed(2)); return; }
+      const me2 = state.settings.me;
+      me2.wallet = Math.round((Number(me2.wallet || 0) - v) * 100) / 100;
+      me2.lqt = Math.round((Number(me2.lqt || 0) + v) * 100) / 100;
+      save(); renderCashPage(); renderWallet(); closeSheet();
+      toast('已转入零钱通 ¥' + v.toFixed(2));
+    });
+});
+$('#cpIn').addEventListener('click', () => {
+  promptDialog('充值金额', '0', v => {
+    const n = parseFloat(String(v == null ? '' : v).replace(/[^\d.]/g, ''));
+    if (!isFinite(n) || n <= 0) { toast('请输入正确金额'); return; }
+    const me = state.settings.me;
+    me.wallet = Math.round((Number(me.wallet || 0) + n) * 100) / 100;
+    save(); renderCashPage(); renderWallet();
+    toast('已充值 ¥' + n.toFixed(2));
+  });
+});
+$('#cpOut').addEventListener('click', () => {
+  const me = state.settings.me || {};
+  const w = Number(me.wallet || 0);
+  promptDialog('提现金额', '0', v => {
+    const n = parseFloat(String(v == null ? '' : v).replace(/[^\d.]/g, ''));
+    if (!isFinite(n) || n <= 0) { toast('请输入正确金额'); return; }
+    if (n > w + 0.0001) { toast('零钱里只有 ¥' + w.toFixed(2)); return; }
+    me.wallet = Math.round((w - n) * 100) / 100;
+    save(); renderCashPage(); renderWallet();
+    toast('已提现 ¥' + n.toFixed(2));
+  });
+});
+$('#cpFaq').addEventListener('click', () => {
+  openSheet('<div class="sh-h">常见问题</div>'
+    + '<div class="card"><div class="row col" style="align-items:flex-start"><span class="lb" style="font-weight:600">零钱怎么来的</span><div style="font-size:.82rem;color:var(--ink3);line-height:1.6">他发给你的红包、转账都会进零钱；你自己发的会从零钱扣。</div></div>'
+    + '<div class="row col" style="align-items:flex-start"><span class="lb" style="font-weight:600">转入零钱通有什么用</span><div style="font-size:.82rem;color:var(--ink3);line-height:1.6">零钱通有收益，付款时也能直接用，付款方式里能选它。</div></div>'
+    + '<div class="row col" style="align-items:flex-start"><span class="lb" style="font-weight:600">金额不准</span><div style="font-size:.82rem;color:var(--ink3);line-height:1.6">点大数字可以直接改数额。</div></div></div>'
+    + '<button class="btn ghost wide" data-shclose>知道了</button>', null);
 });
 
 /* ---- 亲属卡页 ---- */
@@ -20549,7 +20723,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233l';
+window.__BUILD = '1233o';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
