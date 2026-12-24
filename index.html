@@ -2882,7 +2882,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u17</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u18</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -11997,6 +11997,12 @@ const SHARE_POOL = [
   { plat: 'dy', title: '人好猫坏', url: 'https://www.iesdouyin.com/share/video/7685317192465103247', dyv: 'v0300fg10000dajrlp7og65gg3a75gog' },
   { plat: 'dy', title: '有没有导演给我家猫一个拍戏的机会', url: 'https://www.iesdouyin.com/share/video/7599232243445464959', dyv: 'v0d00fg10000d5qu9e7og65lme5t76ng' },
   { plat: 'dy', title: '谁能翻译下它在说什么', url: 'https://www.iesdouyin.com/share/video/7692681489309628406', dyv: 'v0300fg10000db0u8vnog65s8079afgg' },
+  { plat: 'dy', title: '这大概就是人们常说的人间仙境', url: 'https://www.iesdouyin.com/share/video/7683538577129377704', dyv: 'v0d00fg10000dagmi3fog65mgapbfepg' },
+  { plat: 'dy', title: '海边晚霞 · 治愈唯美 4K', url: 'https://www.iesdouyin.com/share/video/7533921939451055403', dyv: 'v0d00fg10000d26tr77og65kbjcv7hd0' },
+  { plat: 'dy', title: '瑞士，两百年没有战争的古朴生活', url: 'https://www.iesdouyin.com/share/video/7611870480521778121', dyv: 'v0200fg10000d6hcn5vog65va5o5ritg' },
+  { plat: 'dy', title: '秋天的英国，像走进油画里', url: 'https://www.iesdouyin.com/share/video/7686171300692032171', dyv: 'v0d00fg10000dalc6n7og65qo64dktk0' },
+  { plat: 'dy', title: '在这里，沉默都是自由的', url: 'https://www.iesdouyin.com/share/video/7672755138292892025', dyv: 'v2800fgi0000d9thjjnog65rtsp2v52g' },
+  { plat: 'dy', title: '生命如长河，被大自然治愈的瞬间', url: 'https://www.iesdouyin.com/share/video/7687967094943899273', dyv: 'v0300fg10000daoi95vog65glnrj1qv0' },
   { plat: 'bili', title: '中国 4K 超清风光 · 钢琴曲', url: 'https://www.bilibili.com/video/BV18s94BbE9y', bvid: 'BV18s94BbE9y' },
   { plat: 'bili', title: '疗愈心灵 · 流水声与 4K 风景', url: 'https://www.bilibili.com/video/BV1G2PDzZEpL', bvid: 'BV1G2PDzZEpL' },
   { plat: 'bili', title: '8K 爱尔兰 · 纯净自然', url: 'https://www.bilibili.com/video/BV12SDjBDEJL', bvid: 'BV12SDjBDEJL' },
@@ -12138,21 +12144,38 @@ function peerShareVideo(force) {
     if (s.shareOn === false) return false;
     if (Math.random() * 100 >= (s.shareProb == null ? 30 : +s.shareProb)) return false;
   }
+  /* 发过的一个个记下来，整池轮完才回到开头，这样不会重复 */
+  const seen = (s.shareSeen && typeof s.shareSeen === 'object') ? s.shareSeen : (s.shareSeen = {});
   /* 先看他自己那本视频：库里有，就直接把视频发过来，聊天里点开就能看，不用跳外链 */
   let it = null, localVid = null;
   try {
     const lv = svidList().filter(v => v && v.mid);
-    if (lv.length && (force || Math.random() * 100 < 70)) localVid = lv[Math.floor(Math.random() * lv.length)];
+    const lvNew = lv.filter(v => !seen['m:' + v.mid]);
+    if (lv.length && (force || Math.random() * 100 < 70)) {
+      const pick = (lvNew.length ? lvNew : lv);
+      localVid = pick[Math.floor(Math.random() * pick.length)];
+    }
   } catch (e) {}
   if (!localVid) {
     /* 只挑能当场看到的：抖音（页内直插播放）、B 站（页内播放器）；小红书没有可播直链，不再发链接卡片 */
-    let pool = SHARE_POOL.filter(x => (x.plat === 'dy' && x.dyv) || x.plat === 'bili');
-    /* 最近发过的几条先跳过，别连着给你同一个 */
-    const recent = state.messages.slice(-5).map(mm => mm.vurl || mm.url || '').filter(Boolean);
-    const fresh = pool.filter(x => recent.indexOf(x.url) < 0);
-    pool = fresh.length ? fresh : pool;
-    it = pool[Math.floor(Math.random() * pool.length)] || SHARE_POOL[0];
+    const pool = SHARE_POOL.filter(x => (x.plat === 'dy' && x.dyv) || x.plat === 'bili');
+    const unseen = pool.filter(x => !seen['u:' + x.url]);
+    const lastUrl = ((state.messages.slice(-1)[0] || {}).vurl) || '';
+    if (unseen.length) {
+      const cand = unseen.filter(x => x.url !== lastUrl);
+      const use = cand.length ? cand : unseen;
+      it = use[Math.floor(Math.random() * use.length)];
+    } else {
+      /* 整池都发过一遍了：清掉记录重新开始，但避开上一条 */
+      Object.keys(seen).forEach(k => { if (k.indexOf('u:') === 0) delete seen[k]; });
+      const cand = pool.filter(x => x.url !== lastUrl);
+      const use = cand.length ? cand : pool;
+      it = use[Math.floor(Math.random() * use.length)];
+    }
   }
+  /* 记下这条已经发过 */
+  if (localVid) seen['m:' + localVid.mid] = 1;
+  else if (it) seen['u:' + it.url] = 1;
   let msg;
   if (!localVid && it && it.plat === 'dy' && it.dyv) {
     /* 抖音：直接把视频本身发过来，聊天里点开就在页里播，不出现链接卡片 */
@@ -21042,7 +21065,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u17';
+window.__BUILD = '1233u18';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
