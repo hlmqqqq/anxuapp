@@ -2882,7 +2882,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u23</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u24</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -6138,9 +6138,21 @@ function sendOwn() {
   const _ckId = pendingCk, _exId = pendingExp, _qId = pendingQ; pendingCk = null; pendingExp = null; pendingQ = null;
   pendingQuote = null; try { syncQuoteBar(); } catch (e) {}
   inputEl.value = ''; inputEl.style.height = 'auto'; syncSendBtn();
-  sfxPlay();
+  try { sfxPlay(); } catch (e) {}
   save(); if (playLayerOpen()) { appendChatMsg(_newMsg); refocusPlay(); } else renderChat(true);
   try { peerMaybeFav({ text }); } catch (e) {}
+  /* 你要视频：没有待回答的查岗/问卷时，他就当场分享一条 */
+  if (!call && !_ckId && !_qId && wantsVideo(text)) {
+    setTimeout(function () {
+      try {
+        const st = state.settings;
+        if (st.blockedByPeer || st.blockedByMe) return;
+        if (lockActive() || nightLockMode) return;
+        if (!peerShareVideo(true)) { try { deliver('视频都发完了，等新的。', null); } catch (e) {} }
+      } catch (e) {}
+    }, rndInt(700, 1500));
+    return;
+  }
   if (_ckId) { ckAnswerText(_ckId, text); inputEl.placeholder = '说点什么…'; return; }
   if (ckMarkIgnored()) {
     save(); renderChat(true);
@@ -6162,6 +6174,14 @@ function sendOwn() {
   triggerReply('send');
 }
 
+/* 你在聊天里说「发个视频」这类话，他就当场分享一条 */
+function wantsVideo(text) {
+  const t = String(text || '').trim();
+  if (!t || t.length > 40) return false;
+  if (!/视频/.test(t)) return false;
+  if (/不发|别发|不要发|不许发|别给我|不想要|没视频/.test(t)) return false;
+  return true;
+}
 function peerMimicMe() {
   const s = state.settings;
   if (s.mimicOn === false) return;
@@ -21164,7 +21184,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u23';
+window.__BUILD = '1233u24';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
