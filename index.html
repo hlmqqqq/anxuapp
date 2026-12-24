@@ -505,6 +505,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 /* 抖音式沉浸层：右侧互动栏 + 底部作者文案，数据都来自那条视频的真实信息 */
 .cp-dyui{position:absolute;inset:0;z-index:8;pointer-events:none;transform:translateZ(0);will-change:opacity}
 .cp-hit{position:absolute;inset:0;z-index:9;background:transparent;-webkit-tap-highlight-color:transparent}
+.cp-load{position:absolute;left:0;right:0;top:52%;text-align:center;color:rgba(255,255,255,.85);font-size:.78rem;z-index:11;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.cp-load.hide{display:none}
 .cp-playbtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateZ(0);width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.4);border:1.5px solid rgba(255,255,255,.7);color:#fff;font-size:1.2rem;line-height:51px;text-align:center;z-index:11;pointer-events:none;transition:opacity .2s}
 .cp-playbtn.off{opacity:0}
 .cp-dyui .cp-side{position:absolute;right:10px;bottom:150px;display:flex;flex-direction:column;align-items:center;gap:13px;z-index:12;pointer-events:auto}
@@ -2918,7 +2920,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u53</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u54</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -12387,9 +12389,10 @@ function openChatPlay(mid) {
       const _ds = m.desc || m.vtitle || m.title || '';
       const _av = m.avatar ? `<img src="${esc(m.avatar)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : '';
       const _poster = (m.cover || m.vcover || '');
-      box.innerHTML = `<video class="cp-vid cp-full" src="${esc(_src)}"${_poster ? ` poster="${esc(_poster)}"` : ''} referrerpolicy="no-referrer" playsinline webkit-playsinline preload="auto"></video>`
+      box.innerHTML = `<video class="cp-vid cp-full" src="${esc(_src)}"${_poster ? ` poster="${esc(_poster)}"` : ''} referrerpolicy="no-referrer" playsinline webkit-playsinline webkit-plays-inline muted autoplay preload="auto"></video>`
         + `<span class="cp-playbtn">▶</span>`
         + `<div class="cp-hit"></div>`
+        + `<div class="cp-load">正在加载视频…</div>`
         + `<div class="cp-dyui">`
         +   `<div class="cp-side">`
         +     `<div class="cp-av">${_av}<span class="cp-add">+</span></div>`
@@ -12405,25 +12408,55 @@ function openChatPlay(mid) {
         const _v = box.querySelector('video');
         const _pb = box.querySelector('.cp-playbtn');
         const _ht = box.querySelector('.cp-hit');
-        const _toggle = function () {
-          if (_v.paused || _v.ended) {
-            _v.muted = false;
-            const pr = _v.play();
-            if (pr && pr.catch) pr.catch(function () { _v.muted = true; _v.play().catch(function () {}); });
-          } else { _v.pause(); }
+        const _ld = box.querySelector('.cp-load');
+        let _blobTried = false;
+        const _ok = function () { if (_ld) _ld.classList.add('hide'); };
+        _v.addEventListener('loadeddata', _ok);
+        _v.addEventListener('canplay', _ok);
+        _v.addEventListener('playing', function () { _ok(); if (_pb) _pb.classList.add('off'); });
+        _v.addEventListener('pause', function () { if (_pb) _pb.classList.remove('off'); });
+        const _play = function () {
+          _v.muted = false;
+          const pr = _v.play();
+          if (pr && pr.catch) pr.catch(function () {
+            _v.muted = true;
+            const p2 = _v.play();
+            if (p2 && p2.catch) p2.catch(function () { _blobFallback(); });
+          });
         };
-        /* 容器里自动播放常被拦：先试有声，不行就静音播起来，画面一定在动 */
-        setTimeout(function () {
-          if (_v.paused) {
+        /* 播放不了就换成 Blob 本地流，绕开 CDN 对 <video> 直连的限制 */
+        const _blobFallback = function () {
+          if (_blobTried) return; _blobTried = true;
+          if (_ld) { _ld.classList.remove('hide'); _ld.textContent = '正在加载视频…'; }
+          if (typeof fetch !== 'function') return;
+          fetch(_src).then(function (r) {
+            if (!r.ok) throw new Error('http ' + r.status);
+            return r.blob();
+          }).then(function (b) {
+            const u = URL.createObjectURL(b);
+            _v.src = u; _v.load();
             const pr = _v.play();
-            if (pr && pr.catch) pr.catch(function () { _v.muted = true; _v.play().catch(function () {}); });
-          }
-        }, 260);
+            if (pr && pr.catch) pr.catch(function () {});
+            if (_ld) _ld.classList.add('hide');
+          }).catch(function () {
+            if (_ld) _ld.textContent = '这条视频加载失败，换一条看';
+          });
+        };
+        const _toggle = function () {
+          if (_v.paused || _v.ended) { _play(); }
+          else if (_v.muted) { _v.muted = false; }
+          else { _v.pause(); }
+        };
+        /* 打开就让画面自己动起来（先静音，iOS 允许） */
+        const _auto = _v.play();
+        if (_auto && _auto.catch) _auto.catch(function () { _v.muted = true; _v.play().catch(function () {}); });
+        /* 4 秒还没出画面，直接走本地流兜底 */
+        setTimeout(function () { if (_v.readyState < 2) _blobFallback(); }, 4000);
         if (_ht) _ht.addEventListener('click', _toggle);
         if (_v && _pb) {
           const sync = function () { _pb.classList.toggle('off', !_v.paused); };
           _v.addEventListener('play', sync); _v.addEventListener('pause', sync); sync();
-          _v.addEventListener('click', _toggle); _pb.addEventListener('click', _toggle);
+
           _pb.addEventListener('click', function () { _v.play().catch(function () {}); });
           _pb.style.pointerEvents = 'auto';
         }
@@ -21582,7 +21615,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u53';
+window.__BUILD = '1233u54';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
