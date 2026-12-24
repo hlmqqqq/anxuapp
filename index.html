@@ -2871,7 +2871,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233o</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233p</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -7450,16 +7450,19 @@ function peerSendPay() {
     const st = state.stickers[Math.floor(Math.random() * state.stickers.length)];
     if (st && stkSrc(st)) pstk = { id: st.id, src: stkSrc(st) };
   }
-  /* 他发红包也会用你做过的那几张封面 */
+  /* 他发红包就用你设置的封面（你做好了封面，他那边的红包也套你的） */
   var pcover = null;
   try {
     if (rp) {
-      const his = (state.settings.peerCovers || []).filter(Boolean);
-      if (his.length) {
-        pcover = his[Math.floor(Math.random() * his.length)];
+      const mine = (state.settings.rpCovers || []).filter(Boolean);
+      if (mine.length) {
+        pcover = (state.settings.rpCover && mine.indexOf(state.settings.rpCover) >= 0)
+          ? state.settings.rpCover
+          : mine[mine.length - 1];
+        if (mine.length > 1 && Math.random() < 0.3) pcover = mine[Math.floor(Math.random() * mine.length)];
       } else {
-        const cvs = (state.settings.rpCovers || []).filter(Boolean);
-        if (cvs.length && Math.random() < 0.6) pcover = cvs[Math.floor(Math.random() * cvs.length)];
+        const his = (state.settings.peerCovers || []).filter(Boolean);
+        if (his.length) pcover = his[Math.floor(Math.random() * his.length)];
       }
     }
   } catch (e) {}
@@ -20723,7 +20726,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233o';
+window.__BUILD = '1233p';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
