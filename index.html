@@ -676,10 +676,13 @@ body.ep-open #btnSend{display:none!important}
 #app-chat .sysmsg{text-align:center;font-size:.78rem;color:var(--wx-tm);margin:12px 0;padding:0 20px;line-height:1.5}
 #app-chat .bubble.img,#app-chat .msg.me .bubble.img,#app-chat .msg .bubble.img{padding:0;background:transparent;border:0;box-shadow:none;border-radius:8px;overflow:hidden;line-height:0;max-width:120px}
 #app-chat .bubble.img::before,#app-chat .msg.me .bubble.img::before{display:none}
-#app-chat .bubble.img .mvid{display:block;max-width:110px;max-height:150px;border-radius:8px;background:#000}
-#app-chat .mvidbox{position:relative;display:inline-block;line-height:0;border-radius:8px;overflow:hidden;background:#000;cursor:pointer}
-#app-chat .mvid-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.5);border:1.5px solid rgba(255,255,255,.8);color:#fff;font-size:.8rem;line-height:31px;text-align:center;pointer-events:none}
-#app-chat .mvidcap{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:.62rem;line-height:1.3;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app-chat .bubble.img .mvid{display:block;width:168px;height:224px;object-fit:cover;border-radius:12px;background:#000}
+#app-chat .mvidbox{position:relative;display:block;width:168px;line-height:0;border-radius:12px;overflow:hidden;background:#0B0D10;cursor:pointer}
+#app-chat .mvidbox .mvidph{width:168px;height:224px;min-height:0;background:linear-gradient(160deg,#242A33,#0C0F13 60%,#05070A);color:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:0}
+#app-chat .mvid-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:rgba(0,0,0,.42);border:1.5px solid rgba(255,255,255,.75);color:#fff;font-size:.92rem;line-height:39px;text-align:center;pointer-events:none;backdrop-filter:blur(2px)}
+#app-chat .mvid-tags{position:absolute;left:7px;top:7px;display:flex;align-items:center;gap:4px;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.5);color:#fff;font-size:.58rem;line-height:1.5;letter-spacing:.02em;pointer-events:none}
+#app-chat .mvid-tags i{width:9px;height:9px;border-radius:2px;background:#FE2C55;display:inline-block}
+#app-chat .mvidcap{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 7px;font-size:.68rem;line-height:1.35;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app-chat .bubble.img .live-tag{position:absolute;left:6px;top:6px;padding:1px 6px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:.6rem;line-height:1.5}
 @keyframes livePulse{0%{transform:scale(1)}100%{transform:scale(1.05)}}
 #app-chat .bubble.img .mimg.live{animation:livePulse 3.2s ease-in-out infinite alternate}
@@ -2887,7 +2890,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u42</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u43</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5530,8 +5533,9 @@ function msgHTML(m) {
     outerRef = m.vsrc ? ' referrerpolicy="no-referrer"' : '';
     const _box = _vsrc
       ? `<video class="mvid" src="${esc(_vsrc)}"${outerRef} playsinline webkit-playsinline muted preload="none"></video>`
-      : `<div class="mvidph">抖音视频</div>`;
-    inner = `<div class="mvidbox" data-vidplay="${m.id}">${_box}<span class="mvid-play">▶</span>${(m.vtitle || m.text) ? `<span class="mvidcap">${esc(m.vtitle || m.text)}</span>` : ''}</div>`;
+      : `<div class="mvidph"></div>`;
+    const _plat = (m.plat === 'bili') ? 'B站' : (m.plat === 'xhs') ? '小红书' : '抖音';
+    inner = `<div class="mvidbox" data-vidplay="${m.id}">${_box}<span class="mvid-tags"><i></i>${_plat}</span><span class="mvid-play">▶</span>${(m.vtitle || m.text) ? `<span class="mvidcap">${esc(m.vtitle || m.text)}</span>` : ''}</div>`;
   } else if (m.img) {
     inner = `<img class="mimg${m.live ? ' live' : ''}" src="${animUrl(mediaSrc(m.img))}" alt="">${m.live ? '<span class="live-tag">动态</span>' : ''}`;
   } else {
@@ -21438,7 +21442,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u42';
+window.__BUILD = '1233u43';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
