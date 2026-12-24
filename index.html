@@ -2223,6 +2223,10 @@ body.ep-open #btnSend{display:none!important}
 #tarotScr .btn.solid{background:#EFEAF6;color:#161325}
 #fmSheet{position:absolute;inset:0;z-index:97;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(3px)}
 #fmSheet.on{display:flex}
+.ch-qimg{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin:7px 0 2px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.jz-covbox{position:relative;margin:4px 0 8px}
+.jz-covbox img{display:block;width:100%;max-height:170px;object-fit:cover;border-radius:12px}
+.jz-covbox .x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:.8rem}
 #fmSheet .jz-card{padding-bottom:0}
 .fm-view{max-height:52vh;overflow-y:auto;margin:2px 0 10px}
 .fm-v{padding:10px 0;border-bottom:1px solid rgba(120,130,145,.14)}
@@ -2874,7 +2878,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u7</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u8</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4236,12 +4240,14 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
   <div id="jzSheet"><div class="jz-card">
     <div class="jz-t">抉择</div>
     <input class="jz-in" id="jzQ" placeholder="问题，如：今天吃什么">
+    <div id="jzCov"></div>
     <div id="jzOpts"></div>
     <div id="jzImgs"></div>
     <div class="jz-btns">
       <button id="jzAdd">＋加选项</button>
       <button id="jzDel">−减选项</button>
       <button id="jzAddImg">＋加图片</button>
+      <button id="jzAddCover">＋问题配图</button>
       <button id="jzMulti">允许多选</button>
       <button id="jzCols">每行 4 张</button>
     </div>
@@ -5410,7 +5416,7 @@ function msgHTML(m) {
     const btns = `<div class="ch-opt ${grid ? 'grid' : ''}">${ops.map((o, i) => `<button data-cact="pick:${m.id}:${i}" disabled class="${peerP.includes(i) ? 'pk' : ''}">${o.img ? `<img src="${o.img}" alt="">` : `<span>${esc(o.t || '')}</span>`}</button>`).join('')}</div>`;
     const names = list => list.map(i => '「' + lab(i) + '」').join('');
     const res = peerP.length ? ('他选了' + names(peerP) + (peerP.length > 1 ? '（多选）' : '')) : '他在看…';
-    inner = `<div class="ckreq chreq"><div class="ck-t">抉择</div><div class="ck-s ch-q">${esc(m.text)}</div>${btns}<div class="ck-s">${esc(res)}</div></div>`;
+    inner = `<div class="ckreq chreq"><div class="ck-t">抉择</div><div class="ck-s ch-q">${esc(m.text)}</div>${m.qimg ? `<img class="ch-qimg" src="${m.qimg}" alt="">` : ''}${btns}<div class="ck-s">${esc(res)}</div></div>`;
   } else if (m.kind === 'media') {
     const mu = m.mtype === 'music';
     const stt = m.mstate || (mine ? 'wait' : 'pending');
@@ -7531,6 +7537,8 @@ function jzRender() {
   box.innerHTML = jzDraft.texts.map((v, i) => `<input class="jz-in" data-jzt="${i}" value="${esc(v)}" placeholder="选项${String.fromCharCode(65 + i)}">`).join('');
   imgs.className = 'jz-imgs ' + (jzDraft.cols === 3 ? 'c3' : 'c4');
   imgs.innerHTML = jzDraft.imgs.map((src, i) => `<div class="jz-img"><img src="${src}" alt=""><button class="x" data-jzimg="${i}">×</button></div>`).join('');
+  const cov = $('#jzCov');
+  if (cov) cov.innerHTML = jzDraft.mainImg ? `<div class="jz-covbox"><img src="${jzDraft.mainImg}" alt=""><button class="x" id="jzCovDel">×</button></div>` : '';
   $('#jzMulti').classList.toggle('on', jzDraft.multi);
   $('#jzCols').textContent = jzDraft.cols === 3 ? '每行 3 张' : '每行 4 张';
   $('#jzQ').value = jzDraft.q || '';
@@ -7540,7 +7548,7 @@ function jzCollect() {
   $$('#jzOpts [data-jzt]').forEach(inp => { jzDraft.texts[+inp.dataset.jzt] = inp.value; });
 }
 function openChoiceComposer() {
-  jzDraft = { q: '', texts: ['', ''], imgs: [], multi: false, cols: 4 };
+  jzDraft = { q: '', texts: ['', ''], imgs: [], multi: false, cols: 4, mainImg: '' };
   jzRender();
   $('#jzSheet').classList.add('on');
   setTimeout(() => { try { $('#jzQ').focus(); } catch (e) {} }, 200);
@@ -7551,6 +7559,17 @@ $('#jzAdd').addEventListener('click', () => { jzCollect(); jzDraft.texts.push(''
 $('#jzDel').addEventListener('click', () => { jzCollect(); if (jzDraft.texts.length > 2) jzDraft.texts.pop(); jzRender(); });
 $('#jzMulti').addEventListener('click', () => { jzCollect(); jzDraft.multi = !jzDraft.multi; jzRender(); });
 $('#jzCols').addEventListener('click', () => { jzCollect(); jzDraft.cols = jzDraft.cols === 4 ? 3 : 4; jzRender(); });
+$('#jzAddCover').addEventListener('click', () => {
+  jzCollect();
+  pickFiles('image/*', async fs => {
+    if (!fs || !fs.length) return;
+    try { jzDraft.mainImg = await compressImage(fs[0], 900, 'image/jpeg', 0.85); } catch (e) {}
+    jzRender();
+  });
+});
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'jzCovDel') { jzCollect(); jzDraft.mainImg = ''; jzRender(); }
+});
 $('#jzAddImg').addEventListener('click', () => {
   jzCollect();
   pickFiles('image/*', async fs => {
@@ -7569,7 +7588,7 @@ document.addEventListener('click', e => {
   if (!jzDraft.q) { toast('先写个问题'); return; }
   if (opts.length < 2) { toast('至少两个选项'); return; }
   /* 选项、图片都没有数量上限 */
-  const m = { id: uid(), from: 'me', mid: null, text: jzDraft.q, t: Date.now(), read: true, quote: null, kind: 'choice', options: opts, multi: !!jzDraft.multi, myPick: null, peerPick: null };
+  const m = { id: uid(), from: 'me', mid: null, text: jzDraft.q, t: Date.now(), read: true, quote: null, kind: 'choice', options: opts, multi: !!jzDraft.multi, myPick: null, peerPick: null, qimg: jzDraft.mainImg || '' };
   state.messages.push(m); save();
   closeChoiceComposer(); closeSheet();
   openApp('chat'); setTimeout(() => { renderChat(true); }, 200);
@@ -20840,7 +20859,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u7';
+window.__BUILD = '1233u8';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
