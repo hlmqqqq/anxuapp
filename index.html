@@ -2855,7 +2855,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233k</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233l</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4259,7 +4259,7 @@ const DEFAULTS = {
     typingOn: true, typingText: '对方正在输入…',
     delayMin: 1, delayMax: 5, countMin: 1, countMax: 3,
     proactiveOn: true, proactiveMin: 45, proactiveMax: 150,
-    applyTimes: 3, applyLoop: true, applyCount: 0, peerDelMeProb: 3, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, dialHangProb: 25, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 5, cardProb: 6, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 2, emoCount: 'rand', emoRand: 1, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
+    applyTimes: 3, applyLoop: true, applyCount: 0, peerDelMeProb: 3, invMusProb: 3, invVidProb: 3, patReplyProb: 8, callOn: true, callMin: 35, hangMin: 25, hangMax: 90, hangProb: 8, dialHangProb: 25, roomReqSec: 20, roomAgreeProb: 72, payOn: true, payProb: 20, cardProb: 6, payMinR: 0, payMaxR: 0, payMinT: 0, payMaxT: 0, callProb: 65, videoProb: 35, answerProb: 85, patOn: true, patProb: 15, patBackProb: 60, lockProb: 25, keepLockProb: 55, lockIgnoreProb: 100, angryProb: 10, ckIgnoreProb: 45, applyMin: 3, applyMax: 45, applyProb: 100, forms: [], fmVer: 0, stkProb: 5, emoProb: 2, emoCount: 'rand', emoRand: 1, myStatus: '', peerStatus: '', peerStatusVer: 0, peerRecallOn: true, peerRecallProb: 12, calOn: true, periodAhead: 2, cal: { events: [], period: { start: '', cycle: 28, days: 5 }, sent: [] }, patSuffixes: [], peerRenameBack: 50, peerPrevName: '', checkOn: true, checkProb: 3, checkMin: 12, checkShotProb: 3, forceProb: 50, peerFavs: [], surveyOn: true, surveyProb: 5, formFillMin: 6, formFillMax: 16, surveys: [], pfVer: 1, cvBgs: [], cvFigs: [],
     noReplyOn: false, noReplyProb: 30,
     quoteOn: false, quoteProb: 60,
     letterOn: true, letterProb: 6,
@@ -4957,7 +4957,11 @@ function syncControls() {
     if (S.momProb == null) S.momProb = 3;
     if (!S.momLow) { S.momLow = 1; if ((+S.momProb || 0) > 3) S.momProb = 3; }
     if (S.letterProb == null) S.letterProb = 6;
-    if (S.payProb == null) S.payProb = 5;
+    if (S.payProb == null) S.payProb = 20;
+    if (!S.__payBump) {   /* 老存档里 5% 太少，一次性拉到 20% */
+      S.__payBump = 1;
+      if ((+S.payProb || 0) <= 5) S.payProb = 20;
+    }
     if (S.checkProb == null) S.checkProb = 3;
     if (S.surveyProb == null) S.surveyProb = 5;
     if (S.patProb == null) S.patProb = 15;
@@ -17793,7 +17797,7 @@ function catchUpOffline() {
     tt = at;
     /* 先按概率掷：红包/转账、问卷、拍一拍 */
     const hits = [];
-    if (s.payOn && freqCd('pay', 30) && Math.random() * 100 < (s.payProb == null ? 5 : +s.payProb)) hits.push('pay');
+    if (s.payOn && freqCd('pay', 20) && Math.random() * 100 < (s.payProb == null ? 20 : +s.payProb)) hits.push('pay');
     if (s.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (s.surveyProb == null ? 5 : +s.surveyProb)) hits.push('survey');
     if (s.patOn && freqCd('pat', 30) && Math.random() * 100 < (s.patProb == null ? 15 : +s.patProb)) hits.push('pat');
     if (freqCd('card', 90) && Math.random() * 100 < (s.cardProb == null ? 3 : +s.cardProb)) hits.push('card');
@@ -17887,7 +17891,7 @@ function scheduleProactive() {
     const ss = state.settings;
     /* 每一次主动触发：红包/转账、查岗各自按自己的概率掷一次；都没中就发消息 */
     const hits = [];
-    if (ss.payOn && freqCd('pay', 30) && Math.random() * 100 < (ss.payProb == null ? 5 : +ss.payProb)) hits.push('pay');
+    if (ss.payOn && freqCd('pay', 20) && Math.random() * 100 < (ss.payProb == null ? 20 : +ss.payProb)) hits.push('pay');
     if (ss.checkOn && freqCd('check', 30) && Math.random() * 100 < (ss.checkProb == null ? 3 : +ss.checkProb)) hits.push('check');
     if (ss.surveyOn && freqCd('survey', 30) && Math.random() * 100 < (ss.surveyProb == null ? 5 : +ss.surveyProb)) hits.push('survey');
     if (ss.patOn && freqCd('pat', 30) && Math.random() * 100 < (ss.patProb == null ? 15 : +ss.patProb)) hits.push('pat');
@@ -20159,7 +20163,7 @@ async function init() {
    try { if (!state.settings.ckSlow) { state.settings.checkProb = 8; state.settings.ckSlow = 1; save(); } } catch (e) {}
    try { if (!state.settings.freqSlow) {
      const st = state.settings;
-     const drops = { proactiveMin: 60, proactiveMax: 180, payProb: 5, checkProb: 3, surveyProb: 5, patProb: 15, emoProb: 4, stkProb: 5, letterProb: 6, momProb: 8, momImgProb: 10, peerUnlikeProb: 3, peerLikeProb: 4, checkShotProb: 3, shareProb: 3, peerRecallProb: 8 };
+     const drops = { proactiveMin: 60, proactiveMax: 180, payProb: 20, checkProb: 3, surveyProb: 5, patProb: 15, emoProb: 4, stkProb: 5, letterProb: 6, momProb: 8, momImgProb: 10, peerUnlikeProb: 3, peerLikeProb: 4, checkShotProb: 3, shareProb: 3, peerRecallProb: 8 };
      Object.keys(drops).forEach(function (k) { if (st[k] != null && +st[k] > drops[k]) st[k] = drops[k]; });
      if (st.mus) {
        const d2 = { peerMusProb: 2, peerMusNextProb: 2, peerMusPauseProb: 2, peerMusModeProb: 1 };
@@ -20545,7 +20549,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233k';
+window.__BUILD = '1233l';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
