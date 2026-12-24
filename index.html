@@ -2571,8 +2571,6 @@ html[data-theme="light"] #callScr{
 .c-add{width:42px;height:42px;border:0;background:transparent;color:var(--c-ink);display:none;place-items:center}
 .c-add svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
 #callScr.on .c-add.show{display:grid}
-#callScr.on #callPipBtn{display:grid}
-#callScr.mini #callPipBtn{display:none!important}
 #callScr.mini .c-top,#callScr.vid .c-top{display:none!important}
 /* 头像：圆角方形（微信通话样式） */
 #callScr:not(.vid) .call-av{width:88px;height:88px;border-radius:14px;background:var(--c-soft);box-shadow:0 10px 30px -12px rgba(0,0,0,.55);margin-top:6px}
@@ -2880,7 +2878,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u11</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u12</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -4110,7 +4108,6 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
       <button id="callMiniBtn" aria-label="缩小窗口"><svg viewBox="0 0 24 24"><rect x="3.2" y="5.2" width="17.6" height="13.6" rx="3"/><rect x="11.8" y="10.2" width="7.6" height="6.3" rx="1.6"/></svg></button>
       <span class="c-timer" id="callTimer">00:00</span>
       <button class="c-add" id="callAdd" aria-label="添加"><svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
-      <button class="c-add" id="callPipBtn" aria-label="浮到桌面"><svg viewBox="0 0 24 24"><rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2.8"/><rect x="12.4" y="11.2" width="7.2" height="6" rx="1.5"/><path d="M6.4 8.6h5"/></svg></button>
     </div>
     <div class="call-wrap">
       <div class="call-av" id="callAv"></div>
@@ -18318,98 +18315,6 @@ function renderCvScene() {
   } else { fg.style.display = 'none'; }
 
 }
-/* ---------------- 浮到桌面：把通话页画成视频流，用系统画中画浮在桌面 ---------------- */
-let __pipCv = null, __pipCtx = null, __pipVid = null, __pipStream = null, __pipTimer = null, __pipAc = null;
-function pipDraw() {
-  if (!call || !__pipCtx) return;
-  const W = __pipCv.width, H = __pipCv.height, c = __pipCtx;
-  const g = c.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#23262B'); g.addColorStop(.55, '#16181C'); g.addColorStop(1, '#0D0E10');
-  c.fillStyle = g; c.fillRect(0, 0, W, H);
-  const p = callPeerInfo();
-  const av = $('#callAv') ? $('#callAv').querySelector('img') : null;
-  const cx = W / 2, cy = H * 0.42, r = Math.min(W, H) * 0.20;
-  if (av && av.complete && av.naturalWidth) {
-    c.save(); c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.closePath(); c.clip();
-    const sc = Math.max(2 * r / av.naturalWidth, 2 * r / av.naturalHeight);
-    c.drawImage(av, cx - r, cy - r, av.naturalWidth * sc, av.naturalHeight * sc);
-    c.restore();
-  } else {
-    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fillStyle = '#3A3D44'; c.fill();
-    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '600 ' + Math.round(r * 0.92) + 'px -apple-system,"PingFang SC",sans-serif';
-    c.fillText(String(p.name || '').slice(0, 1), cx, cy - r * 0.04);
-  }
-  c.textAlign = 'center'; c.textBaseline = 'top';
-  c.fillStyle = '#fff'; c.font = '600 ' + Math.round(W * 0.085) + 'px -apple-system,"PingFang SC",sans-serif';
-  c.fillText(p.name || '', W / 2, cy + r + Math.round(W * 0.06));
-  const act = call.state === 'active';
-  c.fillStyle = 'rgba(255,255,255,.64)'; c.font = Math.round(W * 0.055) + 'px -apple-system,"PingFang SC",sans-serif';
-  const line = act ? callDurText((Date.now() - (call.activeAt || call.t0)) / 1000)
-    : (call.state === 'calling' ? '正在呼叫…' : call.state === 'ringing' ? '来电' : '通话中');
-  c.fillText(line, W / 2, cy + r + Math.round(W * 0.19));
-  c.fillStyle = 'rgba(255,255,255,.36)'; c.font = Math.round(W * 0.042) + 'px -apple-system,"PingFang SC",sans-serif';
-  c.fillText((call.kind === 'video' ? '视频通话' : '语音通话') + ' · 浮在桌面', W / 2, H - Math.round(W * 0.10));
-}
-function pipStop() {
-  clearInterval(__pipTimer); __pipTimer = null;
-  try { if (document.pictureInPictureElement) document.exitPictureInPicture(); } catch (e) {}
-  try { if (__pipVid && __pipVid.webkitPresentationMode === 'picture-in-picture') __pipVid.webkitSetPresentationMode('none'); } catch (e) {}
-  try { if (__pipVid) { __pipVid.pause(); __pipVid.srcObject = null; __pipVid.remove(); } } catch (e) {}
-  try { if (__pipAc) __pipAc.close(); } catch (e) {}
-  __pipAc = null; __pipVid = null; __pipStream = null; __pipCv = null; __pipCtx = null;
-}
-function pipBuild() {
-  if (__pipVid) return __pipVid;
-  if (!(window.HTMLCanvasElement && HTMLCanvasElement.prototype.captureStream)) return null;
-  try {
-    const cv = document.createElement('canvas');
-    cv.width = 360; cv.height = 480;
-    __pipCv = cv; __pipCtx = cv.getContext('2d');
-    __pipStream = cv.captureStream(8);
-    /* 加一条静音音轨：很多浏览器只肯给「有声音的视频」开画中画 */
-    try {
-      const ACc = window.AudioContext || window.webkitAudioContext;
-      if (ACc) {
-        const ac = new ACc();
-        const osc = ac.createOscillator(), gn = ac.createGain(), dest = ac.createMediaStreamDestination();
-        gn.gain.value = 0.00001; osc.connect(gn); gn.connect(dest); osc.start();
-        try { ac.resume(); } catch (e) {}
-        __pipAc = ac;
-        const at = dest.stream.getAudioTracks()[0];
-        if (at) __pipStream.addTrack(at);
-      }
-    } catch (e) {}
-    const v = document.createElement('video');
-    v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
-    v.muted = true; v.autoplay = true;
-    v.style.cssText = 'position:fixed;right:0;bottom:0;width:180px;height:240px;opacity:.01;pointer-events:none;z-index:1';
-    v.srcObject = __pipStream;
-    document.body.appendChild(v);
-    __pipVid = v;
-    pipDraw();
-    __pipTimer = setInterval(pipDraw, 1000);
-    try { const pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {}
-    return v;
-  } catch (e) { return null; }
-}
-function pipStart() {
-  if (!call) return;
-  const v = pipBuild();
-  if (!v) { toast('这台设备不支持浮到桌面'); return; }
-  /* 必须在这一下手势里直接请求画中画，定时器里再请求会被浏览器拒掉 */
-  let req = null;
-  try {
-    if (v.requestPictureInPicture && document.pictureInPictureEnabled) req = v.requestPictureInPicture();
-    else if (typeof v.webkitSupportsPresentationMode === 'function' && v.webkitSupportsPresentationMode('picture-in-picture')) { v.webkitSetPresentationMode('picture-in-picture'); req = Promise.resolve(1); }
-  } catch (e) { req = Promise.reject(e); }
-  if (!req) { toast('这台设备不支持浮到桌面'); return; }
-  Promise.resolve(req).then(function () {
-    toast('已经浮到桌面了，退出去也还在');
-  }).catch(function (err) {
-    toast('这台设备没能开出画中画小窗（浏览器不允许）');
-  });
-}
 function renderCall() {
   const scr = $('#callScr'); if (!scr || !scr.classList.contains('on')) return;
   const p = callPeerInfo();
@@ -18671,7 +18576,6 @@ function scheduleCallHang() {
 let callDropTimer = null;
 function endCall(reason) {
   if (!call) return;
-  try { pipStop(); } catch (e) {}
   clearTimeout(callDropTimer); callDropTimer = null;
   const c = call; call = null;
   clearTimeout(callRingTimer); clearTimeout(callActTimer); clearInterval(callTick);
@@ -18704,7 +18608,6 @@ function startCall(dir, ckind) {
   $('#callScr').classList.add('on');
   try { $('#callScr').classList.remove('mini'); $('#callScr').style.left = ''; $('#callScr').style.top = ''; $('#callScr').style.right = ''; $('#callScr').style.bottom = ''; } catch (e) {}
   renderCall();
-  try { pipBuild(); } catch (e) {}
   if (dir === 'in') {
     callBuzz(true);
     callRingTimer = setTimeout(() => { if (call && call.state === 'ringing') { toast('对方挂断了'); endCall('missed'); } }, 26000);
@@ -18721,7 +18624,6 @@ function startCall(dir, ckind) {
 }
 { const ch = $('#cvHang'); if (ch) ch.addEventListener('click', () => { try { endCall('hangup'); toast('已挂断'); } catch (e) {} }); }
 $('#cvPipTog').addEventListener('click', e => { e.stopPropagation(); toggleCallMini(); });
-{ const pb = $('#callPipBtn'); if (pb) pb.addEventListener('click', e => { e.stopPropagation(); pipStart(); }); }
 { const rs = $('#rmSwap'); if (rs) rs.addEventListener('click', () => { try { roomReqStart('me', 'next'); } catch (e) {} }); }
 
 { const mb = $('#callMiniBtn'); if (mb) mb.addEventListener('click', e => { e.stopPropagation(); toggleCallMini(true); }); }
@@ -20972,7 +20874,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u11';
+window.__BUILD = '1233u12';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
