@@ -2874,7 +2874,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u4</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u5</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -5452,6 +5452,7 @@ function msgHTML(m) {
     const st2 = m.ckState || 'pending';
     const sub = st2 === 'pending' ? (m.ckLine || (photo ? '他现在就要一张照片' : '他在等你回话'))
       : st2 === 'answered' ? ('已回答' + (m.ckAnswer ? '：' + m.ckAnswer : ''))
+      : st2 === 'ignored' ? '你忽略了'
       : st2 === 'timeout' ? '超时没有回应' : '你拒绝了';
     const btns = (st2 === 'pending' && !mine) ? `<div class="ck-btns"><button data-ckact="ans:${m.id}">${photo ? '拍照' : '回答'}</button><button data-ckact="no:${m.id}">拒绝</button></div>` : '';
     inner = `<div class="ckreq chreq${st2 === 'pending' ? '' : ' done'}"><div class="ck-t">查岗 · ${photo ? '拍一张' : '回话'}</div><div class="ck-s">${esc(sub)}</div>${btns}</div>`;
@@ -6112,10 +6113,9 @@ function sendOwn() {
   save(); if (playLayerOpen()) { appendChatMsg(_newMsg); refocusPlay(); } else renderChat(true);
   try { peerMaybeFav({ text }); } catch (e) {}
   if (_ckId) { ckAnswerText(_ckId, text); inputEl.placeholder = '说点什么…'; return; }
-  if (ckClearPendingByUser(text)) {
+  if (ckMarkIgnored()) {
     save(); renderChat(true);
-    setTimeout(() => { try { triggerReply('check'); } catch (e) {} }, rndInt(1200, 2200));
-    return;
+    setTimeout(ckMaybeForce, rndInt(600, 1400));
   }
   if (_qId) {
     const qm = state.messages.find(x => x.id === _qId);
@@ -6511,7 +6511,7 @@ function pushStickerMessage(src) {
   }
   const m = { id: uid(), from: 'me', mid: null, text: '', img: ref, kind: 'sticker', t: Date.now(), read: false, quote: null };
   state.messages.push(m);
-  ckClearPendingByUser('表情');
+  ckMarkIgnored();
   sfxPlay(); save(); renderChat(true);
   if (rejectIfBlocked(m)) return;
   triggerReply('send');
@@ -6519,7 +6519,7 @@ function pushStickerMessage(src) {
 function pushImageMessage(src, live) {
   const m = { id: uid(), from: 'me', mid: null, text: '', img: src, live: !!live, t: Date.now(), read: false, quote: null };
   state.messages.push(m);
-  ckClearPendingByUser('图片');
+  ckMarkIgnored();
   sfxPlay(); save(); renderChat(true);
   try { peerMaybeFav({ img: src }); } catch (e) {}
   if (rejectIfBlocked(m)) return;
@@ -6528,7 +6528,7 @@ function pushImageMessage(src, live) {
 function pushVideoMessage(src) {
   const m = { id: uid(), from: 'me', mid: null, text: '', vid: src, t: Date.now(), read: false, quote: null };
   state.messages.push(m);
-  ckClearPendingByUser('视频');
+  ckMarkIgnored();
   sfxPlay(); save(); renderChat(true);
   if (rejectIfBlocked(m)) return;
   triggerReply('send');
@@ -6732,7 +6732,7 @@ function pushLocMessage(o) {
   const m = { id: uid(), from: 'me', mid: null, text: '', t: Date.now(), read: false, quote: null, kind: 'loc',
     locTitle: o.title || '我的位置', locAddr: o.addr || '', locLat: +(+o.lat).toFixed(6), locLng: +(+o.lng).toFixed(6), locMap: o.map || '' };
   state.messages.push(m);
-  ckClearPendingByUser('位置');
+  ckMarkIgnored();
   sfxPlay(); save(); renderChat(true);
   if (rejectIfBlocked(m)) return;
   triggerReply('send');
@@ -7729,11 +7729,11 @@ function ckBigTimeout() {
   if (curApp === 'chat') { try { renderChat(); } catch (e) {} }
   if (!lockActive()) startLockScreen(10, 60);
 }
-/* 你在聊天里发了任意消息，都算回了这条查岗，未回复锁屏不再触发 */
-function ckClearPendingByUser(answer) {
+/* 你发的普通消息/表情/图片/视频/位置都不算回答：只把这条查岗记为“忽略”，回答内容不挂上去 */
+function ckMarkIgnored() {
   const pend = (state.messages || []).filter(x => x.kind === 'ckreq' && x.from === 'peer' && (x.ckState || 'pending') === 'pending');
   if (!pend.length) return false;
-  pend.forEach(x => { x.ckState = 'answered'; x.ckAnswer = answer || '已回答'; });
+  pend.forEach(x => { x.ckState = 'ignored'; x.ckAnswer = ''; });
   try { closeCkBig(); } catch (e) {}
   return true;
 }
@@ -20805,7 +20805,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u4';
+window.__BUILD = '1233u5';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
