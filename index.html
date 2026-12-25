@@ -3903,11 +3903,13 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
           <div class="bk-name">我的日记</div>
         </div>
       </div>
-      <div class="dy-hint">点开一本，才是里面的字</div>
+      <div class="dy-hint">点开一本，才是里面的字 · 左右滑翻页</div>
+      <button class="dy-iconbtn" id="dyIconBtn">换图标</button>
     </div>
     <div class="app-body">
       <div class="dy-book" id="dyBook"></div>
     </div>
+    <input type="file" id="dyIconFile" accept="image/*" style="position:absolute;width:0;height:0;opacity:0;pointer-events:none">
   </section>
 <div id="dyMoodSheet">
   <div class="dms-card">
@@ -14362,41 +14364,78 @@ var dyRestart = 0;
 function dySwap() {
   openDyShelf();
 }
-function dyTurn(dir) {
+var dyIdx = 0;
+function dyPages() {
+  var book = $('#dyBook'); if (!book) return [];
+  return [].slice.call(book.querySelectorAll('.dy-page'));
+}
+function dyGoto(i, anim) {
   try {
     var book = $('#dyBook'); if (!book) return false;
-    var pages = [].slice.call(book.querySelectorAll('.dy-page'));
-    if (!pages.length) return false;
-    var bTop = book.getBoundingClientRect().top;
-    var pos = pages.map(function (p) { return p.getBoundingClientRect().top - bTop + book.scrollTop; });
-    var cur = 0;
-    for (var i = 0; i < pos.length; i++) { if (pos[i] - book.scrollTop <= 30) cur = i; }
-    var idx = cur + dir;
+    var pages = dyPages(); if (!pages.length) return false;
+    var tr = book.querySelector('.dy-track'); if (!tr) return false;
+    var n = pages.length;
+    i = Math.max(0, Math.min(n - 1, i));
+    dyIdx = i;
+    var w = book.clientWidth || 1;
+    tr.style.transition = anim === false ? 'none' : 'transform .32s cubic-bezier(.22,.9,.3,1)';
+    tr.style.transform = 'translateX(' + (-i * w) + 'px)';
+    return true;
+  } catch (e) { return false; }
+}
+function dyTurn(dir) {
+  try {
+    var pages = dyPages(); if (!pages.length) return false;
+    var idx = dyIdx + dir;
     if (idx < 0 || idx >= pages.length) return false;
-    book.scrollTop = Math.max(0, pos[idx] - 12);
+    dyGoto(idx, true);
     return true;
   } catch (e) { return false; }
 }
 (function () {
   try {
     var bk = document.getElementById('dyBook'); if (!bk) return;
-    var sy = 0, sx = 0, moved = 0;
+    var x0 = 0, y0 = 0, dx = 0, moved = 0, dragging = 0, vdrag = 0;
+    function track() { return bk.querySelector('.dy-track'); }
     bk.addEventListener('touchstart', function (e) {
-      if (e.touches.length !== 1) { moved = 0; return; }
-      sy = e.touches[0].clientY; sx = e.touches[0].clientX; moved = 0;
+      if (e.touches.length !== 1) { dragging = 0; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; moved = 0; vdrag = 0; dragging = 1;
     }, { passive: true });
     bk.addEventListener('touchmove', function (e) {
-      if (e.touches.length !== 1) return;
-      var dy = Math.abs(e.touches[0].clientY - sy), dx = Math.abs(e.touches[0].clientX - sx);
-      if (dy > 20 && dy > dx * 1.4) moved = 1;
+      if (!dragging || e.touches.length !== 1) return;
+      var mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      if (!moved && Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) * 1.2) moved = 1;
+      if (!moved) { if (Math.abs(my) > 12) vdrag = 1; return; }
+      dx = mx;
+      var tr = track(); if (!tr) return;
+      var n = dyPages().length; if (!n) return;
+      var w = bk.clientWidth || 1;
+      var i = dyIdx;
+      if ((i === 0 && dx > 0) || (i === n - 1 && dx < 0)) dx = dx * 0.32;
+      tr.style.transition = 'none';
+      tr.style.transform = 'translateX(' + (-i * w + dx * 0.9) + 'px)';
     }, { passive: true });
     bk.addEventListener('touchend', function () {
-      if (!moved) return;
+      if (!dragging) return;
+      dragging = 0;
+      if (!moved) {
+        if (vdrag) { bk.__skipClick = 1; setTimeout(function () { bk.__skipClick = 0; }, 600); }
+        return;
+      }
       bk.__skipClick = 1;
       setTimeout(function () { bk.__skipClick = 0; }, 600);
-      setTimeout(dySnap, 230);
-      moved = 0;
+      var th = Math.min(90, (bk.clientWidth || 430) * 0.18);
+      if (dx <= -th) dyGoto(dyIdx + 1, true);
+      else if (dx >= th) dyGoto(dyIdx - 1, true);
+      else dyGoto(dyIdx, true);
+      dx = 0; moved = 0;
     }, { passive: true });
+    bk.addEventListener('touchcancel', function () {
+      dragging = 0;
+      if (moved) dyGoto(dyIdx, true);
+      dx = 0; moved = 0;
+    }, { passive: true });
+    addEventListener('resize', function () { try { dyGoto(dyIdx, false); } catch (e) {} });
   } catch (e) {}
 })();
 function dyJumpToDay(day) {
@@ -14409,10 +14448,9 @@ function dyJumpToDay(day) {
       return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === day;
     }).slice(-1)[0];
     if (!hit) { toast(day + ' 日还没有写'); return false; }
-    var pg = book.querySelector('.dy-page[data-did="' + hit.id + '"]');
-    if (!pg) { toast('那一页还没画出来'); return false; }
-    var bT = book.getBoundingClientRect().top;
-    book.scrollTop = Math.max(0, pg.getBoundingClientRect().top - bT + book.scrollTop - 12);
+    var idx = 1;
+    srt.forEach(function (x, i) { if (x.id === hit.id) idx = i + 1; });
+    dyGoto(idx, true);
     return true;
   } catch (e) { return false; }
 }
@@ -14433,26 +14471,19 @@ function renderDiary() {
       + '<div class="dy-tailfoot"><button class="dy-new" id="dyNewInline">＋ 加一页</button></div>'
       + '</div>';
     if (!srt.length) {
-      book.innerHTML = mfront + '<div class="dy-page dy-blank"><div class="dy-b" style="color:#C0B8A4;text-align:center;line-height:2">这一页还是空的。<br>点右上「写」，写第一篇。</div></div>';
+      book.innerHTML = '<div class="dy-track">' + mfront + '<div class="dy-page dy-blank"><div class="dy-b" style="color:#C0B8A4;text-align:center;line-height:2">这一页还是空的。<br>点右上「写」，写第一篇。</div></div></div>';
       renderDyMood(arr);
-      try { book.scrollTop = 0; book.__pos = 0; } catch (e) {}
-      dyRestart = 0;
+      dyGoto(0, false); dyRestart = 0;
       return;
     }
-    book.innerHTML = mfront + srt.map(function (x, i) { return dyPageHtml(x, i + 1, srt.length); }).join('');
+    book.innerHTML = '<div class="dy-track">' + mfront + srt.map(function (x, i) { return dyPageHtml(x, i + 1, srt.length); }).join('') + '</div>';
     renderDyMood(srt);
-    try {
-      var tgt = book.__target;
-      book.__target = null;
-      var pg = tgt ? book.querySelector('.dy-page[data-did="' + tgt + '"]') : null;
-      if (pg) {
-        var bT = book.getBoundingClientRect().top;
-        book.scrollTop = Math.max(0, pg.getBoundingClientRect().top - bT + book.scrollTop - 12);
-      } else {
-        book.scrollTop = 0;
-      }
-      book.__pos = 1; dyRestart = 0;
-    } catch (e) {}
+    var tgt = null;
+    try { tgt = book.__target; book.__target = null; } catch (e) {}
+    var idx = 0;
+    if (tgt) { srt.forEach(function (x, i) { if (x.id === tgt) idx = i + 1; }); }
+    dyGoto(idx, false);
+    dyRestart = 0;
   } catch (e) {}
 }
 function dveCount() {
@@ -14529,6 +14560,50 @@ function dyDel(id) {
     });
   } catch (e) {}
 }
+var DY_ICONS = ['📔', '📕', '📖', '📓', '🖊️', '💌', '🌙', '🍋', '🫧', '🌷', '🐾', '✨'];
+function applyDiaryIcon() {
+  try {
+    var ic = document.querySelector('[data-app="diary"] .app-icon'); if (!ic) return;
+    if (!ic.__orig) ic.__orig = ic.innerHTML;
+    var d = (state.settings && state.settings.diaryIcon) || null;
+    if (d && d.k === 'img' && d.v) { ic.classList.add('ic-img'); ic.innerHTML = '<img src="' + d.v + '" alt="">'; return; }
+    if (d && d.k === 'emoji' && d.v) { ic.classList.remove('ic-img'); ic.innerHTML = '<span class="ic-emo">' + esc(d.v) + '</span>'; return; }
+    ic.classList.remove('ic-img'); ic.innerHTML = ic.__orig;
+  } catch (e) {}
+}
+function dyIconShrink(file, cb) {
+  try {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var sq = Math.min(img.width, img.height);
+          var c = document.createElement('canvas'); c.width = 192; c.height = 192;
+          c.getContext('2d').drawImage(img, (img.width - sq) / 2, (img.height - sq) / 2, sq, sq, 0, 0, 192, 192);
+          cb(c.toDataURL('image/jpeg', 0.82));
+        } catch (e) { cb(fr.result); }
+      };
+      img.onerror = function () { cb(fr.result); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  } catch (e) {}
+}
+function openDyIconMenu() {
+  try {
+    openSheet('<div class="sh-h">日记图标</div>'
+      + '<div class="ic-grid">' + DY_ICONS.map(function (e) { return '<button data-shact="emo:' + e + '">' + e + '</button>'; }).join('') + '</div>'
+      + '<div class="sh-list"><button data-shact="img">用相册里的图</button></div>'
+      + '<div class="sh-list"><button data-shact="reset">恢复默认图标</button></div>'
+      + '<div class="sh-list"><button data-shclose="1">取消</button></div>',
+      function (act) {
+        if (act === 'img') { closeSheet(); try { $('#dyIconFile').click(); } catch (e) {} return; }
+        if (act === 'reset') { closeSheet(); delete state.settings.diaryIcon; save(); applyDiaryIcon(); toast('已恢复默认'); return; }
+        if (act && act.indexOf('emo:') === 0) { closeSheet(); state.settings.diaryIcon = { k: 'emoji', v: act.slice(4) }; save(); applyDiaryIcon(); toast('图标换好了'); return; }
+      });
+  } catch (e) {}
+}
 function dyDailyMenu(id) {
   try {
     var arr = state.diary[dySide] || [];
@@ -14548,17 +14623,7 @@ function dyDailyMenu(id) {
   } catch (e) {}
 }
 function dySnap() {
-  try {
-    var book = $('#dyBook'); if (!book) return;
-    var pages = [].slice.call(book.querySelectorAll('.dy-page'));
-    if (!pages.length) return;
-    var bTop = book.getBoundingClientRect().top;
-    var pos = pages.map(function (p) { return p.getBoundingClientRect().top - bTop + book.scrollTop; });
-    var best = 0, bd = 1e9;
-    pos.forEach(function (p, i) { var dd = Math.abs(p - 12 - book.scrollTop); if (dd < bd) { bd = dd; best = i; } });
-    try { book.scrollTo({ top: Math.max(0, pos[best] - 12), behavior: 'smooth' }); }
-    catch (e) { book.scrollTop = Math.max(0, pos[best] - 12); }
-  } catch (e) {}
+  try { dyGoto(dyIdx, true); } catch (e) {}
 }
 function dyShrink(file, cb) {
   try {
@@ -14703,6 +14768,7 @@ try {
     if (nl) { openDyPick('new'); return; }
     var bk = e.target.closest('[data-book]');
     if (bk) { e.stopPropagation(); openDyBook(bk.dataset.book); return; }
+    if (e.target.closest('#dyIconBtn')) { e.stopPropagation(); openDyIconMenu(); return; }
     var go = e.target.closest('[data-dygoto]');
     if (go) { e.stopPropagation(); dyDailyMenu(go.dataset.dygoto); return; }
     if (e.target.closest('#dveDel')) {
@@ -14732,6 +14798,14 @@ try {
   ['dveTitle', 'dveTa'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.addEventListener('input', dveCount);
+  });
+  var dicf = document.getElementById('dyIconFile');
+  if (dicf) dicf.addEventListener('change', function () {
+    var f = dicf.files && dicf.files[0]; if (!f) return;
+    dyIconShrink(f, function (u) {
+      try { state.settings.diaryIcon = { k: 'img', v: u }; save(); applyDiaryIcon(); toast('图标换好了'); } catch (e) {}
+      try { dicf.value = ''; } catch (e) {}
+    });
   });
   var df = document.getElementById('dveFile');
   if (df) df.addEventListener('change', function () {
@@ -22863,7 +22937,9 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u77';
+window.__BUILD = '1233u78';
+setTimeout(function () { try { applyDiaryIcon(); } catch (e) {} }, 900);
+setTimeout(function () { try { applyDiaryIcon(); } catch (e) {} }, 2600);
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -23527,7 +23603,7 @@ document.addEventListener('click', function (e) {
 .dy-tail .dy-mood{padding:0;margin-top:4px}
 .dy-tail .dy-mg i{height:16px;border-radius:4px}
 .dy-tail .dy-mg{gap:5px}
-.dy-mfront{display:flex;flex-direction:column;height:var(--dyph,calc(100dvh - 200px))}
+.dy-mfront{display:flex;flex-direction:column;height:100%}
 .dy-mfront .dy-mood{padding:10px 2px 0;flex:1;display:flex;flex-direction:column}
 .dy-mfront .dms-grid{gap:8px;flex:0 0 auto;grid-auto-rows:64px}
 .dy-mfront .dms-cell{min-height:0;height:64px;justify-content:center;border-radius:12px}
@@ -23542,8 +23618,10 @@ document.addEventListener('click', function (e) {
 .dy-tailfoot .dy-new{width:100%;border:1px dashed rgba(0,0,0,.18);background:transparent;border-radius:10px;padding:11px 0;color:#8C8270}
 #app-diary .dy-tabs,#app-diary .dy-mood,#app-diary .app-top{flex:0 0 auto}
 #app-diary .dy-mfront .dy-mood{flex:1 1 auto;min-height:0;justify-content:flex-start;padding-top:16px}
-.dy-book{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 0 2px}
-.dy-page{position:relative;box-sizing:border-box;margin:12px 13px;min-height:var(--dyph,calc(100dvh - 200px));padding:22px 20px 34px;border-radius:16px;background:#FFFCF3;
+#app-diary .dy-book{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:pan-y}
+#app-diary .dy-track{display:flex;height:100%;will-change:transform;transition:transform .32s cubic-bezier(.22,.9,.3,1)}
+.dy-page{position:relative;box-sizing:border-box;margin:0;flex:0 0 100%;width:100%;
+  height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;padding:24px 22px 40px;border-radius:0;background:#FFFCF3;
   background-image:radial-gradient(circle at 1px 1px, rgba(0,0,0,.085) 1px, transparent 1.7px);background-size:24px 24px;
   box-shadow:0 1px 3px rgba(0,0,0,.07)}
 [data-theme="dark"] .dy-page{background:#1C1B18;background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,.075) 1px, transparent 1.7px);box-shadow:none}
@@ -23553,7 +23631,7 @@ document.addEventListener('click', function (e) {
 [data-theme="dark"] .dy-auto{border-color:rgba(255,255,255,.14)}
 .dy-pt{font-size:.98rem;font-weight:600;margin:0 0 8px;color:var(--ink)}
 .dy-pf{position:absolute;left:20px;bottom:12px;font-size:.64rem;color:#C4BB9F;letter-spacing:.1em}
-.dy-blank{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:var(--dyph,calc(100dvh - 200px))}
+.dy-blank{display:flex;flex-direction:column;justify-content:center;align-items:center}
 .dve-del{border:0;background:transparent;color:#C4574F;font-size:.76rem;padding:6px 4px}
 
 
@@ -23586,7 +23664,14 @@ document.addEventListener('click', function (e) {
   background:linear-gradient(180deg,#F7F4EB 0%,#E7E2D4 70%,#DAD4C4 100%)}
 .bk-name{font-size:.72rem;color:#6C655A;letter-spacing:.1em}
 [data-theme="dark"] .bk-name{color:#9A9285}
-.dy-hint{margin-top:44px;font-size:.66rem;color:#9A9384;letter-spacing:.08em}
+.dy-hint{margin-top:34px;font-size:.66rem;color:#9A9384;letter-spacing:.08em}
+.dy-iconbtn{margin-top:14px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.6);color:#8C8270;font-size:.72rem;padding:7px 16px;border-radius:999px;letter-spacing:.06em}
+[data-theme="dark"] .dy-iconbtn{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#B0A794}
+[data-app="diary"] .app-icon.ic-img img{width:100%;height:100%;object-fit:cover;border-radius:19px;display:block}
+[data-app="diary"] .app-icon .ic-emo{font-size:34px;line-height:1;display:block;text-align:center}
+.ic-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
+.ic-grid button{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:22px;line-height:1;display:grid;place-items:center}
+.ic-grid button:active{transform:scale(.94)}
 
 
 /* 心情：封面图标 */
