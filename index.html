@@ -5684,7 +5684,7 @@ function msgHTML(m) {
     const items = (m.fwdItems || []).slice(0, 4);
     inner = `<div class="fwdcard" data-fwdrec="${m.id}"><div class="fwd-hd">${esc(m.fwdTitle || '聊天记录')}</div><div class="fwd-bd">${items.map(i => `<div class="fwd-i"><b>${esc(i.nm || '')}</b><span>${esc(i.tx || '')}</span></div>`).join('')}</div><div class="fwd-ft">聊天记录</div></div>`;
   } else if (m.kind === 'sticker') {
-    inner = `<img class="stkim" src="${esc(mediaSrc(m.img))}" alt="">`;
+    inner = `<img class="stkim" src="${esc(mediaSrc(m.img))}" alt="" loading="lazy" decoding="async">`;
   } else if (m.kind === 'burn' && m.burnMode === 'inline') {
     inner = m.burned
       ? `<span class="btxt blt done">已经看过</span>`
@@ -5706,7 +5706,7 @@ function msgHTML(m) {
     const _dur = m.dur ? `<span class="mvid-dur">${fmtDur(m.dur)}</span>` : '';
     inner = `<div class="mvidbox" data-vidplay="${m.id}">${_box}<span class="mvid-tags"><i></i>${_plat}</span><span class="mvid-play">▶</span>${_dur}${(m.vtitle || m.text) ? `<span class="mvidcap">${esc(m.vtitle || m.text)}</span>` : ''}</div>`;
   } else if (m.img) {
-    inner = `<img class="mimg${m.live ? ' live' : ''}" src="${animUrl(mediaSrc(m.img))}" alt="">${m.live ? '<span class="live-tag">动态</span>' : ''}`;
+    inner = `<img class="mimg${m.live ? ' live' : ''}" src="${animUrl(mediaSrc(m.img))}" alt="" loading="lazy" decoding="async">${m.live ? '<span class="live-tag">动态</span>' : ''}`;
   } else {
   inner += `<span class="btxt">${esc(m.text)}</span>`;
   }
@@ -14215,6 +14215,34 @@ function axWxSayTick() {
   save();
   setTimeout(function () { try { pdCareSay(say); } catch (e) {} }, rndInt(600, 2200));
 }
+/* 大图瘦身：data: 内联的大图迁到本地图片库，state 里只留 idb 引用，避免 iPhone 内存爆掉 */
+async function slimBigImages() {
+  try {
+    var LIM = 150000, jobs = [];
+    (state.messages || []).forEach(function (m) { if (m && typeof m.img === 'string' && m.img.indexOf('data:image') === 0 && m.img.length > LIM) jobs.push({ o: m, k: 'img' }); });
+    (state.moments || []).forEach(function (p) {
+      (p.imgs || []).forEach(function (u, i) {
+        if (typeof u === 'string' && u.indexOf('data:image') === 0 && u.length > LIM) jobs.push({ o: p.imgs, k: i });
+        else if (u && typeof u === 'object' && typeof u.src === 'string' && u.src.indexOf('data:image') === 0 && u.src.length > LIM) jobs.push({ o: u, k: 'src' });
+      });
+    });
+    (state.peerPhotos || []).forEach(function (x) { if (x && typeof x.src === 'string' && x.src.indexOf('data:image') === 0 && x.src.length > LIM) jobs.push({ o: x, k: 'src' }); });
+    (state.stickers || []).forEach(function (x) { if (x && typeof x.src === 'string' && x.src.indexOf('data:image') === 0 && x.src.length > LIM) jobs.push({ o: x, k: 'src' }); });
+    if (!jobs.length) return;
+    var n = 0;
+    for (var i = 0; i < jobs.length; i++) {
+      var j = jobs[i];
+      try {
+        var id = await storeMedia(j.o[j.k]);
+        j.o[j.k] = id;
+        n++;
+      } catch (e) {}
+    }
+    if (n) { try { saveNow(); } catch (e) {} }
+  } catch (e) {}
+}
+try { window.slimBigImages = slimBigImages; } catch (e) {}
+setTimeout(function () { try { slimBigImages(); } catch (e) {} }, 2600);
 function axWxEnsureBar() {
   try {
     var _ct = document.querySelector('#app-chat .chat-top');
@@ -23526,7 +23554,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u102';
+window.__BUILD = '1233u103';
 try {
   var __vt = document.getElementById('wxVerTag');
   if (__vt) __vt.textContent = '安叙 v' + String(window.__BUILD).replace(/^v/, '');
