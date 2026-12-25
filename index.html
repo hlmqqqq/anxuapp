@@ -14193,16 +14193,29 @@ function axWxSayTick() {
   save();
   setTimeout(function () { try { pdCareSay(say); } catch (e) {} }, rndInt(600, 2200));
 }
-try {
-  var _ct = document.querySelector('#app-chat .chat-top');
-  if (_ct && !document.getElementById('axwx')) {
+function axWxEnsureBar() {
+  try {
+    var _ct = document.querySelector('#app-chat .chat-top');
+    if (!_ct) return;
+    var cur = document.getElementById('axwx');
+    if (cur) {
+      if (!cur.__wxBound) { cur.__wxBound = 1; cur.addEventListener('click', function () { try { axWxMenu(); } catch (e) {} }); }
+      return;
+    }
     var _wb = document.createElement('div');
     _wb.id = 'axwx';
+    _wb.__wxBound = 1;
     _wb.style.cssText = 'display:none;padding:2px 14px 6px;font-size:12px;line-height:1.45;color:#8b8b8b;text-align:right;background:var(--wx-bar);letter-spacing:.02em;cursor:pointer;';
     _wb.addEventListener('click', function () { try { axWxMenu(); } catch (e) {} });
     _ct.parentNode.insertBefore(_wb, _ct.nextSibling);
-  }
-} catch (e) {}
+    axWxPaint();
+  } catch (e) {}
+}
+try { window.axWxEnsureBar = axWxEnsureBar; } catch (e) {}
+axWxEnsureBar();
+if (!window.__axWxEnsureTimer) {
+  window.__axWxEnsureTimer = setInterval(function () { try { axWxEnsureBar(); } catch (e) {} }, 2500);
+}
 setTimeout(function () { try { axWxRefresh(); } catch (e) {} }, 5000);
 if (!window.__axWxTimer) {
   window.__axWxTimer = setInterval(function () { try { axWxRefresh(); } catch (e) {} }, 30 * 60000);
@@ -23491,7 +23504,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u97';
+window.__BUILD = '1233u98';
 try {
   var __vt = document.getElementById('wxVerTag');
   if (__vt) __vt.textContent = '安叙 v' + String(window.__BUILD).replace(/^v/, '');
