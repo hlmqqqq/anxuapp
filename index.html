@@ -2920,7 +2920,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u63</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u64</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -6688,6 +6688,7 @@ function pushImageMessage(src, live) {
   ckMarkIgnored();
   sfxPlay(); save(); renderChat(true);
   try { peerMaybeFav({ img: src }); } catch (e) {}
+  try { axFittingComment(src); } catch (e) {}
   if (rejectIfBlocked(m)) return;
   triggerReply('send');
 }
@@ -13516,20 +13517,22 @@ function openCalAdd() {
   const t = todayStart();
   calFormType = 'todo';
   openSheet('<div class="sh-h">添加日子</div>' +
-    '<div class="sh-note">生日、纪念日每年都会提醒；提醒类只在当天提醒。</div>' +
+    '<div class="sh-note">生日、纪念日每年都会提醒；提醒类当天提醒。填了时间，他会在那个点来找你。</div>' +
     '<div class="row" style="display:flex;gap:6px;margin:8px 0">' +
     '<button class="btn ghost flex" data-catype="birth">生日</button>' +
     '<button class="btn ghost flex" data-catype="anniv">纪念日</button>' +
     '<button class="btn ghost flex solid" data-catype="todo">提醒</button></div>' +
     '<input class="inp" id="calName" placeholder="名称，如：她的生日 / 在一起 / 考试" style="margin-bottom:8px">' +
     '<input class="inp" id="calDate" type="date" value="' + ymdOf(t) + '" style="margin-bottom:8px">' +
+    '<input class="inp" id="calTime" type="time" style="margin-bottom:8px">' +
     '<button class="btn solid wide" data-shact="calsave">保存</button>' +
     '<button class="btn ghost wide" data-shclose>取消</button>', act => {
     if (act !== 'calsave') return;
     const name = ($('#calName') || {}).value || '';
     const date = ($('#calDate') || {}).value || '';
     if (!date) { toast('选个日期'); return; }
-    ensureCal().events.push({ id: uid(), type: calFormType, title: name.trim() || calTypeName(calFormType), date: date, yearly: calFormType !== 'todo' });
+    const tm = ($('#calTime') || {}).value || '';
+    ensureCal().events.push({ id: uid(), type: calFormType, title: name.trim() || calTypeName(calFormType), date: date, time: (calFormType === 'todo' ? tm : ''), yearly: calFormType !== 'todo' });
     save(); closeSheet(); renderCal(); toast('已添加');
   });
 }
@@ -13671,6 +13674,7 @@ function checkCalReminders() {
     const nd = nextEvDate(ev);
     if (!nd) return;
     if (dayDiff(nd, t) !== 0) return;
+    if (ev.time) return;
     const k = ev.id + '@' + key;
     if (c.sent.includes(k)) return;
     c.sent.push(k); if (c.sent.length > 200) c.sent = c.sent.slice(-150);
@@ -13716,6 +13720,133 @@ function checkCalReminders() {
   } catch (e) {}
   save();
 }
+
+/* ================= 新增：试衣点评 / 旧动态回忆 / 日程到点 / 身体关怀 ================= */
+const AX_FIT_WORDS = [
+  '版型看着还行，不过这里的走线太马虎，挑衣服的眼光还得练。',
+  '勉强合格，很衬你，算你这次没踩雷。',
+  '这个配色选得不错，配饰可以再精简一点。',
+  '袖口收得太随意了，换一件更利落的会好看很多。',
+  '腰线处理得不错，就是这双鞋配它不合适。',
+  '还行，穿出去不至于丢人，别得意。'
+];
+const AX_OLD_WORDS = [
+  '现在再看，原来你那时候就喜欢捣鼓这些小东西。',
+  '这张照片我还有印象，没想到已经过去这么久了。',
+  '当时没多说，现在再看，其实挺好看的。',
+  '翻到这里停了一下，你那天心情应该不错。'
+];
+const AX_CARE = [
+  { key: 'lunch', h0: 11, h1: 13, say: ['到饭点了，先停下来吃口东西，别把正事都排在身体前面。', '该吃饭了，别随便对付一口。'] },
+  { key: 'water', h0: 13, h1: 17, say: ['记得喝点水，别一直拖着。', '水放在旁边了吗，喝一口再继续。'] },
+  { key: 'sit', h0: 15, h1: 19, say: ['坐太久了，站起来走两步，眼睛也歇一歇。', '别一直盯着屏幕，肩颈需要放松一下。'] },
+  { key: 'dinner', h0: 17, h1: 19, say: ['晚饭别又拖过去不吃。', '这个点该吃点东西了，别空着肚子熬。'] },
+  { key: 'night', h0: 20, h1: 22, say: ['这个点该收一收了，别熬夜。', '差不多可以放下手里的事了，早点休息。'] }
+];
+function axPickCard(group, fallback) {
+  try {
+    const g = (state.cards || []).filter(c => !c.blocked && c.group === group);
+    if (g.length) return g[Math.floor(Math.random() * g.length)].text;
+  } catch (e) {}
+  const f = fallback || [];
+  return f[Math.floor(Math.random() * f.length)] || '';
+}
+function axFittingComment(img) {
+  try {
+    if (!state || !state.settings) return;
+    if (state.settings.blockedByMe || state.settings.blockedByPeer) return;
+    if (curApp !== 'chat') return;
+    const prob = 30;
+    if (Math.random() * 100 >= prob) return;
+    setTimeout(function () {
+      try { pdCareSay(axPickCard('试衣点评', AX_FIT_WORDS)); } catch (e) {}
+    }, rndInt(1600, 4200));
+  } catch (e) {}
+}
+function axOldMoment() {
+  try {
+    const c = ensureCal();
+    const key = ymdOf(new Date());
+    const mk = 'momrec@' + key;
+    if ((c.sent || []).indexOf(mk) >= 0) return;
+    const now = Date.now();
+    const pool = (state.moments || []).filter(function (p) {
+      if (!p || !p.mine) return false;
+      if (!(p.text || p.imgs)) return false;
+      if (now - (p.t || 0) < 2 * 86400000) return false;
+      const cs = p.comments || [];
+      return cs.filter(function (x) { return x && x.from === 'peer'; }).length === 0;
+    });
+    if (!pool.length) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    pick.comments = pick.comments || [];
+    pick.comments.push({ id: uid(), from: 'peer', text: axPickCard('旧动态回忆', AX_OLD_WORDS), t: Date.now() });
+    c.sent.push(mk); if (c.sent.length > 300) c.sent = c.sent.slice(-250);
+    save();
+    try { syncMomViews(); } catch (e) {}
+  } catch (e) {}
+}
+function axEventTimeTick() {
+  try {
+    const s = state.settings;
+    if (!s || s.calOn === false) return;
+    if (s.blockedByMe || s.blockedByPeer) return;
+    const c = ensureCal();
+    const now = new Date();
+    const key = ymdOf(now);
+    const hm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+    (c.events || []).forEach(function (ev) {
+      if (!ev.time) return;
+      const p = String(ev.date || '').split('-');
+      if (p.length < 3) return;
+      if (ev.yearly) { if (('0' + (+p[1])).slice(-2) + '-' + ('0' + (+p[2])).slice(-2) !== key.slice(5)) return; }
+      else if (String(ev.date) !== key) return;
+      if (hm < ev.time) return;
+      const k = 'evt@' + ev.id + '@' + key;
+      if (c.sent.indexOf(k) >= 0) return;
+      c.sent.push(k); if (c.sent.length > 300) c.sent = c.sent.slice(-250);
+      save();
+      setTimeout(function () {
+        try { pdCareSay('时间到了，' + (ev.title || '你说的事') + '。别拖，认真去做。'); } catch (e) {}
+      }, rndInt(600, 1800));
+    });
+  } catch (e) {}
+}
+function axCareTick() {
+  try {
+    const s = state.settings;
+    if (!s || s.calOn === false) return;
+    if (s.blockedByMe || s.blockedByPeer) return;
+    if (document.hidden) return;
+    const c = ensureCal();
+    const now = new Date();
+    const key = ymdOf(now);
+    const h = now.getHours();
+    const doneToday = (c.sent || []).filter(function (x) { return String(x).indexOf('care@') === 0 && String(x).indexOf('@' + key) > 0; }).length;
+    if (doneToday >= 3) return;
+    const slot = AX_CARE.filter(function (x) { return h >= x.h0 && h < x.h1; })[0];
+    if (!slot) return;
+    const k = 'care@' + slot.key + '@' + key;
+    if (c.sent.indexOf(k) >= 0) return;
+    if (Math.random() * 100 >= 45) return;
+    c.sent.push(k); if (c.sent.length > 300) c.sent = c.sent.slice(-250);
+    save();
+    setTimeout(function () {
+      try { pdCareSay(axPickCard('身体关怀', slot.say)); } catch (e) {}
+    }, rndInt(800, 2400));
+  } catch (e) {}
+}
+function axMomentAnchor() { try { if (curApp === 'mom' || curApp === 'wx') axOldMoment(); } catch (e) {} }
+if (!window.__axTick) {
+  window.__axTick = setInterval(function () {
+    try { axEventTimeTick(); } catch (e) {}
+    try { axCareTick(); } catch (e) {}
+    try { axOldMoment(); } catch (e) {}
+  }, 60000);
+}
+setTimeout(function () { try { axOldMoment(); } catch (e) {} }, 3000);
+/* ================= 新增结束 ================= */
+
 function startStatusTimer() {
   clearInterval(window.__stTimer);
   window.__stMin = 0;
@@ -21640,7 +21771,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u63';
+window.__BUILD = '1233u64';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
