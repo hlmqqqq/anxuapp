@@ -8983,12 +8983,33 @@ $('#btnMore').addEventListener('click', openPlusSheet);
 }); }
 { const ln = $('#ltNew'); if (ln) ln.addEventListener('click', () => openLetterWrite('')); }
 /* ---- 备份 / 恢复 ---- */
-{ const bk = $('#bkSave'); if (bk) bk.addEventListener('click', () => {
+{ const bk = $('#bkSave'); if (bk) bk.addEventListener('click', async () => {
   try {
-    const d = new Date();
+    try { toast('正在把图片打包进备份，稍等…'); } catch (e) {}
+    var __ids = []; try { __ids = allMediaRefs(); } catch (e) { __ids = []; }
+    var __map = {};
+    for (var __i = 0; __i < __ids.length; __i++) {
+      try {
+        var __k = String(__ids[__i]).slice(4);
+        var __v = null;
+        try { __v = await kvGet('media_' + __k); } catch (e) { __v = null; }
+        if (!__v) { try { __v = await mediaGet(__k); } catch (e) { __v = null; } }
+        if (__v && typeof __v === 'string') { __map[__ids[__i]] = __v; }
+        else if (__v && typeof __v === 'object') {
+          try { __map[__ids[__i]] = await new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = rej; fr.readAsDataURL(__v); }); } catch (e) {}
+        }
+      } catch (e) {}
+    }
+    var d = new Date();
     const stamp = d.getFullYear() + '' + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '-' + ('0' + d.getHours()).slice(-2) + ('0' + d.getMinutes()).slice(-2);
-    const pack = { app: 'love-chat', build: window.__BUILD, t: Date.now(), state: state };
-    const blob = new Blob([JSON.stringify(pack)], { type: 'application/json' });
+    /* 把 idb: 引用换成图片本体（data:），这样换链接/换设备导入后图片不会变成破图 */
+    var __rawState = JSON.stringify(state).replace(/"idb:[A-Za-z0-9]+"/g, function (m) {
+      var id = m.slice(1, -1);
+      return __map[id] ? JSON.stringify(__map[id]) : m;
+    });
+    var __pack = '{"app":"love-chat","build":"' + window.__BUILD + '","t":' + Date.now() + ',"mediaInline":' + Object.keys(__map).length + ',"state":' + __rawState + '}';
+    const pack = JSON.parse(__pack);
+    const blob = new Blob([__pack], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = '安叙-备份-' + stamp + '.json';
@@ -23505,7 +23526,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u99';
+window.__BUILD = '1233u102';
 try {
   var __vt = document.getElementById('wxVerTag');
   if (__vt) __vt.textContent = '安叙 v' + String(window.__BUILD).replace(/^v/, '');
