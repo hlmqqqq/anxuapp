@@ -3904,12 +3904,10 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
         </div>
       </div>
       <div class="dy-hint">点开一本，才是里面的字 · 左右滑翻页</div>
-      <button class="dy-iconbtn" id="dyIconBtn">换图标</button>
     </div>
     <div class="app-body">
       <div class="dy-book" id="dyBook"></div>
     </div>
-    <input type="file" id="dyIconFile" accept="image/*" style="position:absolute;width:0;height:0;opacity:0;pointer-events:none">
   </section>
 <div id="dyMoodSheet">
   <div class="dms-card">
@@ -4976,7 +4974,7 @@ try {
 } catch (e) {}
 
 /* ---------------- 自定义图标 ---------------- */
-const TILE_NAMES = { wx: '微信', cards: '字卡库', roles: '角色', reply: '回复', look: '外观', notify: '通知', survey: '问卷调查', cal: '日历', letter: '传信', mus: '音乐', data: '数据', period: '经期' };
+const TILE_NAMES = { wx: '微信', cards: '字卡库', roles: '角色', reply: '回复', look: '外观', notify: '通知', survey: '问卷调查', cal: '日历', letter: '传信', mus: '音乐', data: '数据', period: '经期', diary: '日记' };
 const TILE_ORIG = {};
 let ORIG_FAV = '';
 function cacheTileOrig() {
@@ -4994,6 +4992,12 @@ function applyIcons() {
     if (!state || !state.settings) return;
     cacheTileOrig();
     const s = state.settings;
+    if (s.diaryIcon) {
+      try {
+        if (s.diaryIcon.k === 'img' && s.diaryIcon.v) { s.tileIcons = s.tileIcons || {}; if (!s.tileIcons.diary) s.tileIcons.diary = s.diaryIcon.v; }
+        delete s.diaryIcon;
+      } catch (e) {}
+    }
     // 首页顶部应用图标
     const mark = document.querySelector('.home-mark');
     if (mark) {
@@ -5041,8 +5045,8 @@ function syncIconThumbs() {
         ${url ? `<button class="btn ghost danger" data-tileclr="${id}">还原</button>` : ''}
       </div>`;
     }).join('');
-  } catch (e) { }
     _saves.forEach(function (it) { try { it[0].scrollTop = it[1]; } catch (e) {} });
+  } catch (e) { }
 }
 document.addEventListener('click', function (e) {
   const id = e.target && e.target.id;
@@ -13730,7 +13734,7 @@ document.addEventListener('click', e => {
   }
 });
 function calCardPool(kind) {
-  const map = { birth: '生日', anniv: '纪念日', todo: '日历提醒', period: '经期' };
+  const map = { birth: '生日', anniv: '纪念日', todo: '日历提醒', period: '经期', diary: '日记' };
   const g = map[kind] || '日历提醒';
   let list = axLiveCards().filter(c => c.group === g);
   if (!list.length) list = axLiveCards().filter(c => c.group !== '他的理由');
@@ -14560,50 +14564,6 @@ function dyDel(id) {
     });
   } catch (e) {}
 }
-var DY_ICONS = ['📔', '📕', '📖', '📓', '🖊️', '💌', '🌙', '🍋', '🫧', '🌷', '🐾', '✨'];
-function applyDiaryIcon() {
-  try {
-    var ic = document.querySelector('[data-app="diary"] .app-icon'); if (!ic) return;
-    if (!ic.__orig) ic.__orig = ic.innerHTML;
-    var d = (state.settings && state.settings.diaryIcon) || null;
-    if (d && d.k === 'img' && d.v) { ic.classList.add('ic-img'); ic.innerHTML = '<img src="' + d.v + '" alt="">'; return; }
-    if (d && d.k === 'emoji' && d.v) { ic.classList.remove('ic-img'); ic.innerHTML = '<span class="ic-emo">' + esc(d.v) + '</span>'; return; }
-    ic.classList.remove('ic-img'); ic.innerHTML = ic.__orig;
-  } catch (e) {}
-}
-function dyIconShrink(file, cb) {
-  try {
-    var fr = new FileReader();
-    fr.onload = function () {
-      var img = new Image();
-      img.onload = function () {
-        try {
-          var sq = Math.min(img.width, img.height);
-          var c = document.createElement('canvas'); c.width = 192; c.height = 192;
-          c.getContext('2d').drawImage(img, (img.width - sq) / 2, (img.height - sq) / 2, sq, sq, 0, 0, 192, 192);
-          cb(c.toDataURL('image/jpeg', 0.82));
-        } catch (e) { cb(fr.result); }
-      };
-      img.onerror = function () { cb(fr.result); };
-      img.src = fr.result;
-    };
-    fr.readAsDataURL(file);
-  } catch (e) {}
-}
-function openDyIconMenu() {
-  try {
-    openSheet('<div class="sh-h">日记图标</div>'
-      + '<div class="ic-grid">' + DY_ICONS.map(function (e) { return '<button data-shact="emo:' + e + '">' + e + '</button>'; }).join('') + '</div>'
-      + '<div class="sh-list"><button data-shact="img">用相册里的图</button></div>'
-      + '<div class="sh-list"><button data-shact="reset">恢复默认图标</button></div>'
-      + '<div class="sh-list"><button data-shclose="1">取消</button></div>',
-      function (act) {
-        if (act === 'img') { closeSheet(); try { $('#dyIconFile').click(); } catch (e) {} return; }
-        if (act === 'reset') { closeSheet(); delete state.settings.diaryIcon; save(); applyDiaryIcon(); toast('已恢复默认'); return; }
-        if (act && act.indexOf('emo:') === 0) { closeSheet(); state.settings.diaryIcon = { k: 'emoji', v: act.slice(4) }; save(); applyDiaryIcon(); toast('图标换好了'); return; }
-      });
-  } catch (e) {}
-}
 function dyDailyMenu(id) {
   try {
     var arr = state.diary[dySide] || [];
@@ -14768,7 +14728,6 @@ try {
     if (nl) { openDyPick('new'); return; }
     var bk = e.target.closest('[data-book]');
     if (bk) { e.stopPropagation(); openDyBook(bk.dataset.book); return; }
-    if (e.target.closest('#dyIconBtn')) { e.stopPropagation(); openDyIconMenu(); return; }
     var go = e.target.closest('[data-dygoto]');
     if (go) { e.stopPropagation(); dyDailyMenu(go.dataset.dygoto); return; }
     if (e.target.closest('#dveDel')) {
@@ -14798,14 +14757,6 @@ try {
   ['dveTitle', 'dveTa'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.addEventListener('input', dveCount);
-  });
-  var dicf = document.getElementById('dyIconFile');
-  if (dicf) dicf.addEventListener('change', function () {
-    var f = dicf.files && dicf.files[0]; if (!f) return;
-    dyIconShrink(f, function (u) {
-      try { state.settings.diaryIcon = { k: 'img', v: u }; save(); applyDiaryIcon(); toast('图标换好了'); } catch (e) {}
-      try { dicf.value = ''; } catch (e) {}
-    });
   });
   var df = document.getElementById('dveFile');
   if (df) df.addEventListener('change', function () {
@@ -22937,9 +22888,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u78';
-setTimeout(function () { try { applyDiaryIcon(); } catch (e) {} }, 900);
-setTimeout(function () { try { applyDiaryIcon(); } catch (e) {} }, 2600);
+window.__BUILD = '1233u79';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -23665,13 +23614,6 @@ document.addEventListener('click', function (e) {
 .bk-name{font-size:.72rem;color:#6C655A;letter-spacing:.1em}
 [data-theme="dark"] .bk-name{color:#9A9285}
 .dy-hint{margin-top:34px;font-size:.66rem;color:#9A9384;letter-spacing:.08em}
-.dy-iconbtn{margin-top:14px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.6);color:#8C8270;font-size:.72rem;padding:7px 16px;border-radius:999px;letter-spacing:.06em}
-[data-theme="dark"] .dy-iconbtn{border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#B0A794}
-[data-app="diary"] .app-icon.ic-img img{width:100%;height:100%;object-fit:cover;border-radius:19px;display:block}
-[data-app="diary"] .app-icon .ic-emo{font-size:34px;line-height:1;display:block;text-align:center}
-.ic-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px}
-.ic-grid button{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:22px;line-height:1;display:grid;place-items:center}
-.ic-grid button:active{transform:scale(.94)}
 
 
 /* 心情：封面图标 */
