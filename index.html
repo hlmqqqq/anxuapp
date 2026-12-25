@@ -6301,6 +6301,7 @@ function sendOwn() {
   if (lockActive()) { toast('屏幕锁着，先在锁屏里解释'); return; }
   const text = inputEl.value.trim();
   if (!text) return;
+  try { careJudge(text); } catch (e) {}
   state.unread = 0; try { updateBadge(); } catch (e) { }
   const vidLink = parseVidLink(text);
   if (vidLink) {
@@ -6825,6 +6826,7 @@ function pushImageMessage(src, live) {
   sfxPlay(); save(); renderChat(true);
   try { peerMaybeFav({ img: src }); } catch (e) {}
   try { axFittingComment(src); } catch (e) {}
+  try { careJudge(''); } catch (e) {}
   if (rejectIfBlocked(m)) return;
   triggerReply('send');
 }
@@ -14627,9 +14629,11 @@ function careShow(kind, text) {
             save();
           }
         } else if (act === 'txt') {
+          state.settings.careAwait = { t: Date.now() };
           var inp = document.getElementById('input');
           if (inp) { inp.focus(); toast('跟他说一句'); }
         } else if (act === 'img') {
+          state.settings.careAwait = { t: Date.now() };
           pickFile('image/*', async function (f) {
             try {
               var isGif = /gif|webp|apng/i.test(f.type || '') || /\.(gif|webp|apng)$/i.test(f.name || '');
@@ -14642,6 +14646,29 @@ function careShow(kind, text) {
       } catch (er) {}
     };
     try { sfxPlay(); } catch (e) {}
+  } catch (e) {}
+}
+var CARE_GOOD = ['吃的还算可以。', '这看着还行。', '嗯，这样吃才对。', '还不错，别老凑合就好。', '这顿像话。', '可以，比我以为的强。'];
+var CARE_BAD = ['你怎么就吃这个。', '这也算一顿？', '别拿这个糊弄自己。', '就吃这点，撑到晚上吗。', '又随便应付了。', '这样吃，胃迟早要抗议。'];
+function careJudge(text) {
+  try {
+    var aw = state.settings.careAwait;
+    if (!aw || !aw.t) return;
+    if (Date.now() - aw.t > 90 * 60e3) { state.settings.careAwait = null; save(); return; }
+    state.settings.careAwait = null; save();
+    var bad = text ? /泡面|快餐|零食|面包|饼干|随便|没吃|不饿|应付|凑合|外卖|薯片|奶茶/.test(text) : (Math.random() < 0.42);
+    var pool = bad ? CARE_BAD : CARE_GOOD;
+    var line = pool[Math.floor(Math.random() * pool.length)];
+    setTimeout(function () {
+      try {
+        peerSayRandom([line]);
+        if (bad && Math.random() < 0.5) {
+          setTimeout(function () {
+            try { peerSayRandom([axPickDiaryLine ? dyPick(AX_LINES.keep) : '记住了。']); } catch (e) {}
+          }, rndInt(2500, 4500));
+        }
+      } catch (e) {}
+    }, rndInt(1800, 3600));
   } catch (e) {}
 }
 function careTick() {
@@ -23342,7 +23369,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u92';
+window.__BUILD = '1233u93';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
