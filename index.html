@@ -14336,6 +14336,7 @@ function openDyBook(side) {
   if (nw) nw.style.display = '';
   var b = $('#dyBook'); if (b) b.__pos = 0;
   dyRestart = 1;
+  var _n0 = new Date(); dyCalY = _n0.getFullYear(); dyCalM = _n0.getMonth();
   renderDiary();
   if (dySide === 'peer') {
     try { state.settings.dySeenPeer = Date.now(); save(); updateBadge(); } catch (e) {}
@@ -14377,7 +14378,8 @@ function dyDayMoods(arr, side) {
   return map;
 }
 function dyMoodCells(arr, side, size) {
-  var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  dyCalNow();
+  var now = new Date(), y = dyCalY, m = dyCalM;
   var days = new Date(y, m + 1, 0).getDate();
   var lead = (new Date(y, m, 1).getDay() + 6) % 7;
   var map = dyDayMoods(arr, side);
@@ -14386,17 +14388,18 @@ function dyMoodCells(arr, side, size) {
   for (var d = 1; d <= days; d++) {
     var mk = y + '-' + (m + 1) + '-' + d;
     var mm = map[mk];
-    html += '<div class="dms-cell' + (mm ? '' : ' none') + (d === now.getDate() ? ' td' : '') + '" data-day="' + d + '">'
+    var isToday = (y === now.getFullYear() && m === now.getMonth() && d === now.getDate());
+    html += '<div class="dms-cell' + (mm ? '' : ' none') + (isToday ? ' td' : '') + '" data-day="' + d + '">'
       + '<b>' + d + '</b>' + (mm ? dyMoodSvg(mm, size || 26) : '') + '</div>';
   }
   return html;
 }
 function renderDyMood(arr) {
   var box = $('#dyMood'); if (!box) return;
-  var now = new Date(), m = now.getMonth();
-  var total = (arr || []).filter(function (x) { var d = new Date(x.t || 0); return d.getFullYear() === now.getFullYear() && d.getMonth() === m; }).length;
+  dyCalNow();
+  var total = (arr || []).filter(function (x) { var d = new Date(x.t || 0); return d.getFullYear() === dyCalY && d.getMonth() === dyCalM; }).length;
   box.innerHTML = '<div class="dms-grid" data-dycal="1">' + dyMoodCells(arr, dySide, 26) + '</div>'
-    + '<div class="dy-mfoot">' + (total ? '本月 ' + total + ' 篇' : '本月还没有记录') + '</div>';
+    + '<div class="dy-mfoot">' + (total ? '这个月 ' + total + ' 篇' : '这个月还没有记录') + '</div>';
 }
 function dyPageHtml(x, i, n) {
   var d = new Date(x.t || 0);
@@ -14428,6 +14431,12 @@ function dyPageHtml(x, i, n) {
 }
 var dyRestart = 0;
 var dyNoNoteOnce = 0;
+var dyCalY = null, dyCalM = null;
+function dyCalNow() {
+  if (dyCalY === null || dyCalM === null) {
+    var n = new Date(); dyCalY = n.getFullYear(); dyCalM = n.getMonth();
+  }
+}
 function dySwap() {
   openDyShelf();
 }
@@ -14505,14 +14514,58 @@ function dyTurn(dir) {
     addEventListener('resize', function () { try { dyGoto(dyIdx, false); } catch (e) {} });
   } catch (e) {}
 })();
+function dyCalApply() {
+  try {
+    var arr = state.diary[dySide] || [];
+    var srt = arr.slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+    dyCalNow();
+    renderDyMood(srt);
+    var btn = document.querySelector('#app-diary .dy-calsel');
+    if (btn) btn.innerHTML = dyCalY + '年' + (dyCalM + 1) + '月 · 心情 <i>▾</i>';
+  } catch (e) {}
+}
+function dyOpenCalPick() {
+  try {
+    dyCalNow();
+    var arr = state.diary[dySide] || [];
+    var ys = {};
+    arr.forEach(function (x) { var d = new Date(x.t || 0); if (d.getFullYear() > 2000) ys[d.getFullYear()] = 1; });
+    ys[new Date().getFullYear()] = 1;
+    var list = Object.keys(ys).map(Number).sort(function (a, b) { return b - a; });
+    var yrs = list.map(function (y) {
+      return '<button class="dyp-y' + (y === dyCalY ? ' on' : '') + '" data-shact="yr" data-y="' + y + '">' + y + '</button>';
+    }).join('');
+    var mons = '';
+    for (var m = 0; m < 12; m++) {
+      mons += '<button class="dyp-m' + (m === dyCalM ? ' on' : '') + '" data-shact="mon" data-m="' + m + '">' + (m + 1) + '月</button>';
+    }
+    openSheet('<div class="sh-title">看哪个月</div>'
+      + '<div class="dyp-sec"><div class="dyp-lb">年</div><div class="dyp-row">' + yrs + '</div></div>'
+      + '<div class="dyp-sec"><div class="dyp-lb">月</div><div class="dyp-mons">' + mons + '</div></div>'
+      + '<button class="dyp-cancel" data-shclose="1">取消</button>',
+      function (act, el) {
+        if (act === 'yr') {
+          dyCalY = Number(el.dataset.y) || dyCalY;
+          dyOpenCalPick();
+          return;
+        }
+        if (act === 'mon') {
+          dyCalM = Number(el.dataset.m);
+          closeSheet();
+          dyCalApply();
+        }
+      });
+  } catch (e) {}
+}
 function dyJumpToDay(day) {
   try {
     var book = $('#dyBook'); if (!book) return false;
-    var now = new Date(), arr = state.diary[dySide] || [];
+    dyCalNow();
+    var arr = state.diary[dySide] || [];
     var srt = arr.slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
     var hit = srt.filter(function (x) {
       var d = new Date(x.t || 0);
-      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === day;
+      return d.getFullYear() === dyCalY && d.getMonth() === dyCalM && d.getDate() === day;
     }).slice(-1)[0];
     if (!hit) { toast(day + ' 日还没有写'); return false; }
     var idx = 1;
@@ -14532,8 +14585,9 @@ function renderDiary() {
     var book = $('#dyBook'); if (!book) return;
     try { book.style.setProperty('--dyph', Math.max(360, book.clientHeight - 26) + 'px'); } catch (e) {}
     var nowD = new Date();
+    dyCalNow();
     var mfront = '<div class="dy-page dy-mfront" data-kind="mood">'
-      + '<div class="dy-ph"><span class="dy-pd">' + (nowD.getMonth() + 1) + '月 · 心情</span><span class="dy-auto">点日期翻到那天</span></div>'
+      + '<div class="dy-ph"><button class="dy-calsel" data-dycalp="1">' + dyCalY + '年' + (dyCalM + 1) + '月 · 心情 <i>▾</i></button><span class="dy-auto">点日期翻到那天</span></div>'
       + '<div class="dy-mood" id="dyMood"></div>'
       + '<div class="dy-tailfoot"><button class="dy-new" id="dyNewInline">＋ 加一页</button></div>'
       + '</div>';
@@ -14937,6 +14991,7 @@ try {
     if (nl) { openDyPick('new'); return; }
     var bk = e.target.closest('[data-book]');
     if (bk) { e.stopPropagation(); openDyBook(bk.dataset.book); return; }
+    if (e.target.closest('[data-dycalp]')) { e.stopPropagation(); dyOpenCalPick(); return; }
     var nb = e.target.closest('[data-dynote]');
     if (nb) { e.stopPropagation(); openDyNoteInput(nb.dataset.dynote); return; }
     var go = e.target.closest('[data-dygoto]');
@@ -23099,7 +23154,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u86';
+window.__BUILD = '1233u87';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -23763,6 +23818,17 @@ document.addEventListener('click', function (e) {
 .dy-tail .dy-mood{padding:0;margin-top:4px}
 .dy-tail .dy-mg i{height:16px;border-radius:4px}
 .dy-tail .dy-mg{gap:5px}
+.dy-calsel{border:0;background:transparent;padding:2px 4px;font-size:.74rem;letter-spacing:.04em;color:#8A8272;font-family:inherit;display:inline-flex;align-items:center;gap:3px}
+.dy-calsel i{font-style:normal;font-size:.62rem;opacity:.7}
+.dyp-sec{margin:14px 0 0}
+.dyp-lb{font-size:.72rem;color:var(--ink3);margin:0 2px 9px;letter-spacing:.04em}
+.dyp-row{display:flex;flex-wrap:wrap;gap:8px}
+.dyp-y{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:.8rem;color:var(--ink2);font-family:inherit}
+.dyp-y.on{background:#26262E;color:#fff;border-color:#26262E}
+.dyp-mons{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.dyp-m{padding:11px 0;border-radius:13px;border:1px solid var(--line);background:transparent;font-size:.82rem;color:var(--ink2);font-family:inherit}
+.dyp-m.on{background:#26262E;color:#fff;border-color:#26262E}
+.dyp-cancel{display:block;width:100%;margin:18px 0 4px;padding:13px 0;border:0;border-radius:14px;background:var(--surface);color:var(--ink2);font-size:.88rem;font-family:inherit;box-shadow:inset 0 0 0 1px var(--line)}
 .dy-mfront{display:flex;flex-direction:column;height:100%}
 .dy-mfront .dy-mood{padding:10px 2px 0;flex:1;display:flex;flex-direction:column}
 .dy-mfront .dms-grid{gap:8px;flex:0 0 auto;grid-auto-rows:64px}
