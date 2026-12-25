@@ -13772,12 +13772,6 @@ function axOldUsed() {
 }
 function axOldPick() {
   var skip = ['他的理由', '查岗·文字', '查岗·拍照', '查岗·追问', '锁屏', '学我说话', '他的状态', '备份提示', '生日', '纪念日', '经期', '日历提醒', '身体关怀', '试衣点评'];
-  var groups = ['旧动态回忆', '朋友圈'];
-  var i;
-  for (i = 0; i < groups.length; i++) {
-    var g = (state.cards || []).filter(function (c) { return !c.blocked && c.text && c.group === groups[i]; });
-    if (g.length) { var pickG = g[Math.floor(Math.random() * g.length)]; return pickG.text; }
-  }
   var all = (state.cards || []).filter(function (c) { return !c.blocked && c.text && skip.indexOf(c.group) < 0; });
   if (all.length) {
     var used = axOldUsed();
@@ -21902,7 +21896,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u66';
+window.__BUILD = '1233u67';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
