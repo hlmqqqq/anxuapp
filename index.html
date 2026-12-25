@@ -228,6 +228,8 @@ border-radius:2px;filter:blur(.3px)}
 #chatBadge.on{display:grid}
 #letterBadge{position:absolute;top:-7px;right:-7px;z-index:3;min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:#FA5151;color:#fff;font-size:.76rem;font-weight:600;display:none;place-items:center;line-height:1;border:2px solid var(--bg);box-shadow:0 3px 8px rgba(250,81,81,.4);font-family:inherit}
 #letterBadge.on{display:grid}
+#diaryBadge{position:absolute;top:-5px;right:-5px;z-index:3;width:9px;height:9px;border-radius:50%;background:#FA5151;display:none;border:0;box-shadow:0 2px 6px rgba(250,81,81,.5)}
+#diaryBadge.on{display:block}
 .home-foot{flex:0 0 0;height:0;position:relative;pointer-events:none;overflow:visible}
 .home-foot .big{position:absolute;right:-28px;bottom:-56px;font-size:16rem;font-weight:900;line-height:1;color:var(--ink);opacity:.035;user-select:none}
 
@@ -2776,7 +2778,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
         <span class="app-lb">经期</span>
       </button>
           <button class="app-item" style="--i:13" data-app="diary">
-        <span class="app-icon"><svg viewBox="0 0 24 24"><rect x="4.6" y="3.4" width="14.8" height="17.2" rx="2.6"/><path d="M8 8.2h7.6M8 12h7.6M8 15.8h4.4"/></svg></span>
+        <span class="app-icon"><svg viewBox="0 0 24 24"><rect x="4.6" y="3.4" width="14.8" height="17.2" rx="2.6"/><path d="M8 8.2h7.6M8 12h7.6M8 15.8h4.4"/></svg><i class="badge" id="diaryBadge"></i></span>
         <span class="app-lb">日记本</span>
       </button></div>
       </div>
@@ -5418,6 +5420,7 @@ document.addEventListener('click', e => {
 });
 function openApp(id) {
   curApp = id;
+  try { updateBadge(); } catch (e0) {}
   $$('.app-panel').forEach(p => p.classList.toggle('open', p.id === 'app-' + id));
   $('#home').classList.add('tucked');
   if (id === 'wx') { openWxTab('chats'); }
@@ -5474,6 +5477,12 @@ function updateBadge() {
     const ln = (state.letters || []).filter(l => l && l.from === 'peer' && !l.read).length;
     lb.textContent = ln > 99 ? '99+' : (ln || '');
     lb.classList.toggle('on', !!ln);
+  }
+  const db = $('#diaryBadge');
+  if (db) {
+    const seen = Number((state.settings && state.settings.dySeenPeer) || 0);
+    const un = (state.diary && state.diary.peer ? state.diary.peer : []).some(x => x && (x.t || 0) > seen);
+    db.classList.toggle('on', !!un);
   }
   try { if (curApp === 'wx' || curApp === null) renderWx(); } catch (e) {}
 }
@@ -14307,6 +14316,25 @@ function openDyBook(side) {
   var b = $('#dyBook'); if (b) b.__pos = 0;
   dyRestart = 1;
   renderDiary();
+  if (dySide === 'peer') {
+    try { state.settings.dySeenPeer = Date.now(); save(); updateBadge(); } catch (e) {}
+  }
+  if (dySide === 'mine') {
+    setTimeout(function () {
+      try {
+        if (state.settings.dyNoteOn === false) return;
+        if (dyNoteCountToday() >= 2) return;
+        if (Math.random() >= 0.3) return;
+        var arr = state.diary.mine || [];
+        var srt = arr.slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+        var cand = srt.filter(function (x) {
+          return !(x.notes || []).filter(function (n) { return n.by === 'peer'; }).length && x.text;
+        })[0];
+        if (!cand) return;
+        if (axDiaryNote(cand.id)) toast('他在你日记下面留了句话');
+      } catch (e) {}
+    }, 900);
+  }
 }
 function dyCoverCycle() {
   ensureDiary();
@@ -14712,6 +14740,7 @@ function axDiaryAdd(text, title) {
     state.diary.peer.unshift(e);
     if (state.diary.peer.length > 400) state.diary.peer.length = 400;
     save();
+    try { updateBadge(); } catch (err0) {}
     try { if (curApp === 'diary') renderDiary(); } catch (err) {}
     return e;
   } catch (err) { return null; }
@@ -22988,7 +23017,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u80';
+window.__BUILD = '1233u81';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
