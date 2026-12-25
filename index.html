@@ -13763,6 +13763,32 @@ function axFittingComment(img) {
     }, rndInt(1600, 4200));
   } catch (e) {}
 }
+function axOldUsed() {
+  var used = [];
+  (state.moments || []).forEach(function (p) {
+    (p.comments || []).forEach(function (c) { if (c && c.from === 'peer' && c.text) used.push(c.text); });
+  });
+  return used.slice(-15);
+}
+function axOldPick() {
+  var skip = ['他的理由', '查岗·文字', '查岗·拍照', '查岗·追问', '锁屏', '学我说话', '他的状态', '备份提示', '生日', '纪念日', '经期', '日历提醒', '身体关怀', '试衣点评'];
+  var groups = ['旧动态回忆', '朋友圈'];
+  var i;
+  for (i = 0; i < groups.length; i++) {
+    var g = (state.cards || []).filter(function (c) { return !c.blocked && c.text && c.group === groups[i]; });
+    if (g.length) { var pickG = g[Math.floor(Math.random() * g.length)]; return pickG.text; }
+  }
+  var all = (state.cards || []).filter(function (c) { return !c.blocked && c.text && skip.indexOf(c.group) < 0; });
+  if (all.length) {
+    var used = axOldUsed();
+    for (var k = 0; k < 6; k++) {
+      var c = all[Math.floor(Math.random() * all.length)];
+      if (used.indexOf(c.text) < 0) return c.text;
+    }
+    return all[Math.floor(Math.random() * all.length)].text;
+  }
+  return AX_OLD_WORDS[Math.floor(Math.random() * AX_OLD_WORDS.length)] || '';
+}
 function axOldMoment() {
   try {
     const c = ensureCal();
@@ -13780,7 +13806,7 @@ function axOldMoment() {
     if (!pool.length) return;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     pick.comments = pick.comments || [];
-    pick.comments.push({ id: uid(), from: 'peer', text: axPickCard('旧动态回忆', AX_OLD_WORDS), t: Date.now() });
+    pick.comments.push({ id: uid(), from: 'peer', text: axOldPick(), t: Date.now() });
     c.sent.push(mk); if (c.sent.length > 300) c.sent = c.sent.slice(-250);
     save();
     try { syncMomViews(); } catch (e) {}
@@ -21876,7 +21902,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u65';
+window.__BUILD = '1233u66';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
