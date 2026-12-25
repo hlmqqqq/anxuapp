@@ -14635,9 +14635,60 @@ function dyNoteBump() {
     state.settings.dyNoteDay = m;
   } catch (e) {}
 }
+function axMyDiaryText() {
+  try {
+    return (state.diary.mine || []).slice(0, 40).map(function (x) { return (x.title || '') + ' ' + (x.text || ''); }).join('\n');
+  } catch (e) { return ''; }
+}
+function axPeerDiaryText() {
+  try {
+    return (state.diary.peer || []).slice(0, 24).map(function (x) { return (x.text || ''); }).join('\n');
+  } catch (e) { return ''; }
+}
+function axPickDiaryLine(avoid) {
+  try {
+    var skip = (avoid || '') + '\n' + axMyDiaryText();
+    var pool = axLiveCards().filter(function (c) {
+      if (!c.text) return false;
+      var t = c.text.trim();
+      if (t.length < 8 || t.length > 34) return false;
+      if (/[？?]|吗|要不要|好不好|行不行|别忘了|给我|说实话|拍一|过来|马上|快点/.test(t)) return false;
+      if (skip.indexOf(t) >= 0) return false;
+      return true;
+    });
+    var pref = pool.filter(function (c) { return /她|今天|最近|有点|好像|其实|总是|记得/.test(c.text); });
+    if (pref.length) pool = pref;
+    if (!pool.length) {
+      pool = axLiveCards().filter(function (c) {
+        return c.text && c.text.trim().length >= 6 && !/[？?]/.test(c.text);
+      });
+    }
+    if (!pool.length) return null;
+    return pool[Math.floor(Math.random() * pool.length)].text;
+  } catch (e) { return null; }
+}
+function axDiaryDedupe(body) {
+  try {
+    if (!body) return body;
+    var mine = (state.diary.mine || []).slice(0, 40);
+    var same = mine.some(function (x) {
+      var t = (x.text || '').trim();
+      if (!t) return false;
+      return t.indexOf(body) >= 0 || body.indexOf(t) >= 0 || (body.slice(0, 12) && body.slice(0, 12) === t.slice(0, 12));
+    });
+    if (!same) return body;
+    if (Math.random() * 100 < 8) return body;
+    var alt = axPickDiaryLine(body);
+    return alt || body;
+  } catch (e) { return body; }
+}
 function axPickNoteCard() {
   try {
-    var pool = axLiveCards().filter(function (c) { return c.text && c.text.length <= 28; });
+    var used = axPeerDiaryText();
+    var pool = axLiveCards().filter(function (c) {
+      return c.text && c.text.length <= 28 && used.indexOf(c.text.trim()) < 0;
+    });
+    if (!pool.length) pool = axLiveCards().filter(function (c) { return c.text && c.text.length <= 28; });
     if (!pool.length) pool = axLiveCards();
     if (!pool.length) return null;
     return pool[Math.floor(Math.random() * pool.length)];
@@ -14758,9 +14809,13 @@ function dyShrink(file, cb) {
 function axDiaryAdd(text, title) {
   try {
     ensureDiary();
-    var e = { id: uid(), t: Date.now(), title: title || '', text: text, imgs: [], auto: true };
+    var body = axDiaryDedupe(text);
+    var e = { id: uid(), t: Date.now(), title: title || '', text: body, imgs: [], auto: true };
     try { var _pm = dyPeerPickMood(); if (_pm) e.moodId = _pm.id; } catch (er) {}
-    if (Math.random() * 100 < 42) e.text = text + '\n\n' + dyPick(AX_LINES.tail);
+    if (Math.random() * 100 < 42) {
+      var tail = axPickDiaryLine(axPeerDiaryText()) || dyPick(AX_LINES.tail);
+      if (tail && e.text.indexOf(tail) < 0) e.text = e.text + '\n\n' + tail;
+    }
     state.diary.peer.unshift(e);
     if (state.diary.peer.length > 400) state.diary.peer.length = 400;
     save();
@@ -23041,7 +23096,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u83';
+window.__BUILD = '1233u85';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
