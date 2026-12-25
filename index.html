@@ -4923,8 +4923,7 @@ function tipDialog(title, desc, okText) {
 function dyNoteAlert(entryId, quote) {
   try {
     $('#dialog').innerHTML =
-      '<div class="dlg-t">他在你日记本上写了话</div>' +
-      '<div class="dlg-d">' + (quote ? '“' + esc(quote) + '”' : '去看看他说了什么') + '</div>' +
+      '<div class="dlg-t" style="padding-bottom:6px">他在你日记本上写了话</div>' +
       '<div class="dlg-b"><button class="btn ghost" data-dlg="no">待会儿</button><button class="btn solid" data-dlg="ok">去看看</button></div>';
     $('#dialogWrap').classList.add('on');
     $('#dialog').onclick = function (e) {
@@ -23042,7 +23041,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u82';
+window.__BUILD = '1233u83';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
