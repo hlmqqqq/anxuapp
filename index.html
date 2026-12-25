@@ -14328,6 +14328,35 @@ function openDyShelf() {
     if (l2) l2.textContent = ms;
   } catch (e) {}
 }
+var dyLockActive = 0;
+var dyLockAsked = 0;
+var dyLockLines = ['这本还不到给你看的时候。', '写的时候没想给你看。', '等我整理好再说。', '这条不想让你翻。'];
+function dyLockTrial() {
+  try {
+    var d = state.diary || (state.diary = {});
+    if (d.peerGrant && Date.now() - d.peerGrant < 2 * 3600e3) { dyLockActive = 0; return 0; }
+    if (d.peerRefuse && Date.now() - d.peerRefuse < 30 * 60e3) { dyLockActive = 0; return 0; }
+    dyLockActive = Math.random() < 0.32 ? 1 : 0;
+    dyLockAsked = 0;
+    return dyLockActive;
+  } catch (e) { return 0; }
+}
+function renderDyLock() {
+  try {
+    var book = $('#dyBook'); if (!book) return;
+    var line = dyLockLines[Math.floor(Math.random() * dyLockLines.length)];
+    book.innerHTML = '<div class="dy-lock">'
+      + '<div class="dy-lock-t">他还不让你看</div>'
+      + '<div class="dy-lock-d">「' + esc(line) + '」</div>'
+      + '<div class="dy-lock-btns">'
+      + '<button class="dy-lock-a" data-dyapply="1">' + (dyLockAsked ? '再申请一次' : '申请看看') + '</button>'
+      + '<button class="dy-lock-g" data-dyback="1">先不看</button>'
+      + '</div>'
+      + '<div class="dy-lock-foot">他的记录本</div>'
+      + '</div>';
+    dyIdx = 0;
+  } catch (e) {}
+}
 function openDyBook(side) {
   dySide = side || 'peer'; dySideEdit = dySide; dyShelfOpen = 0;
   var sh = $('#dyShelf'); if (sh) sh.classList.add('off');
@@ -14337,6 +14366,10 @@ function openDyBook(side) {
   var b = $('#dyBook'); if (b) b.__pos = 0;
   dyRestart = 1;
   var _n0 = new Date(); dyCalY = _n0.getFullYear(); dyCalM = _n0.getMonth();
+  if (dySide === 'peer') {
+    dyLockTrial();
+    if (dyLockActive) { renderDyLock(); return; }
+  }
   renderDiary();
   if (dySide === 'peer') {
     try { state.settings.dySeenPeer = Date.now(); save(); updateBadge(); } catch (e) {}
@@ -14380,26 +14413,45 @@ function dyDayMoods(arr, side) {
 function dyMoodCells(arr, side, size) {
   dyCalNow();
   var now = new Date(), y = dyCalY, m = dyCalM;
-  var days = new Date(y, m + 1, 0).getDate();
-  var lead = (new Date(y, m, 1).getDay() + 6) % 7;
   var map = dyDayMoods(arr, side);
+  var daySet = {};
+  Object.keys(map || {}).forEach(function (k) {
+    var sp = k.split('-');
+    if (Number(sp[0]) === y && Number(sp[1]) === (m + 1)) daySet[Number(sp[2])] = 1;
+  });
+  (arr || []).forEach(function (x) {
+    var d = new Date(x.t || 0);
+    if (d.getFullYear() === y && d.getMonth() === m) daySet[d.getDate()] = 1;
+  });
+  var days = Object.keys(daySet).map(Number).sort(function (a, b) { return a - b; });
   var html = '';
-  for (var i = 0; i < lead; i++) html += '<div class="dms-cell none" style="visibility:hidden"></div>';
-  for (var d = 1; d <= days; d++) {
+  days.forEach(function (d) {
     var mk = y + '-' + (m + 1) + '-' + d;
     var mm = map[mk];
     var isToday = (y === now.getFullYear() && m === now.getMonth() && d === now.getDate());
-    html += '<div class="dms-cell' + (mm ? '' : ' none') + (isToday ? ' td' : '') + '" data-day="' + d + '">'
+    html += '<div class="dms-cell' + (isToday ? ' td' : '') + '" data-day="' + d + '">'
       + '<b>' + d + '</b>' + (mm ? dyMoodSvg(mm, size || 26) : '') + '</div>';
-  }
+  });
   return html;
 }
 function renderDyMood(arr) {
   var box = $('#dyMood'); if (!box) return;
   dyCalNow();
   var total = (arr || []).filter(function (x) { var d = new Date(x.t || 0); return d.getFullYear() === dyCalY && d.getMonth() === dyCalM; }).length;
+  var hasMood = 0;
+  try {
+    var mk = dyDayMoods(arr, dySide);
+    Object.keys(mk).forEach(function (k) {
+      var sp = k.split('-');
+      if (Number(sp[0]) === dyCalY && Number(sp[1]) === (dyCalM + 1)) hasMood = 1;
+    });
+  } catch (e) {}
+  if (!total && !hasMood) {
+    box.innerHTML = '<div class="dy-empty">这个月还没有记录<br>写一篇，这里就会亮起一天的格子</div>';
+    return;
+  }
   box.innerHTML = '<div class="dms-grid" data-dycal="1">' + dyMoodCells(arr, dySide, 26) + '</div>'
-    + '<div class="dy-mfoot">' + (total ? '这个月 ' + total + ' 篇' : '这个月还没有记录') + '</div>';
+    + '<div class="dy-mfoot">这个月 ' + total + ' 篇</div>';
 }
 function dyPageHtml(x, i, n) {
   var d = new Date(x.t || 0);
@@ -14992,6 +15044,26 @@ try {
     var bk = e.target.closest('[data-book]');
     if (bk) { e.stopPropagation(); openDyBook(bk.dataset.book); return; }
     if (e.target.closest('[data-dycalp]')) { e.stopPropagation(); dyOpenCalPick(); return; }
+    if (e.target.closest('[data-dyback]')) { e.stopPropagation(); openDyShelf(); return; }
+    if (e.target.closest('[data-dyapply]')) {
+      e.stopPropagation();
+      try {
+        dyLockAsked = 1;
+        var dd = state.diary || (state.diary = {});
+        if (Math.random() < 0.6) {
+          dd.peerGrant = Date.now(); delete dd.peerRefuse;
+          dyLockActive = 0; save();
+          toast('他同意了，看吧');
+          renderDiary();
+          try { state.settings.dySeenPeer = Date.now(); save(); updateBadge(); } catch (er) {}
+        } else {
+          dd.peerRefuse = Date.now(); dyLockActive = 1; save();
+          toast('他没同意');
+          renderDyLock();
+        }
+      } catch (er) {}
+      return;
+    }
     var nb = e.target.closest('[data-dynote]');
     if (nb) { e.stopPropagation(); openDyNoteInput(nb.dataset.dynote); return; }
     var go = e.target.closest('[data-dygoto]');
@@ -23154,7 +23226,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u87';
+window.__BUILD = '1233u88';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -23926,7 +23998,17 @@ document.addEventListener('click', function (e) {
 .dms-cell{position:relative;border-radius:9px;background:rgba(0,0,0,.028);padding:4px 0 5px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
 [data-theme="dark"] .dms-cell{background:rgba(255,255,255,.05)}
 .dms-cell b{font-size:.6rem;font-weight:400;color:#B4AC9C}
-.dms-cell.none{opacity:.55}
+.dms-cell.none{visibility:hidden}
+.dy-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:0 30px;text-align:center}
+.dy-lock-t{font-size:1.02rem;letter-spacing:.08em;color:#4A4437;font-weight:600}
+[data-theme="dark"] .dy-lock-t{color:#E4DBC6}
+.dy-lock-d{margin-top:14px;font-size:.82rem;line-height:1.9;color:#9C9382}
+.dy-lock-btns{margin-top:30px;display:flex;flex-direction:column;gap:10px;width:100%;max-width:240px}
+.dy-lock-a{border:0;border-radius:14px;background:#26262E;color:#fff;font-size:.88rem;padding:13px 0;font-family:inherit;letter-spacing:.04em}
+.dy-lock-g{border:0;border-radius:14px;background:transparent;color:#8D8574;font-size:.82rem;padding:11px 0;font-family:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.dy-lock-foot{position:absolute;left:0;right:0;bottom:22px;font-size:.6rem;letter-spacing:.2em;color:#C2B9A6}
+.dy-empty{margin:auto 0;padding:28px 0;text-align:center;font-size:.8rem;color:#B3AA97;line-height:2}
+[data-theme="dark"] .dy-empty{color:#8C8372}
 .dms-cell.td{outline:1.5px solid rgba(120,110,95,.5);outline-offset:-1px}
 .dms-libh{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;font-size:.72rem;color:#7C7566;letter-spacing:.06em}
 .dms-libn{color:#B0A794;font-size:.66rem}
