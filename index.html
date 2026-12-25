@@ -14377,6 +14377,28 @@ function dyTurn(dir) {
     return true;
   } catch (e) { return false; }
 }
+(function () {
+  try {
+    var bk = document.getElementById('dyBook'); if (!bk) return;
+    var sy = 0, sx = 0, moved = 0;
+    bk.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { moved = 0; return; }
+      sy = e.touches[0].clientY; sx = e.touches[0].clientX; moved = 0;
+    }, { passive: true });
+    bk.addEventListener('touchmove', function (e) {
+      if (e.touches.length !== 1) return;
+      var dy = Math.abs(e.touches[0].clientY - sy), dx = Math.abs(e.touches[0].clientX - sx);
+      if (dy > 20 && dy > dx * 1.4) moved = 1;
+    }, { passive: true });
+    bk.addEventListener('touchend', function () {
+      if (!moved) return;
+      bk.__skipClick = 1;
+      setTimeout(function () { bk.__skipClick = 0; }, 600);
+      setTimeout(dySnap, 230);
+      moved = 0;
+    }, { passive: true });
+  } catch (e) {}
+})();
 function dyJumpToDay(day) {
   try {
     var book = $('#dyBook'); if (!book) return false;
@@ -14496,9 +14518,46 @@ function dyDel(id) {
   try {
     ensureDiary();
     askConfirm('删掉这一篇？', '删掉就找不回来了。', '删除', function () {
-      state.diary[dySide] = (state.diary[dySide] || []).filter(function (x) { return x.id !== id; });
-      save(); renderDiary();
+      var arr = state.diary[dySide] || [];
+      var srt = arr.slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+      var idx = -1; srt.forEach(function (x, i) { if (x.id === id) idx = i; });
+      var prev = idx > 0 ? srt[idx - 1].id : null;
+      state.diary[dySide] = arr.filter(function (x) { return x.id !== id; });
+      save();
+      try { var bb = $('#dyBook'); if (bb) bb.__target = prev; } catch (e) {}
+      renderDiary(); toast('已删除');
     });
+  } catch (e) {}
+}
+function dyDailyMenu(id) {
+  try {
+    var arr = state.diary[dySide] || [];
+    var x = arr.filter(function (y) { return y.id === id; })[0];
+    if (!x) return;
+    var d = new Date(x.t || 0);
+    var ds = (d.getMonth() + 1) + '月' + d.getDate() + '日';
+    openSheet('<div class="sh-h">' + ds + (x.title ? ' · ' + esc(x.title) : '') + '</div>'
+      + '<div class="sh-list"><button data-shact="edit">编辑这一篇</button>'
+      + '<button class="danger" data-shact="del">删除这一篇</button></div>'
+      + '<div class="sh-list"><button data-shclose="1">取消</button></div>',
+      function (act) {
+        closeSheet();
+        if (act === 'edit') openDyEdit(id);
+        else if (act === 'del') dyDel(id);
+      });
+  } catch (e) {}
+}
+function dySnap() {
+  try {
+    var book = $('#dyBook'); if (!book) return;
+    var pages = [].slice.call(book.querySelectorAll('.dy-page'));
+    if (!pages.length) return;
+    var bTop = book.getBoundingClientRect().top;
+    var pos = pages.map(function (p) { return p.getBoundingClientRect().top - bTop + book.scrollTop; });
+    var best = 0, bd = 1e9;
+    pos.forEach(function (p, i) { var dd = Math.abs(p - 12 - book.scrollTop); if (dd < bd) { bd = dd; best = i; } });
+    try { book.scrollTo({ top: Math.max(0, pos[best] - 12), behavior: 'smooth' }); }
+    catch (e) { book.scrollTop = Math.max(0, pos[best] - 12); }
   } catch (e) {}
 }
 function dyShrink(file, cb) {
@@ -14645,7 +14704,7 @@ try {
     var bk = e.target.closest('[data-book]');
     if (bk) { e.stopPropagation(); openDyBook(bk.dataset.book); return; }
     var go = e.target.closest('[data-dygoto]');
-    if (go) { e.stopPropagation(); openDyEdit(go.dataset.dygoto); return; }
+    if (go) { e.stopPropagation(); dyDailyMenu(go.dataset.dygoto); return; }
     if (e.target.closest('#dveDel')) {
       var did = dyEditing ? dyEditing.id : null;
       if (!did) return;
@@ -14657,6 +14716,8 @@ try {
     }
     var cal = e.target.closest('#dyMood .dms-cell');
     if (cal && cal.dataset.day) { e.stopPropagation(); dyJumpToDay(parseInt(cal.dataset.day, 10)); return; }
+    var bk0 = $('#dyBook');
+    if (bk0 && bk0.__skipClick) { bk0.__skipClick = 0; return; }
     var card = e.target.closest('#dyBook .dy-page');
     if (card && card.dataset.did) { if (!dyTurn(1)) toast('已经是最后一页'); return; }
     if (card && card.dataset.kind === 'mood') { if (!dyTurn(1)) toast('已经是最后一页'); return; }
@@ -22802,7 +22863,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u76';
+window.__BUILD = '1233u77';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
