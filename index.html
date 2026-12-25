@@ -13836,12 +13836,117 @@ function axCareTick() {
     }, rndInt(800, 2400));
   } catch (e) {}
 }
+/* ================= 天气同步 ================= */
+var AX_WX = null;
+try { AX_WX = JSON.parse(localStorage.getItem('ax_wx') || 'null'); } catch (e) { AX_WX = null; }
+var AX_WX_ICO = {0:'\u2600\ufe0f',1:'\u26c5',2:'\u26c5',3:'\u2601\ufe0f',45:'\ud83c\udf2b\ufe0f',48:'\ud83c\udf2b\ufe0f',51:'\ud83c\udf26\ufe0f',53:'\ud83c\udf26\ufe0f',55:'\ud83c\udf26\ufe0f',56:'\ud83c\udf27\ufe0f',57:'\ud83c\udf27\ufe0f',61:'\ud83c\udf27\ufe0f',63:'\ud83c\udf27\ufe0f',65:'\ud83c\udf27\ufe0f',66:'\ud83c\udf27\ufe0f',67:'\ud83c\udf27\ufe0f',71:'\ud83c\udf28\ufe0f',73:'\ud83c\udf28\ufe0f',75:'\ud83c\udf28\ufe0f',77:'\ud83c\udf28\ufe0f',80:'\ud83c\udf26\ufe0f',81:'\ud83c\udf26\ufe0f',82:'\ud83c\udf27\ufe0f',85:'\ud83c\udf28\ufe0f',86:'\ud83c\udf28\ufe0f',95:'\u26c8\ufe0f',96:'\u26c8\ufe0f',99:'\u26c8\ufe0f'};
+var AX_WX_TXT = {0:'晴',1:'晴间多云',2:'多云',3:'阴',45:'雾',48:'雾凇',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',56:'冻雨',57:'冻雨',61:'小雨',63:'中雨',65:'大雨',66:'冻雨',67:'冻雨',71:'小雪',73:'中雪',75:'大雪',77:'米雪',80:'阵雨',81:'阵雨',82:'强阵雨',85:'阵雪',86:'阵雪',95:'雷阵雨',96:'雷阵雨',99:'雷阵雨'};
+function axWxBarEl() { return document.getElementById('axwx'); }
+function axWxPaint() {
+  var b = axWxBarEl(); if (!b) return;
+  if (!AX_WX || !AX_WX.t) {
+    b.style.display = 'block';
+    b.textContent = '\u2601 点这里设置天气城市';
+    b.style.opacity = '0.75';
+    return;
+  }
+  var w = AX_WX, t = AX_WX_TXT[w.code] || '';
+  b.style.display = 'block';
+  b.style.opacity = '1';
+  b.textContent = (AX_WX_ICO[w.code] || '') + ' ' + (w.city ? w.city + '  ' : '') + t + (t ? '  ' : '') + Math.round(w.temp) + '\u00b0';
+}
+function axWxSave() { try { localStorage.setItem('ax_wx', JSON.stringify(AX_WX)); } catch (e) {} }
+function axWxCity(la, lo) {
+  return fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + la.toFixed(3) + '&longitude=' + lo.toFixed(3) + '&localityLanguage=zh')
+    .then(function (r) { return r.json(); })
+    .then(function (j) { return (j && (j.city || j.locality || j.principalSubdivision)) || ''; })
+    .catch(function () { return ''; });
+}
+function axWxLoad(la, lo, city) {
+  return fetch('https://api.open-meteo.com/v1/forecast?latitude=' + la.toFixed(3) + '&longitude=' + lo.toFixed(3) + '&current=temperature_2m,weather_code&timezone=auto')
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var c = j && j.current; if (!c || c.temperature_2m == null) return;
+      AX_WX = { t: Date.now(), temp: +c.temperature_2m, code: +c.weather_code, city: city || (AX_WX && AX_WX.city) || '' };
+      axWxSave(); axWxPaint();
+    })
+    .catch(function () {});
+}
+function axWxCityStore() { try { return JSON.parse(localStorage.getItem('ax_wx_city') || 'null'); } catch (e) { return null; } }
+function axWxFallback() {
+  var c = axWxCityStore();
+  if (c && c.la != null) { axWxLoad(c.la, c.lo, c.name); return; }
+  axWxPaint();
+}
+function axWxSetCity() {
+  promptDialog('天气城市', (axWxCityStore() || {}).name || '', function (v) {
+    v = String(v || '').trim(); if (!v) return;
+    fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(v) + '&count=1&language=zh&format=json')
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var r0 = j && j.results && j.results[0];
+        if (!r0) { tipDialog('没找到这个城市', '换个写法试试，比如“盐城”或“上海”。', '知道了'); return; }
+        try { localStorage.setItem('ax_wx_city', JSON.stringify({ name: r0.name, la: r0.latitude, lo: r0.longitude })); } catch (e) {}
+        axWxLoad(r0.latitude, r0.longitude, r0.name);
+      })
+      .catch(function () {});
+  });
+}
+function axWxFetch(force) {
+  var fresh = AX_WX && AX_WX.t && (Date.now() - AX_WX.t < 30 * 60000);
+  if (fresh && !force) { axWxPaint(); return; }
+  axWxPaint();
+  if (!navigator.geolocation) { axWxFallback(); return; }
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    var la = pos.coords.latitude, lo = pos.coords.longitude;
+    axWxCity(la, lo).then(function (city) { axWxLoad(la, lo, city); }).catch(function () { axWxLoad(la, lo, ''); });
+  }, function () { axWxFallback(); }, { timeout: 9000, maximumAge: 600000, enableHighAccuracy: false });
+}
+function axWxSayTick() {
+  var w = AX_WX; if (!w || !w.t) return;
+  if (Date.now() - w.t > 3 * 3600000) return;
+  if (document.hidden) return;
+  var s = state.settings; if (!s || s.blockedByMe || s.blockedByPeer) return;
+  if (s.calOn === false) return;
+  var c = ensureCal(), key = ymdOf(new Date());
+  var code = w.code, temp = w.temp, say = null, tag = '';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) { say = '外面在下雨，伞带上，别淋着。'; tag = 'rain'; }
+  else if (code >= 71 && code <= 77) { say = '下雪了，路滑，走慢一点。'; tag = 'snow'; }
+  else if (temp >= 32) { say = '这天气太热了，记得喝水，别在外面晒。'; tag = 'hot'; }
+  else if (temp <= 3) { say = '外面很冷，多穿一件再出门。'; tag = 'cold'; }
+  else if (code === 3) { say = '今天阴着，出门把伞放包里。'; tag = 'over'; }
+  if (!say) return;
+  var done = (c.sent || []).filter(function (x) { return String(x).indexOf('wx@') === 0 && String(x).indexOf('@' + key) > 0; }).length;
+  if (done >= 2) return;
+  var k = 'wx@' + tag + '@' + key;
+  if (c.sent.indexOf(k) >= 0) return;
+  if (Math.random() * 100 >= 40) return;
+  c.sent.push(k); if (c.sent.length > 300) c.sent = c.sent.slice(-250);
+  save();
+  setTimeout(function () { try { pdCareSay(say); } catch (e) {} }, rndInt(600, 2200));
+}
+try {
+  var _ct = document.querySelector('#app-chat .chat-top');
+  if (_ct && !document.getElementById('axwx')) {
+    var _wb = document.createElement('div');
+    _wb.id = 'axwx';
+    _wb.style.cssText = 'display:none;padding:2px 14px 6px;font-size:12px;line-height:1.45;color:#8b8b8b;text-align:right;background:var(--wx-bar);letter-spacing:.02em;cursor:pointer;';
+    _wb.addEventListener('click', function () { try { if (!AX_WX || !AX_WX.t) axWxSetCity(); else axWxFetch(true); } catch (e) {} });
+    _ct.parentNode.insertBefore(_wb, _ct.nextSibling);
+  }
+} catch (e) {}
+setTimeout(function () { try { axWxFetch(false); } catch (e) {} }, 5000);
+if (!window.__axWxTimer) {
+  window.__axWxTimer = setInterval(function () { try { axWxFetch(false); } catch (e) {} }, 30 * 60000);
+}
+/* ================= 天气同步结束 ================= */
 function axMomentAnchor() { try { if (curApp === 'mom' || curApp === 'wx') axOldMoment(); } catch (e) {} }
 if (!window.__axTick) {
   window.__axTick = setInterval(function () {
     try { axEventTimeTick(); } catch (e) {}
     try { axCareTick(); } catch (e) {}
     try { axOldMoment(); } catch (e) {}
+    try { axWxSayTick(); } catch (e) {}
   }, 60000);
 }
 setTimeout(function () { try { axOldMoment(); } catch (e) {} }, 3000);
@@ -21771,7 +21876,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u64';
+window.__BUILD = '1233u65';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
