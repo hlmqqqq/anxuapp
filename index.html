@@ -14338,8 +14338,8 @@ function renderDyMood(arr) {
   var box = $('#dyMood'); if (!box) return;
   var now = new Date(), m = now.getMonth();
   var total = (arr || []).filter(function (x) { var d = new Date(x.t || 0); return d.getFullYear() === now.getFullYear() && d.getMonth() === m; }).length;
-  box.innerHTML = '<div class="dy-mh"><span>' + (m + 1) + ' 月 · 心情</span><span>' + (total ? '本月 ' + total + ' 篇' : '本月还没有记录') + '</span></div>'
-    + '<div class="dms-grid">' + dyMoodCells(arr, dySide, 20) + '</div>';
+  box.innerHTML = '<div class="dms-grid" data-dycal="1">' + dyMoodCells(arr, dySide, 26) + '</div>'
+    + '<div class="dy-mfoot">' + (total ? '本月 ' + total + ' 篇' : '本月还没有记录') + '</div>';
 }
 function dyPageHtml(x, i, n) {
   var d = new Date(x.t || 0);
@@ -14377,6 +14377,23 @@ function dyTurn(dir) {
     return true;
   } catch (e) { return false; }
 }
+function dyJumpToDay(day) {
+  try {
+    var book = $('#dyBook'); if (!book) return false;
+    var now = new Date(), arr = state.diary[dySide] || [];
+    var srt = arr.slice().sort(function (a, b) { return (a.t || 0) - (b.t || 0); });
+    var hit = srt.filter(function (x) {
+      var d = new Date(x.t || 0);
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === day;
+    }).slice(-1)[0];
+    if (!hit) { toast(day + ' 日还没有写'); return false; }
+    var pg = book.querySelector('.dy-page[data-did="' + hit.id + '"]');
+    if (!pg) { toast('那一页还没画出来'); return false; }
+    var bT = book.getBoundingClientRect().top;
+    book.scrollTop = Math.max(0, pg.getBoundingClientRect().top - bT + book.scrollTop - 12);
+    return true;
+  } catch (e) { return false; }
+}
 function renderDiary() {
   try {
     ensureDiary();
@@ -14385,29 +14402,35 @@ function renderDiary() {
     $$('#app-diary [data-dyside]').forEach(function (b) { b.classList.toggle('on', b.dataset.dyside === dySide); });
     var ti = document.querySelector('#app-diary .app-title');
     if (ti) ti.textContent = dySide === 'peer' ? '他的记录本' : '我的日记';
-    renderDyMood(arr);
     var book = $('#dyBook'); if (!book) return;
     try { book.style.setProperty('--dyph', Math.max(360, book.clientHeight - 26) + 'px'); } catch (e) {}
-    if (!srt.length) {
-      book.innerHTML = '<div class="dy-page dy-blank"><div class="dy-b" style="color:#C0B8A4;text-align:center;line-height:2">这一页还是空的。<br>点右上「写」，写第一篇。</div></div>';
-      return;
-    }
-    book.innerHTML = srt.map(function (x, i) { return dyPageHtml(x, i + 1, srt.length); }).join('')
-      + '<div class="dy-page dy-tail">'
-      + '<div class="dy-ph"><span class="dy-pd">' + (srt.length + 1) + ' / ' + (srt.length + 1) + '</span></div>'
+    var nowD = new Date();
+    var mfront = '<div class="dy-page dy-mfront" data-kind="mood">'
+      + '<div class="dy-ph"><span class="dy-pd">' + (nowD.getMonth() + 1) + '月 · 心情</span><span class="dy-auto">点日期翻到那天</span></div>'
       + '<div class="dy-mood" id="dyMood"></div>'
       + '<div class="dy-tailfoot"><button class="dy-new" id="dyNewInline">＋ 加一页</button></div>'
       + '</div>';
-    renderDyMood(srt);
-    if (!book.__pos || dyRestart) {
-      try {
-        book.__pos = 1; dyRestart = 0;
-        var pgs = book.querySelectorAll('.dy-page');
-        var last = null; for (var q = pgs.length - 1; q >= 0; q--) { if (pgs[q].dataset.did) { last = pgs[q]; break; } }
-        var bT = book.getBoundingClientRect().top;
-        book.scrollTop = last ? Math.max(0, last.getBoundingClientRect().top - bT + book.scrollTop - 12) : book.scrollHeight;
-      } catch (e) {}
+    if (!srt.length) {
+      book.innerHTML = mfront + '<div class="dy-page dy-blank"><div class="dy-b" style="color:#C0B8A4;text-align:center;line-height:2">这一页还是空的。<br>点右上「写」，写第一篇。</div></div>';
+      renderDyMood(arr);
+      try { book.scrollTop = 0; book.__pos = 0; } catch (e) {}
+      dyRestart = 0;
+      return;
     }
+    book.innerHTML = mfront + srt.map(function (x, i) { return dyPageHtml(x, i + 1, srt.length); }).join('');
+    renderDyMood(srt);
+    try {
+      var tgt = book.__target;
+      book.__target = null;
+      var pg = tgt ? book.querySelector('.dy-page[data-did="' + tgt + '"]') : null;
+      if (pg) {
+        var bT = book.getBoundingClientRect().top;
+        book.scrollTop = Math.max(0, pg.getBoundingClientRect().top - bT + book.scrollTop - 12);
+      } else {
+        book.scrollTop = 0;
+      }
+      book.__pos = 1; dyRestart = 0;
+    } catch (e) {}
   } catch (e) {}
 }
 function dveCount() {
@@ -14463,9 +14486,10 @@ function saveDyEdit() {
     } else {
       arr.unshift({ id: uid(), t: Date.now(), title: t, text: b, imgs: dyEditImgs.slice(), auto: false, moodId: dyEditMoodId || null });
     }
+    var savedId = dyEditing ? dyEditing.id : (arr[0] && arr[0].id);
     save(); closeDyEdit();
-    try { var bb = $('#dyBook'); if (bb) bb.__pos = 0; } catch (e) {}
-    dyRestart = 1; renderDiary(); toast('已保存');
+    try { var bb = $('#dyBook'); if (bb) bb.__target = savedId; } catch (e) {}
+    renderDiary(); toast('已保存');
   } catch (e) {}
 }
 function dyDel(id) {
@@ -14631,8 +14655,11 @@ try {
       });
       return;
     }
+    var cal = e.target.closest('#dyMood .dms-cell');
+    if (cal && cal.dataset.day) { e.stopPropagation(); dyJumpToDay(parseInt(cal.dataset.day, 10)); return; }
     var card = e.target.closest('#dyBook .dy-page');
     if (card && card.dataset.did) { if (!dyTurn(1)) toast('已经是最后一页'); return; }
+    if (card && card.dataset.kind === 'mood') { if (!dyTurn(1)) toast('已经是最后一页'); return; }
     if (e.target.closest('#dySwap')) { e.stopPropagation(); dySwap(); return; }
     if (e.target.closest('#dyBook .dy-blank')) { openDyPick('new'); return; }
     var di = e.target.closest('[data-dyimg]');
@@ -22775,7 +22802,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u75';
+window.__BUILD = '1233u76';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -23439,9 +23466,21 @@ document.addEventListener('click', function (e) {
 .dy-tail .dy-mood{padding:0;margin-top:4px}
 .dy-tail .dy-mg i{height:16px;border-radius:4px}
 .dy-tail .dy-mg{gap:5px}
+.dy-mfront{display:flex;flex-direction:column;height:var(--dyph,calc(100dvh - 200px))}
+.dy-mfront .dy-mood{padding:10px 2px 0;flex:1;display:flex;flex-direction:column}
+.dy-mfront .dms-grid{gap:8px;flex:0 0 auto;grid-auto-rows:64px}
+.dy-mfront .dms-cell{min-height:0;height:64px;justify-content:center;border-radius:12px}
+.dy-mfront .dms-cell .dym{width:28px;height:28px}
+.dy-mfront .dms-cell b{font-size:.62rem}
+.dy-mfoot{margin:16px 0 46px;font-size:.68rem;color:#B4AC9C;text-align:center}
+[data-theme="dark"] .dy-mfront .dy-new{border-color:rgba(255,255,255,.18);color:#B0A794}
+[data-theme="dark"] .dy-mfront .dms-cell{background:rgba(255,255,255,.055)}
+[data-theme="dark"] .dy-mfront .dy-pd{color:#CFC6AE}
+.dy-mfront .dy-ph{margin-bottom:4px}
 .dy-tailfoot{position:absolute;left:20px;right:20px;bottom:26px}
 .dy-tailfoot .dy-new{width:100%;border:1px dashed rgba(0,0,0,.18);background:transparent;border-radius:10px;padding:11px 0;color:#8C8270}
 #app-diary .dy-tabs,#app-diary .dy-mood,#app-diary .app-top{flex:0 0 auto}
+#app-diary .dy-mfront .dy-mood{flex:1 1 auto;min-height:0;justify-content:flex-start;padding-top:16px}
 .dy-book{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 0 2px}
 .dy-page{position:relative;box-sizing:border-box;margin:12px 13px;min-height:var(--dyph,calc(100dvh - 200px));padding:22px 20px 34px;border-radius:16px;background:#FFFCF3;
   background-image:radial-gradient(circle at 1px 1px, rgba(0,0,0,.085) 1px, transparent 1.7px);background-size:24px 24px;
