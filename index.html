@@ -3885,6 +3885,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="dy-shelf" id="dyShelf">
       <div class="dy-shells">
         <div class="dy-bkc">
+          <button class="bk-mood" data-mood-book="peer" aria-label="看心情">☺</button>
           <div class="dy-bk bk-peer" data-book="peer">
             <div class="bk-foot"></div>
             <div class="bk-label" id="bkLabel1">APRIL</div>
@@ -3893,6 +3894,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
           <div class="bk-name">他的记录本</div>
         </div>
         <div class="dy-bkc">
+          <button class="bk-mood" data-mood-book="mine" aria-label="看心情">☺</button>
           <div class="dy-bk bk-mine" data-book="mine">
             <div class="bk-foot"></div>
             <div class="bk-label" id="bkLabel2">APRIL</div>
@@ -3907,10 +3909,49 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
       <div class="dy-book" id="dyBook"></div>
     </div>
   </section>
+<div id="dyMoodSheet">
+  <div class="dms-card">
+    <div class="dms-top"><span id="dmsTitle">12月 · 心情</span><button class="dms-x" id="dmsX" aria-label="关闭">✕</button></div>
+    <div class="dms-grid" id="dmsGrid"></div>
+    <div class="dms-libh"><span id="dmsLibT">我的心情</span><span class="dms-libn" id="dmsLibN"></span></div>
+    <div class="dms-lib" id="dmsLib"></div>
+    <button class="dms-new" id="dmsNew">＋ 做一个新心情</button>
+  </div>
+</div>
+<div id="dyPickSheet">
+  <div class="dms-card">
+    <div class="dms-top"><span id="dpsTitle">今天是什么心情</span><button class="dms-x" id="dpsX" aria-label="关闭">✕</button></div>
+    <div class="dms-lib dps-lib" id="dpsLib"></div>
+    <div class="dps-row">
+      <button class="dps-new" id="dpsNew">＋ 新做一个</button>
+      <button class="dps-skip" id="dpsSkip">先不选，直接写</button>
+    </div>
+  </div>
+</div>
+<div id="dyMoodEdit">
+  <div class="dme-top">
+    <button class="dme-x" id="dmeX" aria-label="关闭">✕</button>
+    <div class="dme-tt" id="dmeTt">做一个心情</div>
+    <button class="dme-save" id="dmeSave">保存</button>
+  </div>
+  <div class="dme-body">
+    <div class="dme-prev" id="dmePrev"></div>
+    <input class="dme-name" id="dmeName" placeholder="给这个心情起个名字" maxlength="10" autocomplete="off">
+    <div class="dme-lab">形状</div>
+    <div class="dme-row" id="dmeShape"></div>
+    <div class="dme-lab">颜色</div>
+    <div class="dme-row" id="dmeColor"></div>
+    <div class="dme-lab">表情</div>
+    <div class="dme-row" id="dmeFace"></div>
+    <div class="dme-owner" id="dmeOwner"></div>
+    <button class="dme-del" id="dmeDel" style="display:none">删掉这个心情</button>
+  </div>
+</div>
 <div id="diaryEdit">
   <div class="dve-top">
     <button class="dve-x" id="dveX" aria-label="关闭">✕</button>
     <div class="dve-pg" id="dvePg">1/1</div>
+    <div class="dve-mood" id="dveMood"></div>
     <button class="dve-done" id="dveDone">写好了</button>
   </div>
   <div class="dve-body" id="dveBody">
@@ -7723,19 +7764,87 @@ const CK_STATES = [
   { t: '刚睡醒', d: 'off' }
 ];
 const CK_DOING = ['在发呆', '在走路', '在吃饭', '在加班', '在躺平', '在听歌', '在刷手机', '在等消息'];
-const CK_REGIONS = ['江苏 盐城', '江苏 南京', '上海 徐汇', '上海 静安', '浙江 杭州', '浙江 宁波', '广东 广州', '广东 深圳', '北京 朝阳', '北京 海淀', '四川 成都', '湖北 武汉', '陕西 西安', '福建 厦门', '山东 青岛', '重庆 渝中', '湖南 长沙', '云南 昆明', '天津 和平', '安徽 合肥'];
+const CK_HOME_DEFAULT = '江苏 盐城';
+/* 国内：去掉本地，剩下的大城市 */
+const CK_CN = ['江苏 南京', '江苏 苏州', '上海 徐汇', '上海 静安', '浙江 杭州', '浙江 宁波', '广东 广州', '广东 深圳',
+  '北京 朝阳', '北京 海淀', '四川 成都', '湖北 武汉', '陕西 西安', '福建 厦门', '山东 青岛', '重庆 渝中',
+  '湖南 长沙', '云南 昆明', '天津 和平', '安徽 合肥', '辽宁 大连', '河南 郑州', '广西 桂林', '海南 三亚'];
+/* 国外：国家 + 城市，括号里是离本地的粗略公里数 */
+const CK_WORLD = [
+  ['日本 东京', 1900], ['日本 大阪', 1500], ['日本 京都', 1450], ['日本 札幌', 1700], ['日本 福冈', 900],
+  ['韩国 首尔', 700], ['韩国 釜山', 850], ['韩国 济州', 600],
+  ['新加坡 新加坡', 3900], ['泰国 曼谷', 2900], ['泰国 清迈', 2600], ['越南 河内', 1900], ['越南 胡志明', 2600],
+  ['马来西亚 吉隆坡', 3400], ['菲律宾 马尼拉', 2200], ['印尼 雅加达', 4600], ['印度 孟买', 4900], ['印度 新德里', 4300],
+  ['阿联酋 迪拜', 6200], ['土耳其 伊斯坦布尔', 7600], ['以色列 特拉维夫', 7400],
+  ['英国 伦敦', 9000], ['法国 巴黎', 9100], ['德国 柏林', 7900], ['德国 慕尼黑', 8200], ['意大利 罗马', 8800],
+  ['意大利 米兰', 8800], ['西班牙 马德里', 9800], ['西班牙 巴塞罗那', 9500], ['荷兰 阿姆斯特丹', 8600],
+  ['瑞士 苏黎世', 8600], ['奥地利 维也纳', 8100], ['捷克 布拉格', 8000], ['匈牙利 布达佩斯', 7900],
+  ['波兰 华沙', 7400], ['瑞典 斯德哥尔摩', 7300], ['芬兰 赫尔辛基', 6800], ['挪威 奥斯陆', 7600],
+  ['冰岛 雷克雅未克', 8300], ['俄罗斯 莫斯科', 6500], ['希腊 雅典', 8400], ['葡萄牙 里斯本', 10200],
+  ['美国 纽约', 11500], ['美国 洛杉矶', 10500], ['美国 旧金山', 9800], ['美国 西雅图', 8800],
+  ['美国 芝加哥', 11000], ['美国 波士顿', 11200], ['加拿大 温哥华', 8600], ['加拿大 多伦多', 11000],
+  ['墨西哥 墨西哥城', 13000], ['巴西 圣保罗', 18000], ['阿根廷 布宜诺斯艾利斯', 19500],
+  ['澳大利亚 悉尼', 8300], ['澳大利亚 墨尔本', 8600], ['新西兰 奥克兰', 9800],
+  ['埃及 开罗', 8300], ['南非 开普敦', 12900], ['肯尼亚 内罗毕', 9700], ['摩洛哥 卡萨布兰卡', 11000]
+];
+const CK_DIST = {
+  '江苏 南京': 200, '江苏 苏州': 200, '上海 徐汇': 320, '上海 静安': 330, '浙江 杭州': 480, '浙江 宁波': 620,
+  '广东 广州': 1350, '广东 深圳': 1400, '北京 朝阳': 950, '北京 海淀': 960, '四川 成都': 1750,
+  '湖北 武汉': 800, '陕西 西安': 1200, '福建 厦门': 1150, '山东 青岛': 400, '重庆 渝中': 1600,
+  '湖南 长沙': 1050, '云南 昆明': 2100, '天津 和平': 800, '安徽 合肥': 320, '辽宁 大连': 900,
+  '河南 郑州': 700, '广西 桂林': 1500, '海南 三亚': 1900
+};
+function ckMemo(key, keep) {
+  const s = state.settings;
+  if (!Array.isArray(s[key])) s[key] = [];
+  return s[key];
+}
+function ckPickFresh(list, memoKey, keep) {
+  const memo = ckMemo(memoKey, keep);
+  let pool = list.filter(x => memo.indexOf(x) < 0);
+  if (!pool.length) pool = list.slice();
+  const v = pool[Math.floor(Math.random() * pool.length)];
+  memo.push(v);
+  while (memo.length > keep) memo.shift();
+  return v;
+}
 function ckSnapshot() {
   const s = state.settings;
-  const st = CK_STATES[Math.floor(Math.random() * CK_STATES.length)];
-  const kn = 0.2 + Math.random() * 8;
-  const km = Math.round(kn * 10) / 10;
+  const st = ckPickFresh(CK_STATES, 'ckStateRecent', 3);
   const bat = 12 + Math.floor(Math.random() * 88);
   const net = Math.random() < 0.7 ? 'Wi-Fi' : '5G';
-  const doing = CK_DOING[Math.floor(Math.random() * CK_DOING.length)];
+  const doing = ckPickFresh(CK_DOING, 'ckDoingRecent', 5);
   const mins = Math.floor(Math.random() * 60);
-  const home = s.peer.region || s.me.region || '江苏 盐城';
-  const reg = Math.random() < 0.2 ? home : CK_REGIONS[Math.floor(Math.random() * CK_REGIONS.length)];
-  const km2 = reg === home ? Math.round((0.2 + Math.random() * 2.6) * 10) / 10 : Math.round((3 + Math.random() * 900) * 10) / 10;
+  const home = s.peer.region || s.me.region || CK_HOME_DEFAULT;
+  let reg, km2, band;
+  const awayStreak = s.ckAwayStreak || 0;
+  const r = Math.random();
+  if (awayStreak >= 2) band = 'home';
+  else if (r < 0.46) band = 'home';
+  else if (r < 0.8) band = 'cn';
+  else band = 'world';
+  if (band === 'home') {
+    /* 在自己那块地方，几公里内；连出去两次也得回来一次 */
+    reg = home;
+    s.ckAwayStreak = 0;
+    km2 = Math.round((0.2 + Math.random() * 7.4) * 10) / 10;
+  } else {
+    s.ckAwayStreak = awayStreak + 1;
+    if (band === 'cn') {
+      const pool = CK_CN.filter(x => x !== home);
+      reg = ckPickFresh(pool, 'ckRegionRecent', 7);
+      const base = CK_DIST[reg];
+      km2 = base ? Math.round(base * (0.86 + Math.random() * 0.28)) : Math.round(60 + Math.random() * 1500);
+    } else {
+      /* 出国：最近去过的国家不会再连着排 */
+      const names = CK_WORLD.map(x => x[0]).filter(x => x !== home);
+      reg = ckPickFresh(names, 'ckWorldRecent', 6);
+      const item = CK_WORLD.filter(x => x[0] === reg)[0];
+      const base = item ? item[1] : 3000;
+      km2 = Math.round(base * (0.9 + Math.random() * 0.24));
+    }
+  }
+  try { save(); } catch (e) {}
   return { state: st.t, dot: st.d || 'on', km: km2, bat, charging: Math.random() < 0.25, net, doing, mins, region: reg };
 }
 function ckHTML(c) {
@@ -14069,11 +14178,102 @@ function dyPick(arr) {
     return t;
   } catch (e) { return arr[0] || ''; }
 }
+var DY_SHAPES = ['round', 'soft', 'blob', 'wide'];
+var DY_COLORS = ['#F4D89F', '#DFC6A2', '#C2D8C7', '#C7D4E6', '#E8C8D1', '#D6D0E8', '#F1CFB6', '#CBDAB8'];
+var DY_FACES = ['smile', 'sad', 'angry', 'blank', 'shy', 'sleep', 'wink', 'cry'];
+var DY_SEED = [
+  { name: '挺好', shape: 'round', color: '#F4D89F', face: 'smile' },
+  { name: '有点难过', shape: 'wide', color: '#C7D4E6', face: 'sad' },
+  { name: '有点气', shape: 'soft', color: '#E8C8D1', face: 'angry' },
+  { name: '发呆', shape: 'round', color: '#C2D8C7', face: 'blank' },
+  { name: '害羞', shape: 'blob', color: '#D6D0E8', face: 'shy' },
+  { name: '困了', shape: 'soft', color: '#DFC6A2', face: 'sleep' }
+];
+function dyMoodSvg(m, px) {
+  try {
+    if (!m) return '';
+    var col = m.color || '#F4D89F';
+    var ink = 'rgba(72,62,50,.78)';
+    var shape = '';
+    if (m.shape === 'soft') shape = '<rect x="8" y="8" width="84" height="84" rx="24"';
+    else if (m.shape === 'blob') shape = '<path d="M50 7c23 0 43 17 43 41 0 24-15 45-43 45-28 0-43-21-43-45 0-24 20-41 43-41z"';
+    else if (m.shape === 'wide') shape = '<ellipse cx="50" cy="50" rx="46" ry="35"';
+    else shape = '<circle cx="50" cy="50" r="43"';
+    var body = shape + ' fill="' + col + '" stroke="' + ink + '" stroke-width="2.4"/>';
+    var face = '';
+    var f = m.face || 'smile';
+    var eye = '<circle cx="37" cy="44" r="4.2" fill="' + ink + '"/><circle cx="63" cy="44" r="4.2" fill="' + ink + '"/>';
+    if (f === 'smile') face = eye + '<path d="M38 60q12 11 24 0" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>';
+    else if (f === 'sad') face = eye + '<path d="M38 67q12 -10 24 0" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/><path d="M31 48c-2 6-1 10 1 12" fill="none" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>';
+    else if (f === 'angry') face = '<path d="M31 39l12 6" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/><path d="M69 39l-12 6" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/><circle cx="38" cy="47" r="3.6" fill="' + ink + '"/><circle cx="62" cy="47" r="3.6" fill="' + ink + '"/><path d="M38 66h24" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>';
+    else if (f === 'blank') face = '<path d="M31 44h13" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/><path d="M56 44h13" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/><path d="M45 64h10" fill="none" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round"/>';
+    else if (f === 'shy') face = eye + '<circle cx="26" cy="60" r="6" fill="rgba(228,140,150,.45)"/><circle cx="74" cy="60" r="6" fill="rgba(228,140,150,.45)"/><path d="M44 62q6 6 12 0" fill="none" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round"/>';
+    else if (f === 'sleep') face = '<path d="M30 44h14" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/><path d="M56 44h14" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="64" r="5" fill="none" stroke="' + ink + '" stroke-width="2.4"/>';
+    else if (f === 'wink') face = '<path d="M30 44h14" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/><circle cx="63" cy="44" r="4.2" fill="' + ink + '"/><path d="M38 60q12 11 24 0" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/>';
+    else face = '<path d="M31 44q6 -5 12 0" fill="none" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round"/><path d="M57 44q6 -5 12 0" fill="none" stroke="' + ink + '" stroke-width="2.2" stroke-linecap="round"/><path d="M38 66q12 -9 24 0" fill="none" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round"/><path d="M33 50v13M67 50v13" fill="none" stroke="rgba(126,168,206,.9)" stroke-width="2.4" stroke-linecap="round"/>';
+    var sty = px ? ' style="width:' + px + 'px;height:' + px + 'px;display:block"' : '';
+    return '<svg viewBox="0 0 100 100"' + sty + ' class="dym">' + body + face + '</svg>';
+  } catch (e) { return ''; }
+}
+function dyMoodById(side, id) {
+  try {
+    var pool = (state.diary.moods || {})[side] || [];
+    return pool.filter(function (m) { return m.id === id; })[0] || null;
+  } catch (e) { return null; }
+}
+function dyMoodFind(entry, side) {
+  try {
+    if (!entry || !entry.moodId) return null;
+    var m = dyMoodById(side, entry.moodId);
+    if (!m && entry.mood) m = entry.mood;
+    return m;
+  } catch (e) { return null; }
+}
+var DY_PEER_MOOD_NAMES = ['有点空', '想你了', '还好', '有点闷', '不敢说', '挺好的', '记一笔', '安静', '有点累', '在等你', '说不清', '挺开心', '有点慌', '踏实'];
+function dyPeerNewMood() {
+  try {
+    var pool = state.diary.moods.peer || (state.diary.moods.peer = []);
+    var names = DY_PEER_MOOD_NAMES.filter(function (n) { return !pool.some(function (m) { return m.name === n; }); });
+    var nm = names.length ? names[Math.floor(Math.random() * names.length)] : ('心情' + (pool.length + 1));
+    var m = {
+      id: uid(), name: nm, t: Date.now(), by: 'peer',
+      shape: DY_SHAPES[Math.floor(Math.random() * DY_SHAPES.length)],
+      color: DY_COLORS[Math.floor(Math.random() * DY_COLORS.length)],
+      face: DY_FACES[Math.floor(Math.random() * DY_FACES.length)]
+    };
+    pool.push(m);
+    if (pool.length > 40) pool.shift();
+    return m;
+  } catch (e) { return null; }
+}
+function dyPeerPickMood() {
+  try {
+    var pool = state.diary.moods.peer || (state.diary.moods.peer = []);
+    if (!pool.length) return dyPeerNewMood();
+    var today = new Date().toDateString();
+    var madeToday = pool.some(function (m) { return m.by === 'peer' && m.dayTag === today; });
+    if (!madeToday && Math.random() * 100 < 22) {
+      var m = dyPeerNewMood();
+      if (m) m.dayTag = today;
+      return m;
+    }
+    var list = pool.filter(function (x) { return Math.random() < 1; });
+    return list[Math.floor(Math.random() * list.length)];
+  } catch (e) { return null; }
+}
 function ensureDiary() {
   if (!state.diary || typeof state.diary !== 'object') state.diary = { peer: [], mine: [] };
   if (!Array.isArray(state.diary.peer)) state.diary.peer = [];
   if (!Array.isArray(state.diary.mine)) state.diary.mine = [];
   if (!state.diary.cover) state.diary.cover = { peer: '#8B6A46', mine: '#3D4B5C' };
+  if (!state.diary.moods || typeof state.diary.moods !== 'object') state.diary.moods = { peer: [], mine: [] };
+  if (!Array.isArray(state.diary.moods.peer)) state.diary.moods.peer = [];
+  if (!Array.isArray(state.diary.moods.mine)) state.diary.moods.mine = [];
+  if (!state.diary.moods.mine.length) {
+    state.diary.moods.mine = DY_SEED.map(function (x) {
+      return { id: uid(), name: x.name, shape: x.shape, color: x.color, face: x.face, t: Date.now(), by: 'mine' };
+    });
+  }
   return state.diary;
 }
 var dyShelfOpen = 0;
@@ -14109,25 +14309,37 @@ function dyCoverCycle() {
   state.diary.cover[dySide] = set[(i + 1) % set.length];
   save(); renderDiary();
 }
-function renderDyMood(arr) {
-  var box = $('#dyMood'); if (!box) return;
-  var now = new Date(), y = now.getFullYear(), m = now.getMonth();
-  var days = new Date(y, m + 1, 0).getDate();
-  var counts = {};
+function dyDayMoods(arr, side) {
+  var map = {};
   (arr || []).forEach(function (x) {
     var d = new Date(x.t || 0);
-    if (d.getFullYear() === y && d.getMonth() === m) counts[d.getDate()] = (counts[d.getDate()] || 0) + 1;
+    var k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    var m = dyMoodFind(x, side);
+    if (m) map[k] = m;
   });
-  var cells = '';
-  for (var i = 1; i <= days; i++) {
-    var n = counts[i] || 0;
-    var cls = n >= 3 ? 'f3' : n === 2 ? 'f2' : n === 1 ? 'f1' : '';
-    if (i === now.getDate()) cls += ' td';
-    cells += '<i class="' + cls + '" title="' + i + '日"></i>';
+  return map;
+}
+function dyMoodCells(arr, side, size) {
+  var now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  var days = new Date(y, m + 1, 0).getDate();
+  var lead = (new Date(y, m, 1).getDay() + 6) % 7;
+  var map = dyDayMoods(arr, side);
+  var html = '';
+  for (var i = 0; i < lead; i++) html += '<div class="dms-cell none" style="visibility:hidden"></div>';
+  for (var d = 1; d <= days; d++) {
+    var mk = y + '-' + (m + 1) + '-' + d;
+    var mm = map[mk];
+    html += '<div class="dms-cell' + (mm ? '' : ' none') + (d === now.getDate() ? ' td' : '') + '" data-day="' + d + '">'
+      + '<b>' + d + '</b>' + (mm ? dyMoodSvg(mm, size || 26) : '') + '</div>';
   }
-  var total = (arr || []).filter(function (x) { var d = new Date(x.t || 0); return d.getFullYear() === y && d.getMonth() === m; }).length;
+  return html;
+}
+function renderDyMood(arr) {
+  var box = $('#dyMood'); if (!box) return;
+  var now = new Date(), m = now.getMonth();
+  var total = (arr || []).filter(function (x) { var d = new Date(x.t || 0); return d.getFullYear() === now.getFullYear() && d.getMonth() === m; }).length;
   box.innerHTML = '<div class="dy-mh"><span>' + (m + 1) + ' 月 · 心情</span><span>' + (total ? '本月 ' + total + ' 篇' : '本月还没有记录') + '</span></div>'
-    + '<div class="dy-mg">' + cells + '</div>';
+    + '<div class="dms-grid">' + dyMoodCells(arr, dySide, 20) + '</div>';
 }
 function dyPageHtml(x, i, n) {
   var d = new Date(x.t || 0);
@@ -14135,7 +14347,10 @@ function dyPageHtml(x, i, n) {
   var ds = (d.getMonth() + 1) + '月' + d.getDate() + '日 · ' + wk;
   var imgs = (x.imgs || []).length ? '<div class="dy-imgs">' + (x.imgs || []).map(function (u) { return '<img src="' + u + '" alt="">'; }).join('') + '</div>' : '';
   return '<div class="dy-page" data-did="' + x.id + '">'
-    + '<div class="dy-ph"><span class="dy-pd">' + ds + '</span>' + (x.auto ? '<span class="dy-auto">他写的</span>' : '')
+    + '<div class="dy-ph"><span class="dy-pd">' + ds + '</span>' + (function () {
+      var m = dyMoodFind(x, dySide);
+      return m ? '<span class="dy-mch">' + dyMoodSvg(m, 18) + '<em>' + esc(m.name || '') + '</em></span>' : '';
+    })() + (x.auto ? '<span class="dy-auto">他写的</span>' : '')
     + '<button class="dy-more" data-dygoto="' + x.id + '" aria-label="编辑这篇">···</button></div>'
     + (x.title ? '<div class="dy-pt">' + esc(x.title) + '</div>' : '')
     + (x.text ? '<div class="dy-b">' + esc(x.text) + '</div>' : '')
@@ -14210,12 +14425,14 @@ function renderDveImgs() {
     return '<span class="pi"><img src="' + u + '" alt=""><button class="del" data-dyimg="' + i + '">×</button></span>';
   }).join('');
 }
-function openDyEdit(id) {
+function openDyEdit(id, moodId) {
   try {
     ensureDiary();
     dySideEdit = dySide;
     var arr = state.diary[dySideEdit] || [];
     dyEditing = id ? arr.filter(function (x) { return x.id === id; })[0] || null : null;
+    dyEditMoodId = dyEditing ? (dyEditing.moodId || null) : (moodId || null);
+    renderDveMood();
     $('#dveTitle').value = dyEditing ? (dyEditing.title || '') : '';
     $('#dveTa').value = dyEditing ? (dyEditing.text || '') : '';
     dyEditImgs = dyEditing ? (dyEditing.imgs || []).slice() : [];
@@ -14242,8 +14459,9 @@ function saveDyEdit() {
     var arr = state.diary[dySideEdit] || (state.diary[dySideEdit] = []);
     if (dyEditing) {
       dyEditing.title = t; dyEditing.text = b; dyEditing.imgs = dyEditImgs.slice(); dyEditing.edited = Date.now();
+      dyEditing.moodId = dyEditMoodId || null;
     } else {
-      arr.unshift({ id: uid(), t: Date.now(), title: t, text: b, imgs: dyEditImgs.slice(), auto: false });
+      arr.unshift({ id: uid(), t: Date.now(), title: t, text: b, imgs: dyEditImgs.slice(), auto: false, moodId: dyEditMoodId || null });
     }
     save(); closeDyEdit();
     try { var bb = $('#dyBook'); if (bb) bb.__pos = 0; } catch (e) {}
@@ -14283,6 +14501,7 @@ function axDiaryAdd(text, title) {
   try {
     ensureDiary();
     var e = { id: uid(), t: Date.now(), title: title || '', text: text, imgs: [], auto: true };
+    try { var _pm = dyPeerPickMood(); if (_pm) e.moodId = _pm.id; } catch (er) {}
     if (Math.random() * 100 < 42) e.text = text + '\n\n' + dyPick(AX_LINES.tail);
     state.diary.peer.unshift(e);
     if (state.diary.peer.length > 400) state.diary.peer.length = 400;
@@ -14396,9 +14615,9 @@ try {
   document.addEventListener('click', function (e) {
     var b = e.target.closest('#app-diary [data-dyside]');
     if (b) { dySide = b.dataset.dyside; renderDiary(); if (dySide === 'peer') dyPeekCheck(); return; }
-    if (e.target.closest('#dyNew')) { openDyEdit(null); return; }
+    if (e.target.closest('#dyNew')) { openDyPick('new'); return; }
     var nl = e.target.closest('#dyNewInline');
-    if (nl) { openDyEdit(null); return; }
+    if (nl) { openDyPick('new'); return; }
     var bk = e.target.closest('[data-book]');
     if (bk) { e.stopPropagation(); openDyBook(bk.dataset.book); return; }
     var go = e.target.closest('[data-dygoto]');
@@ -14415,7 +14634,7 @@ try {
     var card = e.target.closest('#dyBook .dy-page');
     if (card && card.dataset.did) { if (!dyTurn(1)) toast('已经是最后一页'); return; }
     if (e.target.closest('#dySwap')) { e.stopPropagation(); dySwap(); return; }
-    if (e.target.closest('#dyBook .dy-blank')) { openDyEdit(null); return; }
+    if (e.target.closest('#dyBook .dy-blank')) { openDyPick('new'); return; }
     var di = e.target.closest('[data-dyimg]');
     if (di) { dyEditImgs.splice(+di.dataset.dyimg, 1); renderDveImgs(); return; }
     if (e.target.closest('#dveX')) { closeDyEdit(); return; }
@@ -14432,6 +14651,183 @@ try {
     dyShrink(f, function (u) { dyEditImgs.push(u); renderDveImgs(); dveCount(); });
     try { df.value = ''; } catch (e) {}
   });
+} catch (e) {}
+
+
+/* ============ 心情：拼造型 / 起名 / 选 / 看 ============ */
+var dyMoodSide = 'mine', dyPickMoodId = null, dyPickMode = 'new', dyEditMoodId = null, dme = null;
+function dyMoodPool(side) { ensureDiary(); return state.diary.moods[side] || (state.diary.moods[side] = []); }
+function renderDveMood() {
+  try {
+    var box = $('#dveMood'); if (!box) return;
+    var m = dyMoodById(dySideEdit, dyEditMoodId);
+    box.innerHTML = m ? dyMoodSvg(m, 20) : '<span style="font-size:.62rem;color:#B4AA93">心情</span>';
+  } catch (e) {}
+}
+function openDyMoodSheet(side) {
+  try {
+    ensureDiary();
+    dyMoodSide = side || 'mine';
+    var arr = state.diary[dyMoodSide] || [];
+    var now = new Date();
+    $('#dmsTitle').textContent = (now.getMonth() + 1) + ' 月 · 心情';
+    $('#dmsGrid').innerHTML = dyMoodCells(arr, dyMoodSide, 26);
+    $('#dmsLibT').textContent = dyMoodSide === 'peer' ? '他的心情' : '我的心情';
+    renderMoodLib('#dmsLib', dyMoodSide, null, 'view');
+    $('#dyMoodSheet').classList.add('on');
+  } catch (e) {}
+}
+function renderMoodLib(sel, side, activeId, mode) {
+  try {
+    var pool = dyMoodPool(side);
+    var box = $(sel); if (!box) return;
+    $('#dmsLibN') && ($('#dmsLibN').textContent = pool.length + ' 个');
+    box.innerHTML = pool.map(function (m) {
+      return '<div class="dms-mood' + (m.id === activeId ? ' on' : '') + '" data-mm="' + m.id + '">' + dyMoodSvg(m, 40) + '<span>' + esc(m.name || '') + '</span></div>';
+    }).join('') || '<div style="font-size:.7rem;color:#B0A794;padding:6px 2px">还没有心情</div>';
+  } catch (e) {}
+}
+function openDyPick(mode) {
+  try {
+    ensureDiary();
+    dyPickMode = mode || 'new';
+    $('#dpsTitle').textContent = dyPickMode === 'edit' ? '换一个心情' : '今天是什么心情';
+    renderMoodLib('#dpsLib', dySide, dyPickMode === 'edit' ? dyEditMoodId : dyPickMoodId, 'pick');
+    $('#dyPickSheet').classList.add('on');
+  } catch (e) {}
+}
+function closeDyPick() { try { $('#dyPickSheet').classList.remove('on'); } catch (e) {} }
+function openDyMoodEdit(side, mood, from) {
+  try {
+    ensureDiary();
+    dyMoodSide = side || 'mine';
+    dme = {
+      id: mood ? mood.id : null,
+      name: mood ? (mood.name || '') : '',
+      shape: mood ? mood.shape : DY_SHAPES[Math.floor(Math.random() * DY_SHAPES.length)],
+      color: mood ? mood.color : DY_COLORS[Math.floor(Math.random() * DY_COLORS.length)],
+      face: mood ? mood.face : DY_FACES[Math.floor(Math.random() * DY_FACES.length)],
+      side: dyMoodSide, from: from || 'view'
+    };
+    $('#dmeName').value = dme.name;
+    $('#dmeTt').textContent = mood ? '改这个心情' : '做一个心情';
+    $('#dmeOwner').textContent = (dyMoodSide === 'peer' ? '放进他的心情池' : '放进我的心情池') + ' · 拼好、起个名字，就能在写日记时选它';
+    $('#dmeDel').style.display = mood ? 'block' : 'none';
+    renderDmeOpts();
+    $('#dyMoodEdit').classList.add('on');
+  } catch (e) {}
+}
+function renderDmeOpts() {
+  try {
+    $('#dmePrev').innerHTML = dyMoodSvg(dme, 120);
+    var shapes = [['round', '圆'], ['soft', '方'], ['blob', '水滴'], ['wide', '扁']];
+    $('#dmeShape').innerHTML = shapes.map(function (x) {
+      return '<button class="dme-opt' + (dme.shape === x[0] ? ' on' : '') + '" data-sh="' + x[0] + '">' + dyMoodSvg({ shape: x[0], color: dme.color, face: dme.face }, 42) + '</button>';
+    }).join('');
+    $('#dmeColor').innerHTML = DY_COLORS.map(function (c) {
+      return '<button class="dme-opt' + (dme.color === c ? ' on' : '') + '" data-cl="' + c + '"><span class="dme-col" style="background:' + c + '"></span></button>';
+    }).join('');
+    $('#dmeFace').innerHTML = DY_FACES.map(function (f) {
+      return '<button class="dme-opt' + (dme.face === f ? ' on' : '') + '" data-fc="' + f + '">' + dyMoodSvg({ shape: 'round', color: dme.color, face: f }, 42) + '</button>';
+    }).join('');
+  } catch (e) {}
+}
+function saveDyMoodEdit() {
+  try {
+    var name = ($('#dmeName').value || '').trim();
+    var pool = dyMoodPool(dme.side);
+    if (!name) name = (dme.side === 'peer' ? '心情' : '我的心情') + (pool.length + 1);
+    var target = dme.id ? pool.filter(function (m) { return m.id === dme.id; })[0] : null;
+    if (target) { target.name = name; target.shape = dme.shape; target.color = dme.color; target.face = dme.face; }
+    else {
+      target = { id: uid(), name: name, shape: dme.shape, color: dme.color, face: dme.face, t: Date.now(), by: dme.side };
+      pool.push(target);
+      if (pool.length > 60) pool.shift();
+    }
+    save();
+    $('#dyMoodEdit').classList.remove('on');
+    renderDveMood();
+    if (dme.from === 'pick') {
+      dyPickMoodId = target.id;
+      $('#dyPickSheet').classList.add('on');
+      renderMoodLib('#dpsLib', dyMoodSide, target.id, 'pick');
+    } else {
+      if (dyMoodSide === 'peer') try { renderDiary(); } catch (e) {}
+      if ($('#dyMoodSheet').classList.contains('on')) openDyMoodSheet(dyMoodSide);
+    }
+    if (curApp === 'diary') { try { renderDiary(); } catch (e) {} }
+    toast('已保存');
+  } catch (e) {}
+}
+function dyPickOne(id) {
+  try {
+    var m = dyMoodById(dyMoodSide, id);
+    closeDyPick();
+    if (dyPickMode === 'edit') {
+      dyEditMoodId = id; renderDveMood();
+      if (m) toast('心情换成「' + m.name + '」');
+      return;
+    }
+    openDyEdit(null, id);
+    if (m) setTimeout(function () { toast('心情：' + m.name); }, 260);
+  } catch (e) {}
+}
+try {
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var bk = t.closest && t.closest('[data-mood-book]');
+    if (bk) { e.stopPropagation(); openDyMoodSheet(bk.dataset.moodBook); return; }
+    var mm = t.closest && t.closest('[data-mm]');
+    if (mm) {
+      e.stopPropagation();
+      if (mm.closest('#dpsLib')) { dyPickOne(mm.dataset.mm); return; }
+      var m0 = dyMoodById(dyMoodSide, mm.dataset.mm);
+      if (m0) openDyMoodEdit(dyMoodSide, m0, 'view');
+      return;
+    }
+    var cell = t.closest && t.closest('#dmsGrid .dms-cell');
+    if (cell && cell.dataset.day) {
+      e.stopPropagation();
+      var d = parseInt(cell.dataset.day, 10);
+      var now = new Date(), arr = state.diary[dySide] || [];
+      var hit = arr.filter(function (x) { var dt = new Date(x.t || 0); return dt.getFullYear() === now.getFullYear() && dt.getMonth() === now.getMonth() && dt.getDate() === d; }).slice(-1)[0];
+      $('#dyMoodSheet').classList.remove('on');
+      if (hit) { openDyBook(dySide); setTimeout(function () { openDyEdit(hit.id); }, 220); }
+      else { toast(d + ' 日还没有写'); }
+      return;
+    }
+    if (t.closest && t.closest('#dmsX')) { $('#dyMoodSheet').classList.remove('on'); return; }
+    if (t.closest && (t.closest('#dpsX') || t.closest('#dpsSkip'))) {
+      var wasNew = dyPickMode !== 'edit';
+      closeDyPick();
+      if (wasNew) { dyPickMoodId = null; openDyEdit(null, null); }
+      return;
+    }
+    if (t.closest && t.closest('#dpsNew')) { closeDyPick(); openDyMoodEdit(dySide, null, 'pick'); return; }
+    if (t.closest && t.closest('#dmsNew')) { $('#dyMoodSheet').classList.remove('on'); openDyMoodEdit(dyMoodSide, null, 'view'); return; }
+    if (t.closest && t.closest('#dveMood')) { openDyPick('edit'); return; }
+    if (t.closest && t.closest('#dmeX')) { $('#dyMoodEdit').classList.remove('on'); return; }
+    if (t.closest && t.closest('#dmeSave')) { saveDyMoodEdit(); return; }
+    if (t.closest && t.closest('#dmeDel')) {
+      var did = dme && dme.id;
+      if (!did) return;
+      askConfirm('删掉这个心情？', '删掉之后写日记就选不到它了。', '删除', function () {
+        state.diary.moods[dme.side] = state.diary.moods[dme.side].filter(function (m) { return m.id !== did; });
+        save(); $('#dyMoodEdit').classList.remove('on');
+        if (curApp === 'diary') { try { renderDiary(); } catch (er) {} }
+        toast('已删除');
+      });
+      return;
+    }
+    var sh = t.closest && t.closest('[data-sh]');
+    if (sh) { dme.shape = sh.dataset.sh; renderDmeOpts(); return; }
+    var cl = t.closest && t.closest('[data-cl]');
+    if (cl) { dme.color = cl.dataset.cl; renderDmeOpts(); return; }
+    var fc = t.closest && t.closest('[data-fc]');
+    if (fc) { dme.face = fc.dataset.fc; renderDmeOpts(); return; }
+    if (t.id === 'dyMoodSheet') { $('#dyMoodSheet').classList.remove('on'); return; }
+    if (t.id === 'dyPickSheet') { closeDyPick(); return; }
+  }, true);
 } catch (e) {}
 
 /* ================= 日记本结束 ================= */
@@ -22379,7 +22775,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u71';
+window.__BUILD = '1233u75';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -23091,6 +23487,73 @@ document.addEventListener('click', function (e) {
 .bk-name{font-size:.72rem;color:#6C655A;letter-spacing:.1em}
 [data-theme="dark"] .bk-name{color:#9A9285}
 .dy-hint{margin-top:44px;font-size:.66rem;color:#9A9384;letter-spacing:.08em}
+
+
+/* 心情：封面图标 */
+.bk-mood{position:absolute;right:-8px;top:-8px;width:30px;height:30px;border-radius:50%;border:0;
+  background:#fff;color:#7A7364;font-size:15px;box-shadow:0 2px 6px rgba(0,0,0,.16);z-index:2;display:grid;place-items:center}
+.bk-mood:active{transform:scale(.92)}
+.dy-bkc{position:relative}
+/* 心情弹层 */
+#dyMoodSheet,#dyPickSheet{position:fixed;inset:0;z-index:90;display:none;background:rgba(0,0,0,.42);align-items:flex-end}
+#dyMoodSheet.on,#dyPickSheet.on{display:flex}
+.dms-card{width:100%;max-height:82vh;overflow-y:auto;background:#FBFAF6;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));animation:dmsUp .24s ease}
+@keyframes dmsUp{from{transform:translateY(26px);opacity:.5}to{transform:none;opacity:1}}
+[data-theme="dark"] .dms-card{background:#1C1B19}
+.dms-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dms-top span{font-size:.92rem;font-weight:600;letter-spacing:.06em}
+.dms-x{width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.05);color:#8B8475;font-size:14px}
+[data-theme="dark"] .dms-x{background:rgba(255,255,255,.08)}
+.dms-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dms-cell{position:relative;border-radius:9px;background:rgba(0,0,0,.028);padding:4px 0 5px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+[data-theme="dark"] .dms-cell{background:rgba(255,255,255,.05)}
+.dms-cell b{font-size:.6rem;font-weight:400;color:#B4AC9C}
+.dms-cell.none{opacity:.55}
+.dms-cell.td{outline:1.5px solid rgba(120,110,95,.5);outline-offset:-1px}
+.dms-libh{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;font-size:.72rem;color:#7C7566;letter-spacing:.06em}
+.dms-libn{color:#B0A794;font-size:.66rem}
+.dms-lib{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;-webkit-overflow-scrolling:touch}
+.dms-mood{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:12px;border:1px solid transparent}
+.dms-mood.on{border-color:rgba(0,0,0,.18);background:rgba(0,0,0,.03)}
+.dms-mood span{font-size:.62rem;color:#6C6558;white-space:nowrap;max-width:62px;overflow:hidden;text-overflow:ellipsis}
+.dms-new{width:100%;margin-top:10px;border:1px dashed rgba(0,0,0,.18);background:transparent;border-radius:12px;padding:10px 0;color:#8C8270;font-size:.78rem}
+.dps-lib{gap:8px;flex-wrap:nowrap}
+.dps-row{display:flex;gap:8px;margin-top:12px}
+.dps-new{flex:1;border:1px dashed rgba(0,0,0,.18);background:transparent;border-radius:12px;padding:10px 0;color:#8C8270;font-size:.78rem}
+.dps-skip{flex:1;border:0;border-radius:12px;background:#141414;color:#fff;font-size:.78rem;padding:11px 0}
+[data-theme="dark"] .dps-skip{background:#EDEDED;color:#111}
+/* 心情编辑 */
+#dyMoodEdit{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;background:#FBFAF6}
+[data-theme="dark"] #dyMoodEdit{background:#141413}
+#dyMoodEdit.on{display:flex}
+.dme-top{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
+.dme-x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.05);color:#8B8475;font-size:15px}
+[data-theme="dark"] .dme-x{background:rgba(255,255,255,.1)}
+.dme-tt{flex:1;text-align:center;font-size:.92rem;font-weight:600;letter-spacing:.08em;margin-right:-44px}
+.dme-save{font-size:.82rem;padding:7px 15px;border-radius:99px;border:0;background:#141414;color:#fff}
+[data-theme="dark"] .dme-save{background:#EDEDED;color:#111}
+.dme-body{flex:1;overflow-y:auto;padding:8px 18px calc(30px + env(safe-area-inset-bottom))}
+.dme-prev{display:flex;justify-content:center;padding:16px 0 6px}
+.dme-name{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid rgba(0,0,0,.12);background:transparent;
+  padding:10px 2px;font-size:1rem;text-align:center;color:var(--ink);outline:none}
+[data-theme="dark"] .dme-name{border-color:rgba(255,255,255,.16)}
+.dme-lab{font-size:.68rem;color:#9A9384;letter-spacing:.1em;margin:18px 0 8px}
+.dme-row{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;padding-bottom:4px}
+.dme-opt{width:100%;aspect-ratio:1;border-radius:14px;border:1.5px solid rgba(0,0,0,.08);background:rgba(0,0,0,.025);
+  display:grid;place-items:center;overflow:hidden}
+[data-theme="dark"] .dme-opt{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.dme-opt.on{border-color:#141414;box-shadow:0 0 0 1px #141414}
+[data-theme="dark"] .dme-opt.on{border-color:#EDEDED;box-shadow:0 0 0 1px #EDEDED}
+.dme-col{width:34px;height:34px;border-radius:50%;border:1.5px solid transparent}
+.dme-col.on{border-color:#141414}
+.dme-owner{margin-top:22px;font-size:.68rem;color:#A39B8B;letter-spacing:.04em}
+.dme-del{width:100%;margin-top:18px;border:0;background:transparent;color:#C4574F;font-size:.78rem;padding:10px 0}
+.dve-mood{width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.05)}
+[data-theme="dark"] .dve-mood{background:rgba(255,255,255,.08)}
+.dve-mood .dym{width:20px;height:20px}
+.dy-mch{display:flex;align-items:center;gap:3px}
+.dy-mch em{font-size:.64rem;font-style:normal;color:#A89E89;letter-spacing:.02em}
+.dms-cell .dym{width:26px;height:26px}
 
 /* 编辑页 */
 #diaryEdit{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;background:#FFFDF3}
