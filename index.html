@@ -4920,6 +4920,28 @@ function tipDialog(title, desc, okText) {
   $('#dialogWrap').classList.add('on');
   $('#dialog').onclick = e => { const b = e.target.closest('[data-dlg]'); if (!b) return; $('#dialogWrap').classList.remove('on'); };
 }
+function dyNoteAlert(entryId, quote) {
+  try {
+    $('#dialog').innerHTML =
+      '<div class="dlg-t">他在你日记本上写了话</div>' +
+      '<div class="dlg-d">' + (quote ? '“' + esc(quote) + '”' : '去看看他说了什么') + '</div>' +
+      '<div class="dlg-b"><button class="btn ghost" data-dlg="no">待会儿</button><button class="btn solid" data-dlg="ok">去看看</button></div>';
+    $('#dialogWrap').classList.add('on');
+    $('#dialog').onclick = function (e) {
+      var b = e.target.closest('[data-dlg]');
+      if (!b) return;
+      $('#dialogWrap').classList.remove('on');
+      if (b.dataset.dlg !== 'ok') return;
+      try {
+        dyNoNoteOnce = 1;
+        openApp('diary');
+        openDyBook('mine');
+        var bk = $('#dyBook'); if (bk) bk.__target = entryId;
+        renderDiary();
+      } catch (er) {}
+    };
+  } catch (er) {}
+}
 function promptDialog(title, value, cb) {
   $('#dialog').innerHTML = `<div class="dlg-t">${esc(title)}</div><input class="inp" id="dlgInp" value="${esc(value)}" placeholder="名称" maxlength="20"><div class="dlg-b"><button class="btn ghost" data-dlg="no">取消</button><button class="btn solid" data-dlg="ok">确定</button></div>`;
   $('#dialogWrap').classList.add('on');
@@ -14322,6 +14344,7 @@ function openDyBook(side) {
   if (dySide === 'mine') {
     setTimeout(function () {
       try {
+        if (dyNoNoteOnce) { dyNoNoteOnce = 0; return; }
         if (state.settings.dyNoteOn === false) return;
         if (dyNoteCountToday() >= 2) return;
         if (Math.random() >= 0.3) return;
@@ -14331,7 +14354,8 @@ function openDyBook(side) {
           return !(x.notes || []).filter(function (n) { return n.by === 'peer'; }).length && x.text;
         })[0];
         if (!cand) return;
-        if (axDiaryNote(cand.id)) toast('他在你日记下面留了句话');
+        var g2 = axDiaryNote(cand.id);
+        if (g2) dyNoteAlert(cand.id, g2);
       } catch (e) {}
     }, 900);
   }
@@ -14401,6 +14425,7 @@ function dyPageHtml(x, i, n) {
     + '</div>';
 }
 var dyRestart = 0;
+var dyNoNoteOnce = 0;
 function dySwap() {
   openDyShelf();
 }
@@ -14588,7 +14613,7 @@ function saveDyEdit() {
         try {
           if (Math.random() >= 0.45) return;
           var got = axDiaryNote(savedId);
-          if (got) toast('他在你日记下面留了句话');
+          if (got) dyNoteAlert(savedId, got);
         } catch (e) {}
       }, 1400);
     }
@@ -23017,7 +23042,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u81';
+window.__BUILD = '1233u82';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
