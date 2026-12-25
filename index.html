@@ -7689,7 +7689,12 @@ function sendPay(from, kind, amount, note, src, cnt, cover, stk) {
         toast('对方还没收款，可以等对方收，也可以撤回');
       }
     }, rndInt(1500, 3000));
-    if (willTake && Math.random() < 0.55) setTimeout(() => { if (!state.settings.blockedByPeer && !state.settings.blockedByMe) peerSendPay(); }, rndInt(3500, 6000));
+    const _backLast = Number(state.settings.peerPayBackT || 0);
+    if (willTake && Date.now() - _backLast > 40 * 60e3 && Math.random() < 0.18) setTimeout(() => {
+      if (state.settings.blockedByPeer || state.settings.blockedByMe) return;
+      state.settings.peerPayBackT = Date.now(); save();
+      peerSendPay();
+    }, rndInt(3500, 6000));
     else if (willTake) setTimeout(() => { if (!replying && !state.settings.blockedByPeer && !state.settings.blockedByMe) triggerReply('send'); }, rndInt(1800, 2800));
   } else {
     const nm = state.settings.peer.name || '对方';
@@ -23227,7 +23232,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u89';
+window.__BUILD = '1233u90';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
