@@ -14401,7 +14401,8 @@ function renderDyMood(arr) {
 function dyPageHtml(x, i, n) {
   var d = new Date(x.t || 0);
   var wk = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
-  var ds = (d.getMonth() + 1) + '月' + d.getDate() + '日 · ' + wk;
+  var hh = ('0' + d.getHours()).slice(-2), mi = ('0' + d.getMinutes()).slice(-2);
+  var ds = (d.getMonth() + 1) + '月' + d.getDate() + '日 · ' + wk + ' · ' + hh + ':' + mi;
   var imgs = (x.imgs || []).length ? '<div class="dy-imgs">' + (x.imgs || []).map(function (u) { return '<img src="' + u + '" alt="">'; }).join('') + '</div>' : '';
   return '<div class="dy-page" data-did="' + x.id + '">'
     + '<div class="dy-ph"><span class="dy-pd">' + ds + '</span>' + (function () {
@@ -14415,7 +14416,9 @@ function dyPageHtml(x, i, n) {
     + (function () {
       var notes = x.notes || [];
       var list = notes.length ? '<div class="dy-notes">' + notes.map(function (n) {
-        return '<div class="dy-note' + (n.by === 'mine' ? ' mine' : '') + '"><em>' + (n.by === 'mine' ? '我' : '他') + '</em><span>' + esc(n.text) + '</span></div>';
+        var nt = new Date(n.t || 0);
+        var nts = ('0' + nt.getHours()).slice(-2) + ':' + ('0' + nt.getMinutes()).slice(-2);
+        return '<div class="dy-note' + (n.by === 'mine' ? ' mine' : '') + '"><em>' + (n.by === 'mine' ? '我' : '他') + '</em><span>' + esc(n.text) + '</span><i class="dy-nt">' + nts + '</i></div>';
       }).join('') + '</div>' : '';
       var btn = dySide === 'peer' ? '<button class="dy-nbtn" data-dynote="' + x.id + '">＋ 留言</button>' : '';
       return list + btn;
@@ -23096,7 +23099,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u85';
+window.__BUILD = '1233u86';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -23796,6 +23799,8 @@ document.addEventListener('click', function (e) {
 [data-theme="dark"] .dy-note{color:#CFC6AE}
 .dy-note em{font-style:normal;flex:0 0 auto;font-size:.6rem;letter-spacing:.06em;color:#B4AA93;border:1px solid rgba(0,0,0,.1);border-radius:5px;padding:0 4px;margin-top:2px}
 [data-theme="dark"] .dy-note em{border-color:rgba(255,255,255,.16)}
+.dy-nt{font-style:normal;flex:0 0 auto;font-size:.58rem;letter-spacing:.02em;color:#B9B0A0;margin-left:auto;padding-top:3px}
+[data-theme="dark"] .dy-nt{color:#8E8674}
 .dy-note.mine{color:#8C7A78}
 .dy-note.mine em{color:#C08A9A;border-color:rgba(192,138,154,.35)}
 .dy-nbtn{display:block;margin:14px 0 0 auto;border:1px dashed rgba(0,0,0,.16);background:transparent;color:#9A9384;font-size:.72rem;padding:6px 12px;border-radius:999px}
