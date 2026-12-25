@@ -9010,7 +9010,8 @@ $('#btnMore').addEventListener('click', openPlusSheet);
       try { state.__ts = Date.now(); } catch (e) {}
       saveNow(); kvArts(true);
       toast('已恢复，正在重新载入…');
-      setTimeout(() => { try { location.reload(); } catch (e) {} }, 900);
+      /* 恢复后强制重新请求，绕开 WebView 缓存，避免“导完数据变回旧版” */
+      setTimeout(() => { try { location.replace(location.pathname + '?b=' + Date.now()); } catch (e) { location.reload(); } }, 900);
     } catch (e) { toast('恢复失败：' + (e.message || '')); }
   });
 }); }
@@ -23504,7 +23505,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u98';
+window.__BUILD = '1233u99';
 try {
   var __vt = document.getElementById('wxVerTag');
   if (__vt) __vt.textContent = '安叙 v' + String(window.__BUILD).replace(/^v/, '');
