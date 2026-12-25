@@ -5448,7 +5448,7 @@ function openApp(id) {
   if (id === 'chat') { state.unread = 0; save(); updateBadge(); hideBanner(); renderChatHeader(); renderChat(); requestAnimationFrame(scrollBottom); }
   if (id === 'cards') renderCards();
   if (id === 'mus') { renderMusic(); try { preloadAudio(); } catch (e) { } }
-  if (id === 'letter') { (state.letters || []).forEach(l => { if (l && l.from === 'peer') l.read = true; }); save(); updateBadge(); renderLetters(); }
+  if (id === 'letter') { renderLetters(); }
   if (id === 'roles') renderRoles();
   if (id === 'notify') renderNotifyStatus();
   if (id === 'data') renderDataInfo();
@@ -10258,7 +10258,7 @@ function openLetterView(id) {
   const s = state.settings;
   const mine = l.from === 'me';
   const nm = mine ? (s.me.name || '我') : (s.peer.name || '对方');
-  if (!mine) { l.read = true; try { letterTrim(l); } catch (e) {} save(); renderLetters(); }
+  if (!mine) { l.read = true; try { letterTrim(l); } catch (e) {} save(); renderLetters(); try { updateBadge(); } catch (e) {} }
   const paper = letterPaper(l.paper);
   const call = letterCall(l);
   const paras = String(l.text || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
@@ -14761,7 +14761,7 @@ function axPickDiaryLine(avoid) {
       if (!c.text) return false;
       var t = c.text.trim();
       if (t.length < 8 || t.length > 34) return false;
-      if (/[？?]|吗|要不要|好不好|行不行|别忘了|给我|说实话|拍一|过来|马上|快点/.test(t)) return false;
+      if (/[？?]|吗|要不要|好不好|行不行|别忘了|给我|说实话|拍一|过来|马上|快点|你会看|你会读|你能看见|翻到这里|写给你看|留给你的/.test(t)) return false;
       if (skip.indexOf(t) >= 0) return false;
       return true;
     });
@@ -14922,7 +14922,8 @@ function axDiaryAdd(text, title) {
     var e = { id: uid(), t: Date.now(), title: title || '', text: body, imgs: [], auto: true };
     try { var _pm = dyPeerPickMood(); if (_pm) e.moodId = _pm.id; } catch (er) {}
     if (Math.random() * 100 < 42) {
-      var tail = axPickDiaryLine(axPeerDiaryText()) || dyPick(AX_LINES.tail);
+      var _tails = (AX_LINES.tail || []).filter(function (t) { return !/你会看|你会读|你能看见|翻到这里|写给你看|留给你的/.test(t); });
+      var tail = axPickDiaryLine(axPeerDiaryText()) || (_tails.length ? dyPick(_tails) : null);
       if (tail && e.text.indexOf(tail) < 0) e.text = e.text + '\n\n' + tail;
     }
     state.diary.peer.unshift(e);
@@ -23226,7 +23227,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u88';
+window.__BUILD = '1233u89';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
