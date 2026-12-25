@@ -3879,9 +3879,30 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <header class="app-top">
       <button class="back" data-close aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2 class="app-title">日记本</h2>
-      <button class="dy-swap" id="dySwap" aria-label="切换本子">⇄</button>
+      <button class="dy-swap" id="dySwap" aria-label="回到书架">▤</button>
       <button class="app-act" id="dyNew">写</button>
     </header>
+    <div class="dy-shelf" id="dyShelf">
+      <div class="dy-shells">
+        <div class="dy-bkc">
+          <div class="dy-bk bk-peer" data-book="peer">
+            <div class="bk-foot"></div>
+            <div class="bk-label" id="bkLabel1">APRIL</div>
+            <div class="bk-band"></div>
+          </div>
+          <div class="bk-name">他的记录本</div>
+        </div>
+        <div class="dy-bkc">
+          <div class="dy-bk bk-mine" data-book="mine">
+            <div class="bk-foot"></div>
+            <div class="bk-label" id="bkLabel2">APRIL</div>
+            <div class="bk-band"></div>
+          </div>
+          <div class="bk-name">我的日记</div>
+        </div>
+      </div>
+      <div class="dy-hint">点开一本，才是里面的字</div>
+    </div>
     <div class="app-body">
       <div class="dy-book" id="dyBook"></div>
     </div>
@@ -5360,7 +5381,7 @@ function openApp(id) {
   if (id === 'roles') renderRoles();
   if (id === 'notify') renderNotifyStatus();
   if (id === 'data') renderDataInfo();
-  if (id === 'diary') { try { renderDiary(); } catch (e) {} }
+  if (id === 'diary') { try { openDyShelf(); } catch (e) {} }
   if (id === 'survey') renderSurvey();
   if (id === 'look') { try { renderSfx(); } catch (e) { } try { applyLook(); } catch (e) { } try { rpcPaintLook(); } catch (e) { } }
   if (id === 'reply') syncPatSuf();
@@ -8133,7 +8154,7 @@ if (!window.__lkGuard) {
 /* ---------------- 锁屏：拒绝查岗后的处罚 ---------------- */
 let lockTimer = null, lockEnd = 0, lockWarnTimer = null;
 function lockCards() {
-  const list = state.cards.filter(c => !c.blocked && c.group === '锁屏');
+  const list = axLiveCards().filter(c => c.group === '锁屏');
   return list.length ? list : [{ text: '想好了再开口。' }];
 }
 function lkSay() {
@@ -9395,12 +9416,12 @@ function openPeerFavSheet() {
 }
 /* 他的收藏入口在聊天页的加号里 */
 function reasonPool() {
-  const g = state.cards.filter(c => !c.blocked && c.group === '他的理由');
+  const g = axLiveCards().filter(c => c.group === '他的理由');
   return g.length ? g : [{ text: '不像我会说的话。' }];
 }
 let peerDelReq = null;
 function buildDelReq() {
-  const pool = state.cards.filter(c => !c.blocked && c.group !== '他的理由' && c.group !== '查岗·文字' && c.group !== '查岗·拍照' && c.group !== '查岗·追问');
+  const pool = axLiveCards().filter(c => c.group !== '他的理由' && c.group !== '查岗·文字' && c.group !== '查岗·拍照' && c.group !== '查岗·追问');
   if (!pool.length) return null;
   const sorted = pool.slice().sort((a, b) => (a.uses || 0) - (b.uses || 0));
   const n = Math.min(sorted.length, 1 + Math.floor(Math.random() * 3));
@@ -13600,8 +13621,8 @@ document.addEventListener('click', e => {
 function calCardPool(kind) {
   const map = { birth: '生日', anniv: '纪念日', todo: '日历提醒', period: '经期' };
   const g = map[kind] || '日历提醒';
-  let list = state.cards.filter(c => !c.blocked && c.group === g);
-  if (!list.length) list = state.cards.filter(c => !c.blocked && c.group !== '他的理由');
+  let list = axLiveCards().filter(c => c.group === g);
+  if (!list.length) list = axLiveCards().filter(c => c.group !== '他的理由');
   return list;
 }
 function calSay(kind, title) {
@@ -13783,7 +13804,7 @@ const AX_CARE = [
 ];
 function axPickCard(group, fallback) {
   try {
-    const g = (state.cards || []).filter(c => !c.blocked && c.group === group);
+    const g = axLiveCards().filter(c => c.group === group);
     if (g.length) return g[Math.floor(Math.random() * g.length)].text;
   } catch (e) {}
   const f = fallback || [];
@@ -13810,7 +13831,7 @@ function axOldUsed() {
 }
 function axOldPick() {
   var skip = ['他的理由', '查岗·文字', '查岗·拍照', '查岗·追问', '锁屏', '学我说话', '他的状态', '备份提示', '生日', '纪念日', '经期', '日历提醒', '身体关怀', '试衣点评'];
-  var all = (state.cards || []).filter(function (c) { return !c.blocked && c.text && skip.indexOf(c.group) < 0; });
+  var all = axLiveCards().filter(function (c) { return skip.indexOf(c.group) < 0; });
   if (all.length) {
     var used = axOldUsed();
     for (var k = 0; k < 6; k++) {
@@ -14055,6 +14076,32 @@ function ensureDiary() {
   if (!state.diary.cover) state.diary.cover = { peer: '#8B6A46', mine: '#3D4B5C' };
   return state.diary;
 }
+var dyShelfOpen = 0;
+function openDyShelf() {
+  dyShelfOpen = 1;
+  var sh = $('#dyShelf'); if (sh) sh.classList.remove('off');
+  var ti = document.querySelector('#app-diary .app-title'); if (ti) ti.textContent = '日记本';
+  var sw = $('#dySwap'), nw = $('#dyNew');
+  if (sw) sw.style.display = 'none';
+  if (nw) nw.style.display = 'none';
+  try {
+    var en = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+    var ms = en[new Date().getMonth()];
+    var l1 = $('#bkLabel1'), l2 = $('#bkLabel2');
+    if (l1) l1.textContent = ms;
+    if (l2) l2.textContent = ms;
+  } catch (e) {}
+}
+function openDyBook(side) {
+  dySide = side || 'peer'; dySideEdit = dySide; dyShelfOpen = 0;
+  var sh = $('#dyShelf'); if (sh) sh.classList.add('off');
+  var sw = $('#dySwap'), nw = $('#dyNew');
+  if (sw) sw.style.display = '';
+  if (nw) nw.style.display = '';
+  var b = $('#dyBook'); if (b) b.__pos = 0;
+  dyRestart = 1;
+  renderDiary();
+}
 function dyCoverCycle() {
   ensureDiary();
   var set = ['#8B6A46', '#3D4B5C', '#5B6B52', '#8A5560', '#2F3238'];
@@ -14098,11 +14145,7 @@ function dyPageHtml(x, i, n) {
 }
 var dyRestart = 0;
 function dySwap() {
-  dySide = dySide === 'peer' ? 'mine' : 'peer';
-  dySideEdit = dySide; dyRestart = 1;
-  try { var b = $('#dyBook'); if (b) b.__pos = 0; } catch (e) {}
-  renderDiary();
-  toast(dySide === 'peer' ? '他的记录本' : '我的日记');
+  openDyShelf();
 }
 function dyTurn(dir) {
   try {
@@ -14257,7 +14300,7 @@ function axMoodSay(text) {
       return m.k.some(function (w) { return text.indexOf(w) >= 0; });
     })[0];
     if (!hit) return false;
-    var g = (state.cards || []).filter(function (c) { return !c.blocked && c.text && c.group === '情绪卡'; });
+    var g = axLiveCards().filter(function (c) { return c.group === '情绪卡'; });
     var words = g.length ? g.map(function (c) { return c.text; }) : (AX_MOOD_SAY[hit.tag] || []);
     var line = dyPick(words);
     if (!line) return false;
@@ -14336,7 +14379,7 @@ function axMomLikeBrowse() {
     p.peerLiked = true;
     c.sent.push('ml@' + String(p.id).slice(-5) + '@' + key);
     if (Math.random() * 100 < 40) {
-      var pool = (state.cards || []).filter(function (x) { return !x.blocked && x.text; });
+      var pool = axLiveCards();
       if (pool.length) {
         var cc = pool[Math.floor(Math.random() * pool.length)];
         p.comments = p.comments || [];
@@ -14356,6 +14399,8 @@ try {
     if (e.target.closest('#dyNew')) { openDyEdit(null); return; }
     var nl = e.target.closest('#dyNewInline');
     if (nl) { openDyEdit(null); return; }
+    var bk = e.target.closest('[data-book]');
+    if (bk) { e.stopPropagation(); openDyBook(bk.dataset.book); return; }
     var go = e.target.closest('[data-dygoto]');
     if (go) { e.stopPropagation(); openDyEdit(go.dataset.dygoto); return; }
     if (e.target.closest('#dveDel')) {
@@ -14388,10 +14433,7 @@ try {
     try { df.value = ''; } catch (e) {}
   });
 } catch (e) {}
-try {
-  var _dyt = document.querySelector('#app-diary .app-title');
-  if (_dyt) _dyt.addEventListener('click', dyCoverCycle);
-} catch (e) {}
+
 /* ================= 日记本结束 ================= */
 /* ================= 新增结束 ================= */
 
@@ -17325,7 +17367,7 @@ function moUsedTextMap() {
   return m;
 }
 function moPickPool(groups) {
-  const base = (state.cards || []).filter(c => !c.blocked && c.text);
+  const base = axLiveCards();
   if (!base.length) return [];
   const gp = (groups || []).length ? base.filter(c => groups.indexOf(c.group) >= 0) : base;
   const pool = gp.length ? gp : base;
@@ -19049,6 +19091,23 @@ function peerSayRandom(list) {
   try { save(); } catch (e) {}
   try { renderChat(); scrollBottom(); } catch (e) {}
 }
+/* 屏蔽即不出现：单卡屏蔽 / 整组屏蔽 / 已删组，任何出口都取不到 */
+function axGroupBlocked(name) {
+  try {
+    if (!name) return false;
+    var g = (state.groups || []).find(function (x) { return x.name === name; });
+    return !!(g && g.blocked);
+  } catch (e) { return false; }
+}
+function axCardOk(c) {
+  return !!(c && c.text && !c.blocked && !axGroupBlocked(c.group));
+}
+function axLiveCards() {
+  return (state.cards || []).filter(function (c) { return axCardOk(c) && c.group !== '挂后台'; });
+}
+function axBgCards() {
+  return (state.cards || []).filter(function (c) { return axCardOk(c) && c.group === '挂后台'; });
+}
 function activeCards() {
   let acId = null;
   try { acId = activeContactId(); } catch (e) {}
@@ -19062,7 +19121,7 @@ const BG_NUDGE = ['不要刷视频。', '不要看小说。', '不要和别人�
 let __bgAwayAt = 0, __bgLastNudge = 0;
 function bgNudgePool() {
   try {
-    const list = (state.cards || []).filter(c => c && c.text && !c.blocked && c.group === '挂后台');
+    const list = axBgCards();
     if (list.length) return list.map(c => c.text);
   } catch (e) {}
   return BG_NUDGE;
@@ -22320,7 +22379,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u70';
+window.__BUILD = '1233u71';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
@@ -23000,6 +23059,38 @@ document.addEventListener('click', function (e) {
 .dy-pf{position:absolute;left:20px;bottom:12px;font-size:.64rem;color:#C4BB9F;letter-spacing:.1em}
 .dy-blank{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:var(--dyph,calc(100dvh - 200px))}
 .dve-del{border:0;background:transparent;color:#C4574F;font-size:.76rem;padding:6px 4px}
+
+
+/* 书架：两本实体封皮 */
+.dy-shelf{position:absolute;left:0;right:0;bottom:0;top:calc(74px + env(safe-area-inset-top));z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#EDE9DF,#E3DFD4);transition:opacity .22s ease,transform .22s ease}
+.dy-shelf.off{opacity:0;pointer-events:none;transform:scale(.97)}
+[data-theme="dark"] .dy-shelf{background:linear-gradient(180deg,#22211E,#1A1917)}
+.dy-shells{display:flex;gap:26px;align-items:flex-end}
+.dy-bkc{display:flex;flex-direction:column;align-items:center;gap:14px}
+.dy-bk{position:relative;width:136px;height:198px;border-radius:3px 5px 6px 3px;
+  background:repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px),
+    linear-gradient(158deg,#C9CA77 0%,#BEBF68 46%,#B3B45D 100%);
+  box-shadow:0 16px 24px -8px rgba(0,0,0,.30), 0 2px 4px rgba(0,0,0,.10), inset 0 0 0 1px rgba(0,0,0,.05);
+  transform:rotate(-1.6deg);transition:transform .18s ease,box-shadow .18s ease}
+.dy-bk:active{transform:rotate(-1.6deg) scale(.965);box-shadow:0 8px 14px -6px rgba(0,0,0,.28)}
+.dy-bk.bk-mine{background:repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px),
+    linear-gradient(158deg,#A8BBC8 0%,#9FB2C0 46%,#94A7B6 100%);transform:rotate(1.6deg)}
+.dy-bk.bk-mine:active{transform:rotate(1.6deg) scale(.965)}
+.dy-bk::before{content:'';position:absolute;left:0;top:0;bottom:0;width:15px;border-radius:3px 0 0 3px;
+  background:linear-gradient(90deg,#4B4139 0%,#332B25 62%,#413931 100%);box-shadow:inset -1px 0 1px rgba(0,0,0,.35)}
+.dy-bk::after{content:'';position:absolute;left:8px;top:12px;bottom:12px;width:1px;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.38) 0 3px,transparent 3px 7px)}
+.bk-label{position:absolute;left:50%;top:64px;transform:translateX(-50%);min-width:60px;height:20px;padding:0 6px;
+  background:#FCFAF4;border:1px solid rgba(0,0,0,.32);border-radius:2px;display:flex;align-items:center;justify-content:center;
+  font-size:8px;letter-spacing:.16em;color:#3A3A36;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.bk-band{position:absolute;right:15px;top:-3px;bottom:-5px;width:5px;border-radius:2px;
+  background:linear-gradient(90deg,#2A2A2A,#3E3E3E);box-shadow:0 2px 5px rgba(0,0,0,.28)}
+.bk-foot{position:absolute;left:15px;right:0;bottom:0;height:9px;border-radius:0 0 6px 0;
+  background:linear-gradient(180deg,#F7F4EB 0%,#E7E2D4 70%,#DAD4C4 100%)}
+.bk-name{font-size:.72rem;color:#6C655A;letter-spacing:.1em}
+[data-theme="dark"] .bk-name{color:#9A9285}
+.dy-hint{margin-top:44px;font-size:.66rem;color:#9A9384;letter-spacing:.08em}
 
 /* 编辑页 */
 #diaryEdit{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;background:#FFFDF3}
