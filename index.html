@@ -523,13 +523,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .cplay-stage iframe{width:100%;height:100%;border:0}
 .cp-vid{width:100%;height:100%;object-fit:contain;background:#000}
 .cplay-stage:has(>.cp-dyframe){position:relative}
-.cplay-stage .cp-dyframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;transform-origin:50% 50%;transition:transform .25s ease}
+.cplay-stage .cp-dyframe{position:absolute;left:0;right:0;top:-7%;width:100%;height:120%;border:0;display:block;transform-origin:50% 50%;transition:transform .25s ease}
 /* 抖音官方播放器自己会留边：全屏时把整页放大 1.5 倍并居中裁切，视频就铺满舞台 */
 .cplay.big.dyfill .cplay-stage .cp-dyframe{transform:scale(1.28)}
 /* 抖音官方播放器自带网页的顶部 logo 和底部「去抖音查看更多」横幅，用两条遮罩把它们盖掉，画面就像 App 里那样沉浸 */
 .cplay-stage .cp-cut{position:absolute;left:0;right:0;pointer-events:none;z-index:5}
-.cplay-stage .cp-cut.t{top:0;height:54px;background:linear-gradient(#000 8%,rgba(0,0,0,.8) 55%,transparent)}
-.cplay-stage .cp-cut.b{bottom:0;height:112px;background:linear-gradient(transparent 2%,rgba(0,0,0,.9) 34%,#000 70%)}
+.cplay-stage .cp-cut.t{top:0;height:72px;background:linear-gradient(#000 30%,rgba(0,0,0,.92) 62%,rgba(0,0,0,.35) 88%,transparent)}
+.cplay-stage .cp-cut.b{bottom:0;height:240px;background:linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,.35) 10%,rgba(0,0,0,.85) 30%,#000 55%)}
 /* 有直链的视频直接铺满整屏，不带任何网页壳 */
 .cplay-stage .cp-vid.cp-full{width:100%;height:100%;object-fit:cover;background:#000;z-index:1}
 #app-chat .mvid-dur{position:absolute;right:7px;bottom:7px;font-size:.6rem;color:#fff;background:rgba(0,0,0,.55);border-radius:5px;padding:1px 5px;line-height:1.5}
@@ -2920,7 +2920,7 @@ html[data-theme="light"] #callScr:not(.vid) .call-btn.cw i{box-shadow:0 2px 10px
     <div class="wx-page" id="wxPage-me">
       <div class="wx-scroll">
         <div class="wx-me-head" id="wxMeHead"></div>
-        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u61</div>
+        <div style="text-align:center;font-size:.72rem;color:var(--ink3);padding:10px 0 2px" id="wxVerTag">安叙 v1233u62</div>
         <div class="wx-group">
           <button class="wx-row" data-wxme="wallet"><span class="wx-ic" style="background:#F5A623"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="2.4"/><path d="M14.5 12.2h6"/><circle cx="15.6" cy="12.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="wx-lb">钱包</span><i>›</i></button>
           <button class="wx-row" data-wxme="svc"><span class="wx-ic" style="background:#2DBE7A"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.2 12.2l2.6 2.6 5-5"/></svg></span><span class="wx-lb">服务</span><i>›</i></button>
@@ -12384,7 +12384,7 @@ function openChatPlay(mid) {
     try { $('#chatPlay').classList.remove('dyfill'); } catch (e) {}
     setDyOpenBtn(_aid);
     const _dv = dyPlayVid(m);
-    if (_dv) {
+    if (false && _dv) { /* 直链在 iPhone 网页壳里播不了，统一走官方 iframe */
       /* 有直链：自己播，铺满整屏，没有任何网页壳 */
       const _src = (String(_dv).indexOf('http') === 0) ? String(_dv) : ('https://aweme.snssdk.com/aweme/v1/play/?video_id=' + _dv + '&ratio=720p&line=0');
       const _au = m.author || '抖音';
@@ -21632,7 +21632,7 @@ document.addEventListener('click', e => {
 
 <script>
 /* ---- 自动取最新版本：页面被缓存成旧版时，自动带随机参数重取一次 ---- */
-window.__BUILD = '1233u61';
+window.__BUILD = '1233u62';
 /* 清理残留：键盘其实已经收起（可视区恢复全高）时，绝不能还留着让位的尺寸，否则底部会露白 */
 try {
   setInterval(function () {
